@@ -85,11 +85,7 @@ public final class IconTiles extends AbstractWidget {
   }
 
   @Override
-  protected void extractWidgetRenderState(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
     this.scroll = Math.clamp(this.scroll, 0, maxScroll());
     final @NotNull List<String> ids = ids();
     final int first = this.scroll * columns();
@@ -97,7 +93,11 @@ public final class IconTiles extends AbstractWidget {
       final int x = getX() + (i - first) % columns() * TILE;
       final int y = getY() + (i - first) / columns() * TILE;
       final @NotNull String id = ids.get(i);
-      final boolean hovered = mouseX >= x && mouseX < x + TILE && mouseY >= y && mouseY < y + TILE;
+      final boolean hovered =
+          graphics.mouseX() >= x
+              && graphics.mouseX() < x + TILE
+              && graphics.mouseY() >= y
+              && graphics.mouseY() < y + TILE;
       final boolean picked = id.equals(this.chosen);
       graphics.fill(
           x + 1,
@@ -115,7 +115,9 @@ public final class IconTiles extends AbstractWidget {
       if (hovered) {
         final @Nullable MapIcon icon = this.map.icon(id);
         graphics.setTooltipForNextFrame(
-            icon == null ? this.fallbackLabel : icon.displayName(), mouseX, mouseY);
+            icon == null ? this.fallbackLabel : icon.displayName(),
+            graphics.mouseX(),
+            graphics.mouseY());
       }
     }
     if (maxScroll() > 0) {

@@ -13,11 +13,13 @@ import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class PlaceMenu extends AbstractContainerEventHandler
     implements Renderable, NarratableEntry {
@@ -115,11 +117,7 @@ public final class PlaceMenu extends AbstractContainerEventHandler
   }
 
   @Override
-  public void extractRenderState(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  public void extractRenderState(final GuiGraphicsExtractor graphics) {
     final @NotNull Font font = Minecraft.getInstance().font;
     for (final @NotNull Item item : this.items) {
       this.width = Math.max(this.width, font.width(item.getMessage()));
@@ -134,20 +132,32 @@ public final class PlaceMenu extends AbstractContainerEventHandler
       if (item.opensGroup) {
         graphics.fill(this.x, item.getY() - 3, this.x + this.width, item.getY() - 2, 0x33FFFFFF);
       }
-      item.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      item.extractRenderState(graphics);
     }
   }
 
   @Override
-  public @NotNull NarrationPriority narrationPriority() {
-    return isFocused() ? NarrationPriority.FOCUSED : NarrationPriority.NONE;
+  public @NotNull NarrationPriority narrationPriority(final @NotNull NarrationTrigger trigger) {
+    return NarrationPriority.of(isFocused(), hoveredItem() != null, trigger);
   }
 
   @Override
   public void updateNarration(final NarrationElementOutput output) {
-    if (getFocused() instanceof final @NotNull Item item) {
+    final @Nullable Item hovered = hoveredItem();
+    if (output.narrationTrigger() != NarrationTrigger.KEYBOARD && hovered != null) {
+      hovered.updateNarration(output);
+    } else if (getFocused() instanceof final @NotNull Item item) {
       item.updateNarration(output);
     }
+  }
+
+  private @Nullable Item hoveredItem() {
+    for (final @NotNull Item item : this.items) {
+      if (item.isHovered()) {
+        return item;
+      }
+    }
+    return null;
   }
 
   private int height() {
@@ -194,12 +204,8 @@ public final class PlaceMenu extends AbstractContainerEventHandler
     }
 
     @Override
-    protected void extractContents(
-        final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float partialTick) {
-      final boolean highlighted = this.active && isHoveredOrFocused();
+    protected void extractContents(final GuiGraphicsExtractor graphics) {
+      final boolean highlighted = this.active && isHighlighted();
       if (highlighted) {
         graphics.fill(getX(), getY(), getRight(), getBottom(), HIGHLIGHT);
       }

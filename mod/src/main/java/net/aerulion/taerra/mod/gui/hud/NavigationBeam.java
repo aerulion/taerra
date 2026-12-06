@@ -3,8 +3,8 @@ package net.aerulion.taerra.mod.gui.hud;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.aerulion.taerra.mod.navigation.Navigation;
 import net.aerulion.taerra.mod.util.Dimensions;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
@@ -26,7 +26,7 @@ public final class NavigationBeam implements LevelRenderEvents.CollectSubmits {
   }
 
   @Override
-  public void collectSubmits(final LevelRenderContext context) {
+  public void collectSubmits(final LevelSubmitContext context) {
     final Navigation.@Nullable Target target = this.navigation.target();
     final @Nullable ClientLevel level = Minecraft.getInstance().level;
     final double @Nullable [] at = target == null ? null : target.in(Dimensions.current());

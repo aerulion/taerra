@@ -363,8 +363,8 @@ const en = {
             }
         ] satisfies Step[],
         requirements: {
-            plugin: {part: 'Plugin', needs: 'Paper 26.3 and Java 25. Spigot and Folia are not supported.'},
-            mod: {part: 'Mod', needs: 'Fabric Loader, Fabric API and Minecraft 26.3, on a server running the plugin'},
+            plugin: {part: 'Plugin', needs: 'Paper 26.4 and Java 25. Spigot and Folia are not supported.'},
+            mod: {part: 'Mod', needs: 'Fabric Loader, Fabric API and Minecraft 26.4, on a server running the plugin'},
             updates: {
                 part: 'Updates',
                 needs: 'Update the plugin first. A mod newer than the plugin asks players to have the server updated. Plugin and mod share one build counter, so their numbers skip and don’t have to match.'

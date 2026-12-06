@@ -823,6 +823,12 @@
     "side": "#7D4636",
     "top": "#7D4636"
   },
+  "minecraft:brittle_ice": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#90B6FD",
+    "top": "#90B6FD"
+  },
   "minecraft:brown_banner": {
     "occupancy": 0.0,
     "shape": "thin",
@@ -1009,6 +1015,30 @@
   },
   "minecraft:calcite": {
     "occupancy": 1.0,
+    "shape": "full",
+    "side": "#F0F1ED",
+    "top": "#F0F1ED"
+  },
+  "minecraft:calcite_pillar": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#F6F7F6",
+    "top": "#D5D6D2"
+  },
+  "minecraft:calcite_slab": {
+    "occupancy": 0.5,
+    "shape": "full",
+    "side": "#D4D6D1",
+    "top": "#F0F1ED"
+  },
+  "minecraft:calcite_stairs": {
+    "occupancy": 0.875,
+    "shape": "full",
+    "side": "#D4D6D1",
+    "top": "#F0F1ED"
+  },
+  "minecraft:calcite_wall": {
+    "occupancy": 0.625,
     "shape": "full",
     "side": "#F0F1ED",
     "top": "#F0F1ED"
@@ -1235,6 +1265,12 @@
     "side": "#361B20",
     "top": "#361B20"
   },
+  "minecraft:chiseled_packed_ice": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#6988DC",
+    "top": "#6988DC"
+  },
   "minecraft:chiseled_polished_blackstone": {
     "occupancy": 1.0,
     "shape": "full",
@@ -1264,6 +1300,12 @@
     "shape": "full",
     "side": "#DED6A9",
     "top": "#E0D6AB"
+  },
+  "minecraft:chiseled_soulshale": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#285B57",
+    "top": "#285B57"
   },
   "minecraft:chiseled_stone_bricks": {
     "occupancy": 1.0,
@@ -2994,6 +3036,18 @@
     "side": "#90B7FE",
     "top": "#90B7FE"
   },
+  "minecraft:ice_crystal": {
+    "occupancy": 0.0,
+    "shape": "thin",
+    "side": "#92B9FE",
+    "top": "#92B9FE"
+  },
+  "minecraft:icicle": {
+    "occupancy": 0.0,
+    "shape": "thin",
+    "side": "#94BAFE",
+    "top": "#94BAFE"
+  },
   "minecraft:infested_chiseled_stone_bricks": {
     "occupancy": 1.0,
     "shape": "full",
@@ -3087,8 +3141,8 @@
   "minecraft:jukebox": {
     "occupancy": 1.0,
     "shape": "full",
-    "side": "#34281D",
-    "top": "#7B5039"
+    "side": "#996446",
+    "top": "#8E5C40"
   },
   "minecraft:jungle_button": {
     "occupancy": 0.0117,
@@ -4453,6 +4507,30 @@
     "side": "#8AB1FA",
     "top": "#8AB1FA"
   },
+  "minecraft:packed_ice_brick_slab": {
+    "occupancy": 0.5,
+    "shape": "full",
+    "side": "#6786DB",
+    "top": "#6786DB"
+  },
+  "minecraft:packed_ice_brick_stairs": {
+    "occupancy": 0.875,
+    "shape": "full",
+    "side": "#6786DB",
+    "top": "#6786DB"
+  },
+  "minecraft:packed_ice_brick_wall": {
+    "occupancy": 0.625,
+    "shape": "full",
+    "side": "#6786DB",
+    "top": "#6786DB"
+  },
+  "minecraft:packed_ice_bricks": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#6786DB",
+    "top": "#6786DB"
+  },
   "minecraft:packed_mud": {
     "occupancy": 1.0,
     "shape": "full",
@@ -4869,6 +4947,54 @@
     "shape": "full",
     "side": "#37323E",
     "top": "#37323E"
+  },
+  "minecraft:polished_calcite": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#F5F6F4",
+    "top": "#F5F6F4"
+  },
+  "minecraft:polished_calcite_brick_slab": {
+    "occupancy": 0.5,
+    "shape": "full",
+    "side": "#F7F9F8",
+    "top": "#F7F9F8"
+  },
+  "minecraft:polished_calcite_brick_stairs": {
+    "occupancy": 0.875,
+    "shape": "full",
+    "side": "#F7F9F8",
+    "top": "#F7F9F8"
+  },
+  "minecraft:polished_calcite_brick_wall": {
+    "occupancy": 0.625,
+    "shape": "full",
+    "side": "#F7F9F8",
+    "top": "#F7F9F8"
+  },
+  "minecraft:polished_calcite_bricks": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#F7F9F8",
+    "top": "#F7F9F8"
+  },
+  "minecraft:polished_calcite_slab": {
+    "occupancy": 0.5,
+    "shape": "full",
+    "side": "#F7F9F7",
+    "top": "#F5F6F4"
+  },
+  "minecraft:polished_calcite_stairs": {
+    "occupancy": 0.875,
+    "shape": "full",
+    "side": "#F4F6F4",
+    "top": "#F5F6F4"
+  },
+  "minecraft:polished_calcite_wall": {
+    "occupancy": 0.625,
+    "shape": "full",
+    "side": "#F5F6F4",
+    "top": "#F5F6F4"
   },
   "minecraft:polished_cinnabar": {
     "occupancy": 1.0,
@@ -6163,6 +6289,30 @@
     "shape": "full",
     "side": "#F9FEFE",
     "top": "#F9FEFE"
+  },
+  "minecraft:snow_brick_slab": {
+    "occupancy": 0.5,
+    "shape": "full",
+    "side": "#F6FDFD",
+    "top": "#F6FDFD"
+  },
+  "minecraft:snow_brick_stairs": {
+    "occupancy": 0.875,
+    "shape": "full",
+    "side": "#F6FDFD",
+    "top": "#F6FDFD"
+  },
+  "minecraft:snow_brick_wall": {
+    "occupancy": 0.625,
+    "shape": "full",
+    "side": "#F6FDFD",
+    "top": "#F6FDFD"
+  },
+  "minecraft:snow_bricks": {
+    "occupancy": 1.0,
+    "shape": "full",
+    "side": "#F6FDFD",
+    "top": "#F6FDFD"
   },
   "minecraft:soul_campfire": {
     "occupancy": 0.2578,

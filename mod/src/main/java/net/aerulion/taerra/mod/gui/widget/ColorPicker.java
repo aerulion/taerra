@@ -47,11 +47,7 @@ public final class ColorPicker extends AbstractWidget {
   }
 
   @Override
-  protected void extractWidgetRenderState(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
     graphics.outline(
         getX(),
         getY(),

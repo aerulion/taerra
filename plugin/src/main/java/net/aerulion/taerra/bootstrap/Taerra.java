@@ -124,7 +124,7 @@ public final class Taerra extends JavaPlugin {
   private @Nullable PlayerFiles playerFiles;
 
   static @NotNull String trimVersion(final @NotNull String version) {
-    return version.replaceFirst("(\\.0)+$", "");
+    return version.replaceFirst("[ -].*$", "").replaceFirst("(\\.0)+$", "");
   }
 
   @Override

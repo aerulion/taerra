@@ -92,12 +92,7 @@ public final class PlayerList extends PanelList<PlayerList.Entry> {
     }
 
     @Override
-    public void extractContent(
-        final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+    public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
       final @NotNull Font font = Minecraft.getInstance().font;
       final int x = getContentX() + 2;
       final int y = getContentYMiddle() - 8;
@@ -134,8 +129,8 @@ public final class PlayerList extends PanelList<PlayerList.Entry> {
                     this.player.displayName(),
                     where(this.player.world()))
                 : Component.translatable("taerra.players.unlocated"),
-            mouseX,
-            mouseY);
+            graphics.mouseX(),
+            graphics.mouseY());
       }
     }
 

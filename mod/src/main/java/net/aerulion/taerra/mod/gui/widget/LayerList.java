@@ -99,12 +99,7 @@ public final class LayerList extends ContainerObjectSelectionList<LayerList.Entr
     }
 
     @Override
-    public void extractContent(
-        final GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+    public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
       final @NotNull Font font = Minecraft.getInstance().font;
       final boolean reached = this.layer.reaches(LayerList.this.scale.getAsDouble());
       if (reached != this.reached) {
@@ -116,7 +111,7 @@ public final class LayerList extends ContainerObjectSelectionList<LayerList.Entr
                 : Tooltip.create(Component.translatable("taerra.layers.zoom_in")));
       }
       this.checkbox.setPosition(getContentX(), getContentYMiddle() - this.checkbox.getHeight() / 2);
-      this.checkbox.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.checkbox.extractRenderState(graphics);
       graphics.text(
           font,
           this.count,

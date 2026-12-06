@@ -40,11 +40,7 @@ public final class IconButton extends AbstractButton {
   }
 
   @Override
-  protected void extractContents(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractContents(final GuiGraphicsExtractor graphics) {
     extractDefaultSprite(graphics);
     final int left = getX() + (getWidth() - this.icon.width()) / 2;
     final int top = getY() + (getHeight() - this.icon.height()) / 2;

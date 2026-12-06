@@ -13,8 +13,9 @@ import net.aerulion.taerra.mod.web.model.Layer;
 import net.aerulion.taerra.mod.web.model.MapIcon;
 import net.aerulion.taerra.mod.web.model.Marker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -57,6 +58,7 @@ public final class MapIcons {
   private static final int ICON_AT = 2;
   private static final Map<String, Sprite> SPRITES = new HashMap<>();
   private static final Map<String, Identifier> ICONS = new HashMap<>();
+  private static final Map<Identifier, TextureResources> TEXTURES = new HashMap<>();
   private static int next;
 
   private MapIcons() {}
@@ -191,13 +193,27 @@ public final class MapIcons {
 
   private static boolean release(final @NotNull Identifier texture) {
     Minecraft.getInstance().getTextureManager().release(texture);
+    final @Nullable TextureResources resources = TEXTURES.remove(texture);
+    if (resources != null) {
+      resources.close();
+    }
     return true;
   }
 
   private static @NotNull Identifier register(
       final @NotNull String kind, final @NotNull NativeImage image) {
     final @NotNull Identifier id = Identifier.fromNamespaceAndPath("taerra", kind + "/" + next++);
-    Minecraft.getInstance().getTextureManager().register(id, new Nearest(id.toString(), image));
+    try (image) {
+      final @NotNull TextureResources resources =
+          TextureResources.from2dImage(
+              id::toString,
+              image,
+              RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+      TEXTURES.put(id, resources);
+      Minecraft.getInstance()
+          .getTextureManager()
+          .registerProvider(id, new ExternalTextureProvider(resources));
+    }
     return id;
   }
 
@@ -230,12 +246,4 @@ public final class MapIcons {
 
   private record Shape(
       int width, int height, int[][] outline, int[][] body, int[][] shine, double shineAlpha) {}
-
-  private static final class Nearest extends DynamicTexture {
-
-    private Nearest(final @NotNull String label, final @NotNull NativeImage image) {
-      super(() -> label, image);
-      this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-    }
-  }
 }

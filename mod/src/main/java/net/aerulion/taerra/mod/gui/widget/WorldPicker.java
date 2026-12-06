@@ -39,7 +39,7 @@ public final class WorldPicker {
       final Function<String, @Nullable Sky> skies,
       final Consumer<World> onPick) {
     this.list = new WorldList(skies, onPick);
-    this.list.visible = false;
+    this.list.setVisible(false);
     this.worlds = worlds;
     this.current = current;
   }
@@ -57,7 +57,7 @@ public final class WorldPicker {
       this.query = value;
       refresh();
     });
-    search.visible = this.open;
+    search.setVisible(this.open);
     this.search = search;
     return search;
   }
@@ -69,10 +69,10 @@ public final class WorldPicker {
   public void setOpen(final boolean open) {
     this.open = open;
     this.query = "";
-    this.list.visible = open;
+    this.list.setVisible(open);
     if (this.search != null) {
       this.search.setValue("");
-      this.search.visible = open;
+      this.search.setVisible(open);
     }
     refresh();
   }
@@ -126,16 +126,12 @@ public final class WorldPicker {
         && mouseY < this.y + this.height;
   }
 
-  public void render(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
     TooltipRenderUtil.extractTooltipBackground(
         graphics, this.x, this.y, this.width, this.height, null);
     if (this.search != null) {
-      this.search.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.search.extractRenderState(graphics);
     }
-    this.list.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    this.list.extractRenderState(graphics);
   }
 }

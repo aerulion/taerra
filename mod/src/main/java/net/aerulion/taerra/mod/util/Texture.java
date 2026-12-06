@@ -23,7 +23,7 @@ public record Texture(GpuTexture texture, GpuTextureView view) implements AutoCl
               1,
               1);
       final @NotNull GpuTextureView view = device.createTextureView(texture);
-      device.createCommandEncoder().writeToTexture(texture, image);
+      image.writeToGpuTexture(device.createCommandEncoder(), texture);
       return new Texture(texture, view);
     }
   }

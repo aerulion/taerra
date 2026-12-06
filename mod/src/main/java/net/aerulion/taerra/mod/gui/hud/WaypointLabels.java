@@ -11,8 +11,8 @@ import net.aerulion.taerra.mod.util.Distances;
 import net.aerulion.taerra.mod.web.WebMap;
 import net.aerulion.taerra.mod.web.model.Layer;
 import net.aerulion.taerra.mod.web.model.Marker;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -43,7 +43,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
   }
 
   private static void submit(
-      final @NotNull LevelRenderContext context,
+      final @NotNull LevelSubmitContext context,
       final @NotNull PoseStack pose,
       final @NotNull Font font,
       final @NotNull Component component,
@@ -66,7 +66,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
   }
 
   private static void icon(
-      final @NotNull LevelRenderContext context,
+      final @NotNull LevelSubmitContext context,
       final @NotNull PoseStack pose,
       final MapIcons.@NotNull Sprite sprite,
       final float tip,
@@ -109,7 +109,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
   }
 
   @Override
-  public void collectSubmits(final LevelRenderContext context) {
+  public void collectSubmits(final LevelSubmitContext context) {
     final @Nullable WebMap map = this.session.map();
     if (!this.settings.waypointLabels() || map == null) {
       return;

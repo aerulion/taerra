@@ -324,8 +324,8 @@ export const de: Copy = {
             }
         ],
         requirements: {
-            plugin: {part: 'Plugin', needs: 'Paper 26.3 und Java 25. Spigot und Folia werden nicht unterstützt.'},
-            mod: {part: 'Mod', needs: 'Fabric Loader, Fabric API und Minecraft 26.3, auf einem Server mit dem Plugin'},
+            plugin: {part: 'Plugin', needs: 'Paper 26.4 und Java 25. Spigot und Folia werden nicht unterstützt.'},
+            mod: {part: 'Mod', needs: 'Fabric Loader, Fabric API und Minecraft 26.4, auf einem Server mit dem Plugin'},
             updates: {
                 part: 'Updates',
                 needs: 'Aktualisiere zuerst das Plugin. Ist die Mod neuer als das Plugin, bittet sie darum, den Server aktualisieren zu lassen. Plugin und Mod teilen sich einen Build-Zähler, ihre Nummern springen also und müssen nicht übereinstimmen.'

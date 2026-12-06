@@ -230,7 +230,7 @@ public final class IconEditorScreen extends Screen {
     if (this.undo != null && this.redo != null && this.tint != null) {
       this.undo.active = !this.history.isEmpty();
       this.redo.active = !this.future.isEmpty();
-      this.tint.visible = Pixels.monochrome(this.pixels);
+      this.tint.setVisible(Pixels.monochrome(this.pixels));
     }
   }
 
@@ -430,11 +430,7 @@ public final class IconEditorScreen extends Screen {
     }
 
     @Override
-    protected void extractWidgetRenderState(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float partialTick) {
+    protected void extractWidgetRenderState(final @NotNull GuiGraphicsExtractor graphics) {
       final int x = getX();
       final int y = getY();
       graphics.fill(
@@ -444,7 +440,7 @@ public final class IconEditorScreen extends Screen {
           y + getHeight(),
           isFocused() ? CommonColors.WHITE : CommonColors.LIGHT_GRAY);
       graphics.fill(x + 1, y + 1, x + getWidth() - 1, y + getHeight() - 1, 0xFF3A3A3C);
-      final int hovered = isHovered() ? cellAt(mouseX, mouseY) : -1;
+      final int hovered = isHovered() ? cellAt(graphics.mouseX(), graphics.mouseY()) : -1;
       for (int i = 0; i < IconEditorScreen.this.pixels.length; i++) {
         final int left = x + 2 + i % Pixels.ICON * (CELL + 1);
         final int top = y + 2 + i / Pixels.ICON * (CELL + 1);
@@ -481,11 +477,7 @@ public final class IconEditorScreen extends Screen {
     }
 
     @Override
-    protected void extractWidgetRenderState(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final float partialTick) {
+    protected void extractWidgetRenderState(final @NotNull GuiGraphicsExtractor graphics) {
       final boolean tinted = Pixels.monochrome(IconEditorScreen.this.pixels);
       for (int i = 0; i < PREVIEWS.length; i++) {
         final MapIcons.@NotNull Badge badge =

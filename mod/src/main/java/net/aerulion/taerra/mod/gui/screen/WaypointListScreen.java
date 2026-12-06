@@ -577,12 +577,8 @@ public final class WaypointListScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     final @NotNull Component title =
         Component.empty()
             .append(this.title)
@@ -702,17 +698,12 @@ public final class WaypointListScreen extends Screen {
       }
 
       @Override
-      public void extractContent(
-          final GuiGraphicsExtractor graphics,
-          final int mouseX,
-          final int mouseY,
-          final boolean hovered,
-          final float partialTick) {
+      public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
         final @NotNull Font font = WaypointListScreen.this.font;
         final int middle = getContentYMiddle();
         int x = getContentX();
         this.check.setPosition(x, middle - this.check.getHeight() / 2);
-        this.check.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        this.check.extractRenderState(graphics);
         x += Checkbox.getBoxSize(font) + 6;
         drawIcon(graphics, x, middle - 4);
         x += 14;
@@ -721,7 +712,7 @@ public final class WaypointListScreen extends Screen {
           final @NotNull IconButton button = this.buttons.get(i);
           right -= ICON;
           button.setPosition(right, middle - ICON / 2);
-          button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+          button.extractRenderState(graphics);
           right -= 2;
         }
         if (!this.distance.isEmpty()) {

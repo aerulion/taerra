@@ -183,7 +183,7 @@ paper {
     author = "aerulion"
     description = "A live isometric and top-down web map of your worlds."
     website = "https://taerra.dev"
-    apiVersion = libs.versions.paper.get().substringBefore(".build")
+    apiVersion = libs.versions.paper.get().substringBefore(".build").substringBefore("-")
     foliaSupported = false
     serverDependencies {
         register("WorldEdit") {

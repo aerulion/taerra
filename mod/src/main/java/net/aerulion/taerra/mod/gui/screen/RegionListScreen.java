@@ -109,12 +109,8 @@ public final class RegionListScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
     if (this.list != null && this.list.children().isEmpty()) {
       graphics.centeredText(
@@ -239,12 +235,7 @@ public final class RegionListScreen extends Screen {
       }
 
       @Override
-      public void extractContent(
-          final GuiGraphicsExtractor graphics,
-          final int mouseX,
-          final int mouseY,
-          final boolean hovered,
-          final float partialTick) {
+      public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
         final @NotNull Font font = RegionListScreen.this.font;
         final int middle = getContentYMiddle();
         int x = getContentX();
@@ -260,7 +251,7 @@ public final class RegionListScreen extends Screen {
           final @NotNull IconButton button = this.buttons.get(i);
           right -= ICON;
           button.setPosition(right, middle - ICON / 2);
-          button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+          button.extractRenderState(graphics);
           right -= 2;
         }
         final int room = Math.max(0, right - x - 6);

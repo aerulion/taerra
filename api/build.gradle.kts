@@ -32,7 +32,9 @@ configurations.consumable("pluginBundle") {
 tasks.javadoc {
     (options as StandardJavadocDocletOptions).apply {
         links(
-            "https://jd.papermc.io/paper/${libs.versions.paper.get().substringBefore(".build")}/",
+            // TODO: back to ${libs.versions.paper.get().substringBefore(".build")} once
+            //  jd.papermc.io/paper/26.4/ exists
+            "https://jd.papermc.io/paper/26.3/",
             "https://jd.papermc.io/adventure/${libs.versions.adventure.get()}/",
         )
         addBooleanOption("Xdoclint:all", true)

@@ -77,6 +77,8 @@ class RegionFileReaderTest {
     assertTrue(RegionFileChunkSourceProvider.isFinished("minecraft:features"));
     assertTrue(RegionFileChunkSourceProvider.isFinished(""));
     assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:noise"));
+    assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:noise_biomes"));
+    assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:biomes"));
     assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:carvers"));
     assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:terrain"));
     assertFalse(RegionFileChunkSourceProvider.isFinished("minecraft:liquid_carvers"));

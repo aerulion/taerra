@@ -28,21 +28,21 @@ public final class DyeSwatches extends AbstractWidget {
   }
 
   private static @NotNull String hex(final @NotNull DyeColor dye) {
-    return Colors.hex(dye.getTextureDiffuseColor());
+    return Colors.hex(CommonColors.TEXTURE_TINT_COLORS.pick(dye));
   }
 
   @Override
-  protected void extractWidgetRenderState(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics) {
     final DyeColor @NotNull [] dyes = DyeColor.values();
     for (int i = 0; i < dyes.length; i++) {
       final int x = getX() + (i % PER_ROW) * SWATCH;
       final int y = getY() + (i / PER_ROW) * ROW;
       final boolean chosen = hex(dyes[i]).equals(this.color.get());
-      final boolean hovered = mouseX >= x && mouseX < x + SWATCH && mouseY >= y && mouseY < y + ROW;
+      final boolean hovered =
+          graphics.mouseX() >= x
+              && graphics.mouseX() < x + SWATCH
+              && graphics.mouseY() >= y
+              && graphics.mouseY() < y + ROW;
       graphics.fill(
           x,
           y,
@@ -50,10 +50,16 @@ public final class DyeSwatches extends AbstractWidget {
           y + ROW - 1,
           chosen ? CommonColors.WHITE : hovered ? CommonColors.LIGHT_GRAY : CommonColors.BLACK);
       graphics.fill(
-          x + 1, y + 1, x + SWATCH - 2, y + ROW - 2, 0xFF000000 | dyes[i].getTextureDiffuseColor());
+          x + 1,
+          y + 1,
+          x + SWATCH - 2,
+          y + ROW - 2,
+          CommonColors.TEXTURE_TINT_COLORS.pick(dyes[i]));
       if (hovered) {
         graphics.setTooltipForNextFrame(
-            Component.translatable("color.minecraft." + dyes[i].getName()), mouseX, mouseY);
+            Component.translatable("color.minecraft." + dyes[i].getName()),
+            graphics.mouseX(),
+            graphics.mouseY());
       }
     }
   }

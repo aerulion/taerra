@@ -288,12 +288,8 @@ public final class SearchScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     graphics.centeredText(this.font, this.title, this.width / 2, TOP - 14, 0xFFFFFFFF);
     final @Nullable Results results = this.results;
     if (results != null && results.children().isEmpty()) {
@@ -379,11 +375,7 @@ public final class SearchScreen extends Screen {
 
       @Override
       public void extractContent(
-          final @NotNull GuiGraphicsExtractor graphics,
-          final int mouseX,
-          final int mouseY,
-          final boolean hovered,
-          final float partialTick) {
+          final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
         final @NotNull Font font = Minecraft.getInstance().font;
         final int x = getContentX() + 2;
         final int y = getContentYMiddle() - 8;
@@ -412,7 +404,7 @@ public final class SearchScreen extends Screen {
         final int line = this.result.detail() == null ? y + 4 : y;
         graphics.text(
             font,
-            font.substrByWidth(Component.literal(this.result.label()), room).getString(),
+            font.plainSubstrByWidth(this.result.label(), room),
             x + 20,
             line,
             hovered ? 0xFFFFFF55 : 0xFFFFFFFF,
@@ -420,7 +412,7 @@ public final class SearchScreen extends Screen {
         if (this.result.detail() != null) {
           graphics.text(
               font,
-              font.substrByWidth(this.result.detail(), room).getString(),
+              font.plainSubstrByWidth(this.result.detail().getString(), room),
               x + 20,
               y + 9,
               CommonColors.LIGHT_GRAY,

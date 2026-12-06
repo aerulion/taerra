@@ -33,10 +33,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
@@ -330,10 +330,7 @@ public final class MapViewImpl implements MapView {
       final int x0,
       final int y0,
       final int x1,
-      final int y1,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+      final int y1) {
     this.tooltip = null;
     this.hover = null;
     final @Nullable MapConfig config = map.config();
@@ -366,6 +363,8 @@ public final class MapViewImpl implements MapView {
     this.subPixelY = originY - Math.floor(originY);
     this.offsetX = originX - this.subPixelX;
     this.offsetY = originY - this.subPixelY;
+    final int mouseX = graphics.mouseX();
+    final int mouseY = graphics.mouseY();
     final double @NotNull [] mouse = unturn(mouseX, mouseY);
 
     final double reach = Math.hypot(x1 - x0, y1 - y0) / 2;
@@ -472,7 +471,7 @@ public final class MapViewImpl implements MapView {
     drawRegionNames(graphics, map, projection);
     drawPoints(graphics, map, points, mouse);
     drawTarget(graphics, map, projection, x0, y0, x1, y1);
-    drawPlayers(graphics, map, projection, x0, y0, x1, y1, mouse, partialTick);
+    drawPlayers(graphics, map, projection, x0, y0, x1, y1, mouse);
     pose.popMatrix();
     graphics.disableScissor();
     if (this.tooltip != null && mouseX >= x0 && mouseX < x1 && mouseY >= y0 && mouseY < y1) {
@@ -1310,8 +1309,7 @@ public final class MapViewImpl implements MapView {
         graphics,
         inside ? point : offMap(shown, x0, y0, x1, y1),
         0,
-        () ->
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, 8, 8, target.color()));
+        () -> graphics.blitSprite(GuiPipeline.TEXTURED, sprite, 0, 0, 8, 8, target.color()));
   }
 
   private void drawPlayers(
@@ -1322,8 +1320,7 @@ public final class MapViewImpl implements MapView {
       final int y0,
       final int x1,
       final int y1,
-      final double[] mouse,
-      final float partialTick) {
+      final double[] mouse) {
     if (!map.shown(Layer.PLAYERS)) {
       return;
     }
@@ -1347,7 +1344,7 @@ public final class MapViewImpl implements MapView {
               graphics,
               pin,
               projection.bearing(player.yaw()) + this.spin,
-              () -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, offMap, 0, 0, 8, 8, color));
+              () -> graphics.blitSprite(GuiPipeline.TEXTURED, offMap, 0, 0, 8, 8, color));
         }
         continue;
       }
@@ -1366,7 +1363,7 @@ public final class MapViewImpl implements MapView {
             graphics,
             at,
             projection.bearing(player.yaw()) + this.spin,
-            () -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, arrow, 0, 0, 8, 8, color));
+            () -> graphics.blitSprite(GuiPipeline.TEXTURED, arrow, 0, 0, 8, 8, color));
       }
       if (hovers(at, mouse[0], mouse[1])) {
         final @NotNull List<Component> lines = new ArrayList<>();
@@ -1380,12 +1377,13 @@ public final class MapViewImpl implements MapView {
       }
     }
     if (self != null && Dimensions.current().equals(this.world)) {
+      final float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
       final @NotNull Vec3 position = self.getPosition(partialTick);
       decoration(
           graphics,
           toScreen(projection.toMap(position.x, position.y, position.z)),
           projection.bearing(self.getViewYRot(partialTick)) + this.spin,
-          () -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, arrow, 0, 0, 8, 8));
+          () -> graphics.blitSprite(GuiPipeline.TEXTURED, arrow, 0, 0, 8, 8));
     }
   }
 

@@ -97,12 +97,8 @@ public final class DevicesScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     if (!this.loaded || this.devices == null) {
       graphics.centeredText(
           this.font,
@@ -162,12 +158,7 @@ public final class DevicesScreen extends Screen {
       }
 
       @Override
-      public void extractContent(
-          final GuiGraphicsExtractor graphics,
-          final int mouseX,
-          final int mouseY,
-          final boolean hovered,
-          final float partialTick) {
+      public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
         final @NotNull Font font = Minecraft.getInstance().font;
         final int top = getContentYMiddle() - font.lineHeight;
         graphics.text(font, this.name, getContentX(), top, 0xFFFFFFFF, true);
@@ -181,7 +172,7 @@ public final class DevicesScreen extends Screen {
         if (this.logout != null) {
           this.logout.setPosition(
               getContentRight() - BUTTON_WIDTH, getContentYMiddle() - this.logout.getHeight() / 2);
-          this.logout.extractRenderState(graphics, mouseX, mouseY, partialTick);
+          this.logout.extractRenderState(graphics);
         }
       }
 

@@ -1,6 +1,6 @@
 [versions]
 java = "25"
-paper = "26.3.build.224-stable"
+paper = "26.4-rc-1.build.29-alpha"
 adventure = "5.2.0"
 annotations = "26.1.0"
 caffeine = "3.3.1"
@@ -23,10 +23,10 @@ towny = "0.103.2.13"
 griefprevention = "16.18.7"
 plotsquared = "7.6.1"
 guice = "7.0.0"
-minecraft = "26.3"
-fabric-loader = "0.19.5"
-fabric-api = "0.161.0+26.3"
-modmenu = "21.0.0"
+minecraft = "26.4-rc-1"
+fabric-loader = "0.20.1"
+fabric-api = "0.169.1+26.4"
+modmenu = "22.0.0-beta.2"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -66,5 +66,5 @@ google-java-format = { module = "com.google.googlejavaformat:google-java-format"
 paperweight-userdev = { id = "io.papermc.paperweight.userdev", version = "2.0.0-beta.24" }
 plugin-yml-paper = { id = "de.eldoria.plugin-yml.paper", version = "0.9.0" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
-fabric-loom = { id = "net.fabricmc.fabric-loom", version = "1.18.2" }
+fabric-loom = { id = "net.fabricmc.fabric-loom", version = "1.19.7" }
 run-paper = { id = "xyz.jpenilla.run-paper", version = "3.1.0" }

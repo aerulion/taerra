@@ -13,8 +13,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.phys.Vec3;
@@ -41,17 +41,24 @@ public final class NavigationHud {
   }
 
   public @NotNull HudElement above(final @NotNull HudElement bossBars) {
-    return (graphics, deltaTracker) -> {
-      final boolean shown = draw(graphics, deltaTracker);
-      graphics.pose().pushMatrix();
-      graphics.pose().translate(0, shown ? HEIGHT : 0);
-      bossBars.extractRenderState(graphics, deltaTracker);
-      graphics.pose().popMatrix();
+    return new HudElement() {
+      @Override
+      public void update(final @NotNull DeltaTracker deltaTracker) {
+        bossBars.update(deltaTracker);
+      }
+
+      @Override
+      public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+        final boolean shown = draw(graphics);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0, shown ? HEIGHT : 0);
+        bossBars.extractRenderState(graphics);
+        graphics.pose().popMatrix();
+      }
     };
   }
 
-  private boolean draw(
-      final @NotNull GuiGraphicsExtractor graphics, final @NotNull DeltaTracker deltaTracker) {
+  private boolean draw(final @NotNull GuiGraphicsExtractor graphics) {
     final Navigation.@Nullable Target target = this.navigation.target();
     final @Nullable LocalPlayer self = Minecraft.getInstance().player;
     if (target == null || self == null) {
@@ -70,7 +77,7 @@ public final class NavigationHud {
                   world == null ? target.world() : world.displayName())
               .withStyle(ChatFormatting.GRAY));
     } else {
-      final float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+      final float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
       final @NotNull Vec3 position = self.getPosition(partialTick);
       final double dx = at[0] - position.x;
       final double dz = at[2] - position.z;
@@ -93,13 +100,7 @@ public final class NavigationHud {
       pose.rotate((float) turn);
       pose.translate(-ARROW / 2f, -ARROW / 2f);
       graphics.blitSprite(
-          RenderPipelines.GUI_TEXTURED,
-          MapIcons.decoration("player"),
-          0,
-          0,
-          ARROW,
-          ARROW,
-          target.color());
+          GuiPipeline.TEXTURED, MapIcons.decoration("player"), 0, 0, ARROW, ARROW, target.color());
       pose.popMatrix();
       graphics.text(font, text, left + ARROW + GAP, TOP, 0xFFFFFFFF, true);
       return true;

@@ -34,7 +34,7 @@ tasks.test {
 
 tasks.processResources {
     val version = project.version.toString()
-    val minecraft = libs.versions.minecraft.get()
+    val minecraft = libs.versions.minecraft.get().substringBefore("-") + "-"
     inputs.property("version", version)
     inputs.property("minecraft", minecraft)
     filesMatching("fabric.mod.json") {

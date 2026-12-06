@@ -2,16 +2,19 @@ package net.aerulion.taerra.rendering.source;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 enum ChunkFormat {
-  MINECRAFT_1_18(2860, Palette.NAME_COMPOUNDS, Map.of()),
+  MINECRAFT_1_18(2860, Palette.NAME_COMPOUNDS, "Status", Map.of()),
   MINECRAFT_1_20_3(
-      3692, Palette.NAME_COMPOUNDS, Map.of("minecraft:grass", "minecraft:short_grass")),
-  MINECRAFT_1_21_9(4541, Palette.NAME_COMPOUNDS, Map.of("minecraft:chain", "minecraft:iron_chain")),
-  MINECRAFT_26_3(5006, Palette.IDS, Map.of());
+      3692, Palette.NAME_COMPOUNDS, "Status", Map.of("minecraft:grass", "minecraft:short_grass")),
+  MINECRAFT_1_21_9(
+      4541, Palette.NAME_COMPOUNDS, "Status", Map.of("minecraft:chain", "minecraft:iron_chain")),
+  MINECRAFT_26_3(5006, Palette.IDS, "Status", Map.of()),
+  MINECRAFT_26_4(5116, Palette.IDS, "status", Map.of());
 
   static {
     final ChunkFormat @NotNull [] formats = values();
@@ -26,15 +29,18 @@ enum ChunkFormat {
 
   private final int firstDataVersion;
   private final @NotNull Palette palette;
+  private final @NotNull String statusKey;
   private final @NotNull Map<String, String> blockRenames;
   private @NotNull Map<String, String> renamesToCurrent = Map.of();
 
   ChunkFormat(
       final int firstDataVersion,
       final @NotNull Palette palette,
+      final @NotNull String statusKey,
       final @NotNull Map<String, String> blockRenames) {
     this.firstDataVersion = firstDataVersion;
     this.palette = palette;
+    this.statusKey = statusKey;
     this.blockRenames = blockRenames;
   }
 
@@ -53,6 +59,11 @@ enum ChunkFormat {
       }
     }
     return match;
+  }
+
+  @NotNull
+  String status(final @NotNull CompoundTag chunk) {
+    return chunk.getStringOr(this.statusKey, "");
   }
 
   @NotNull
