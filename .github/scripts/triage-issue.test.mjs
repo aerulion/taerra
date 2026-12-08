@@ -8,12 +8,12 @@ function pluginBug(debug, where = 'Web map') {
     return `### Debug info\n\n\`\`\`text\n${debug}\n\`\`\`\n\n### Where\n\n${where}\n\n### What happened\n\nTiles stay grey`;
 }
 
-const debug = 'TAERRA debug\nPlugin: 400-a1b2c3d\nServer: Paper 26.3-17-abcdef0 (MC: 26.3)\nMods: none';
+const debug = 'TAERRA debug\nPlugin: 400-a1b2c3d\nServer: Paper 26.4-17-abcdef0 (MC: 26.4)\nMods: none';
 
 test('reads the debug block wherever it was pasted', () => {
     assert.deepEqual(debugInfo(`Here:\n${debug}\n\nmore text`), {
         Plugin: '400-a1b2c3d',
-        Server: 'Paper 26.3-17-abcdef0 (MC: 26.3)',
+        Server: 'Paper 26.4-17-abcdef0 (MC: 26.4)',
         Mods: 'none'
     });
     assert.equal(debugInfo('no block'), null);

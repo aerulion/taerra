@@ -4,7 +4,7 @@ import java.util.function.Function;
 import net.aerulion.taerra.mod.web.model.Progress;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonColors;
@@ -75,9 +75,9 @@ public final class RenderProgressOverlay {
     int below = top + 15;
     if (percent >= 0) {
       final int left = middle - BAR_WIDTH / 2;
-      graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BACKGROUND, left, below, BAR_WIDTH, 5);
+      graphics.blitSprite(GuiPipeline.TEXTURED, BAR_BACKGROUND, left, below, BAR_WIDTH, 5);
       graphics.blitSprite(
-          RenderPipelines.GUI_TEXTURED,
+          GuiPipeline.TEXTURED,
           BAR_PROGRESS,
           BAR_WIDTH,
           5,

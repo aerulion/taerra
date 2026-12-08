@@ -67,13 +67,13 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
-import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -101,6 +101,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
   private static final Pattern NOT_COORDINATE = Pattern.compile("[^0-9-]");
   private static final int ROW_WIDTH = 380;
   private static final int TAB_PADDING = 20;
+  private static final int TAB_HEIGHT = 24;
   private static final int CONTROL_WIDTH = 120;
   private static final int UNIT_WIDTH = 44;
   private static final int INDENT = 14;
@@ -169,7 +170,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
   private final Map<String, Long> flashing = new HashMap<>();
   private final Map<String, EditBox> boxes = new HashMap<>();
   private List<ServerSettings.Editor> editors = List.of();
-  private @Nullable MenuTabBar bar;
+  private @Nullable TabNavigationBar bar;
   private @Nullable Button save;
   private @Nullable Button cancel;
   private boolean discardArmed;
@@ -279,13 +280,28 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     this.map.addListener(this);
     this.map.setSettingsOpen(true);
     this.tabs.clear();
+    final TabNavigationBar.@NotNull Builder builder =
+        new TabNavigationBar.Builder(
+            this.tabManager, 0, 0, this.width, TAB_HEIGHT, LinearLayout.Orientation.HORIZONTAL) {
+          @Override
+          public @NotNull TabNavigationBar build() {
+            return new FittedTabBar(
+                this.width, this.height, this.tabManager, this.groups, this.name);
+          }
+        };
     for (final @NotNull Section section : SECTIONS) {
-      this.tabs.add(new SectionTab(section));
+      final @NotNull SectionTab tab = new SectionTab(section);
+      this.tabs.add(tab);
+      builder.addTab(
+          new MenuTabBar.MenuTabButton(
+              this.tabManager,
+              tab,
+              0,
+              TAB_HEIGHT,
+              Component.translatable("taerra.settings.section." + section.id())),
+          tab);
     }
-    this.bar =
-        MenuTabBar.builder(this.tabManager, this.width)
-            .addTabs(this.tabs.toArray(Tab[]::new))
-            .build();
+    this.bar = builder.build();
     addRenderableWidget(this.bar);
     final @NotNull LinearLayout footer =
         this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -315,7 +331,6 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       return;
     }
     this.bar.arrangeElements(this.width);
-    fitTabs();
     final int top = this.bar.getRectangle().bottom();
     this.layout.setHeaderHeight(top);
     this.layout.setFooterHeight(52);
@@ -324,28 +339,6 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         new ScreenRectangle(0, top, this.width, this.height - this.layout.getFooterHeight() - top));
     if (this.loaded && this.rowsWidth != this.width) {
       refill();
-    }
-  }
-
-  private void fitTabs() {
-    final @NotNull List<TabButton> buttons =
-        this.bar.children().stream().map(TabButton.class::cast).toList();
-    final int[] widths =
-        buttons.stream()
-            .mapToInt(button -> this.font.width(button.getMessage()) + TAB_PADDING)
-            .toArray();
-    final int natural = Arrays.stream(widths).sum();
-    final int total = Math.min(this.width - 28, Math.max(Math.min(400, this.width) - 28, natural));
-    if (natural > total) {
-      return;
-    }
-    final int extra = (total - natural) / buttons.size();
-    int x = (this.width - total) / 2;
-    for (int i = 0; i < buttons.size(); i++) {
-      final @NotNull TabButton button = buttons.get(i);
-      button.setWidth(widths[i] + extra);
-      button.setX(x);
-      x += button.getWidth();
     }
   }
 
@@ -397,12 +390,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     if (this.statusUntil > 0 && System.currentTimeMillis() > this.statusUntil) {
       this.statusUntil = 0;
       this.status = Component.empty();
@@ -430,17 +419,16 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         this.width / 2,
         footerTop + 4,
         this.statusColor);
-    if (cut && mouseY >= footerTop + 2 && mouseY < footerTop + 14) {
-      graphics.setTooltipForNextFrame(this.font, this.font.split(this.status, 320), mouseX, mouseY);
+    if (cut && graphics.mouseY() >= footerTop + 2 && graphics.mouseY() < footerTop + 14) {
+      graphics.setTooltipForNextFrame(
+          this.font, this.font.split(this.status, 320), graphics.mouseX(), graphics.mouseY());
     }
-    extractEditors(graphics, mouseX, mouseY, footerTop);
+    extractEditors(graphics, footerTop);
   }
 
-  private void extractEditors(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final int footerTop) {
+  private void extractEditors(final @NotNull GuiGraphicsExtractor graphics, final int footerTop) {
+    final int mouseX = graphics.mouseX();
+    final int mouseY = graphics.mouseY();
     final @Nullable Account account = this.map.account();
     final @Nullable String me = account == null ? null : account.uuid();
     int x = 8;
@@ -842,6 +830,39 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private record Section(@NotNull String id, @NotNull List<String> keys) {}
 
+  private final class FittedTabBar extends MenuTabBar {
+
+    private FittedTabBar(
+        final int width,
+        final int height,
+        final @NotNull TabManager tabManager,
+        final @NotNull Map<TabNavigationBar.Align, TabNavigationBar.TabGroup> groups,
+        final @NotNull Component name) {
+      super(0, 0, width, height, tabManager, groups, name);
+    }
+
+    @Override
+    public void arrangeElements(final int width) {
+      this.width = width;
+      final int[] widths =
+          this.tabButtons.stream()
+              .mapToInt(
+                  button -> ServerSettingsScreen.this.font.width(button.getMessage()) + TAB_PADDING)
+              .toArray();
+      final int natural = Arrays.stream(widths).sum();
+      final int total = Math.min(width - 28, Math.max(Math.min(400, width) - 28, natural));
+      int tabsWidth = 0;
+      for (int i = 0; i < widths.length; i++) {
+        final int tabWidth =
+            natural > total ? total / widths.length : widths[i] + (total - natural) / widths.length;
+        this.tabButtons.get(i).setWidth(tabWidth);
+        tabsWidth += tabWidth;
+      }
+      this.layout.arrangeElements();
+      this.layout.setPosition((width - tabsWidth) / 2, 0);
+    }
+  }
+
   private final class SectionTab implements Tab {
 
     private final @NotNull Section section;
@@ -850,11 +871,6 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     private SectionTab(final @NotNull Section section) {
       this.section = section;
-    }
-
-    @Override
-    public @NotNull Component getTabTitle() {
-      return Component.translatable("taerra.settings.section." + this.section.id());
     }
 
     @Override
@@ -992,11 +1008,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     }
 
     void slab(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int indent,
-        final boolean hovered,
-        final int mouseX,
-        final int mouseY) {
+        final @NotNull GuiGraphicsExtractor graphics, final int indent, final boolean hovered) {
       final int left = getX() + indent;
       final int top = getY() + 1;
       final int right = getX() + getWidth();
@@ -1027,7 +1039,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         for (final @NotNull String field : fields()) {
           final @Nullable Component changed = changedBy(field);
           if (changed != null) {
-            graphics.setTooltipForNextFrame(Minecraft.getInstance().font, changed, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(
+                Minecraft.getInstance().font, changed, graphics.mouseX(), graphics.mouseY());
             break;
           }
         }
@@ -1056,11 +1069,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       final @NotNull Font font = Minecraft.getInstance().font;
       for (int i = 0; i < this.lines.size(); i++) {
         graphics.text(
@@ -1090,11 +1099,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       graphics.text(
           Minecraft.getInstance().font, this.text, getContentX(), getContentYMiddle() - 2, ACCENT);
     }
@@ -1169,11 +1174,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight() - 1, 0x33FFCF3F);
       graphics.fill(getX(), getY(), getX() + 2, getY() + getHeight() - 1, GOLD);
       final @NotNull Font font = Minecraft.getInstance().font;
@@ -1184,8 +1185,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       final int middle = getY() + getHeight() / 2 - 9;
       this.mine.setPosition(getX() + getWidth() - 4 - this.mine.getWidth(), middle);
       this.theirs.setPosition(this.mine.getX() - 4 - this.theirs.getWidth(), middle);
-      this.theirs.extractRenderState(graphics, mouseX, mouseY, partialTick);
-      this.mine.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.theirs.extractRenderState(graphics);
+      this.mine.extractRenderState(graphics);
     }
   }
 
@@ -1365,11 +1366,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       final int indent = sub() ? INDENT : 0;
       final boolean inactive =
           this.parent != null && !on(ServerSettingsScreen.this.draft.value(this.parent))
@@ -1378,7 +1375,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       if (this.control != null) {
         this.control.active = !inactive;
       }
-      slab(graphics, indent, hovered && this.control != null && !inactive, mouseX, mouseY);
+      slab(graphics, indent, hovered && this.control != null && !inactive);
       if (sub()) {
         graphics.fill(
             getX() + indent, getY() + 1, getX() + indent + 2, getY() + getHeight() - 1, 0xFF48494A);
@@ -1413,7 +1410,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       }
       this.control.setPosition(
           controlRight - this.control.getWidth(), middle - this.control.getHeight() / 2);
-      this.control.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.control.extractRenderState(graphics);
     }
   }
 
@@ -1559,12 +1556,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
-      slab(graphics, 0, hovered, mouseX, mouseY);
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
+      slab(graphics, 0, hovered);
       final @NotNull Font font = Minecraft.getInstance().font;
       final int color = environmentColor(this.world.environment());
       graphics.fill(getX(), getY() + 1, getX() + 2, getY() + getHeight() - 1, color);
@@ -1577,7 +1570,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
           on ? 0xFFFFFFFF : MUTED);
       final int left = getX() + 24;
       this.name.setPosition(left, getY() + 5);
-      this.name.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.name.extractRenderState(graphics);
       final @NotNull Component environment =
           this.world.environment() == null
               ? Component.translatable("taerra.settings.not_loaded")
@@ -1602,11 +1595,11 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         if (widget == this.restricted) {
           this.restricted.setPosition(right, getY() + 2);
           this.players.setPosition(right, getY() + 24);
-          this.players.extractRenderState(graphics, mouseX, mouseY, partialTick);
+          this.players.extractRenderState(graphics);
         } else {
           widget.setPosition(right, getY() + getHeight() / 2 - widget.getHeight() / 2);
         }
-        widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        widget.extractRenderState(graphics);
         right -= widget == this.up ? 6 : 2;
       }
     }
@@ -1744,12 +1737,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
-      slab(graphics, 0, hovered, mouseX, mouseY);
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
+      slab(graphics, 0, hovered);
       final @NotNull Font font = Minecraft.getInstance().font;
       final int left = getContentX() + 4;
       final int room = getContentRight() - 6 - this.shape.getWidth() - 8 - left;
@@ -1765,7 +1754,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
           true);
       graphics.text(font, this.world.id(), left, getY() + 17, MUTED, false);
       this.shape.setPosition(getContentRight() - 6 - this.shape.getWidth(), getY() + 5);
-      this.shape.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.shape.extractRenderState(graphics);
       int x = left;
       for (int i = 0; i < this.inputs.size(); i++) {
         final @NotNull String label = this.labels.get(i);
@@ -1773,7 +1762,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         x += font.width(label) + 4;
         final @NotNull EditBox box = this.inputs.get(i);
         box.setPosition(x, getY() + 31);
-        box.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        box.extractRenderState(graphics);
         x += box.getWidth() + 10;
       }
     }
@@ -1845,12 +1834,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
-      slab(graphics, 0, hovered, mouseX, mouseY);
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
+      slab(graphics, 0, hovered);
       final @NotNull Font font = Minecraft.getInstance().font;
       final int left = getContentX() + 4;
       final int room = getContentRight() - 6 - this.views.getWidth() - 8 - left;
@@ -1869,7 +1854,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         graphics.text(font, this.effect.get(i), left, getY() + 30 + i * 10, ACCENT, false);
       }
       this.views.setPosition(getContentRight() - 6 - this.views.getWidth(), getY() + 5);
-      this.views.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.views.extractRenderState(graphics);
     }
   }
 
@@ -1969,12 +1954,8 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
-      slab(graphics, 0, hovered, mouseX, mouseY);
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
+      slab(graphics, 0, hovered);
       final @NotNull Font font = Minecraft.getInstance().font;
       graphics.text(font, this.label, getContentX() + 4, getY() + 6, 0xFFFFFFFF, true);
       for (int i = 0; i < this.hint.size(); i++) {
@@ -1984,14 +1965,14 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       this.toggle.setPosition(
           getContentRight() - 6 - this.toggle.getWidth(),
           getY() + top() / 2 - this.toggle.getHeight() / 2);
-      this.toggle.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.toggle.extractRenderState(graphics);
       this.icon.setPosition(
           this.toggle.getX() - 6 - this.icon.getWidth(),
           getY() + top() / 2 - this.icon.getHeight() / 2);
-      this.icon.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.icon.extractRenderState(graphics);
       this.scale.setPosition(getContentX() + 4, getY() + top());
       this.scale.setWidth(getContentRight() - 6 - getContentX() - 4);
-      this.scale.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.scale.extractRenderState(graphics);
     }
   }
 

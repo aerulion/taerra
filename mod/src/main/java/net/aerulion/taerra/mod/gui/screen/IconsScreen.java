@@ -165,12 +165,8 @@ public final class IconsScreen extends Screen implements WebMapListener {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    super.extractRenderState(graphics);
     graphics.centeredText(
         this.font,
         this.title
@@ -464,12 +460,7 @@ public final class IconsScreen extends Screen implements WebMapListener {
       }
 
       @Override
-      public void extractContent(
-          final GuiGraphicsExtractor graphics,
-          final int mouseX,
-          final int mouseY,
-          final boolean hovered,
-          final float partialTick) {
+      public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
         final @NotNull Font font = IconsScreen.this.font;
         final int middle = getContentYMiddle();
         int x = getContentX();
@@ -484,13 +475,13 @@ public final class IconsScreen extends Screen implements WebMapListener {
           final @NotNull IconButton button = this.buttons.get(i);
           right -= ICON;
           button.setPosition(right, middle - ICON / 2);
-          button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+          button.extractRenderState(graphics);
           right -= 2;
         }
         final int metaWidth = font.width(this.meta);
         final int room = Math.max(40, right - x - metaWidth - 12);
         this.name.setRectangle(room, 16, x, middle - 8);
-        this.name.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        this.name.extractRenderState(graphics);
         graphics.text(font, this.meta, x + room + 6, middle - 4, 0xFF909090, false);
       }
 

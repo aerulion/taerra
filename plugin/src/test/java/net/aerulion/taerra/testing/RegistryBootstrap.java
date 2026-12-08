@@ -45,7 +45,8 @@ public final class RegistryBootstrap implements LauncherSessionListener {
                         TagLoader.buildUpdatedLookups(
                             layers.getAccessForLoading(RegistryLayer.WORLD), tags),
                         RegistryDataLoader.WORLD_REGISTRIES,
-                        MoreExecutors.directExecutor())
+                        MoreExecutors.directExecutor(),
+                        ReloadableRegistrarEvent.Cause.INITIAL)
                     .join())
             .compositeAccess());
   }

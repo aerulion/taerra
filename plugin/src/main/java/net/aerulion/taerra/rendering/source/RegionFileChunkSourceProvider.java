@@ -36,6 +36,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
           "empty",
           "structure_starts",
           "structure_references",
+          "noise_biomes",
           "biomes",
           "noise",
           "surface",
@@ -96,6 +97,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
                   new FieldSelector(IntTag.TYPE, "xPos"),
                   new FieldSelector(IntTag.TYPE, "zPos"),
                   new FieldSelector(StringTag.TYPE, "Status"),
+                  new FieldSelector(StringTag.TYPE, "status"),
                   new FieldSelector(IntTag.TYPE, "DataVersion"));
           NbtIo.parse(input, fields, NbtAccounter.create(NBT_QUOTA_BYTES));
           if (fields.getResult() instanceof final @NotNull CompoundTag tag
@@ -108,7 +110,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
               warnUnsupported(dataVersion);
               return null;
             }
-            return isFinished(tag.getStringOr("Status", ""))
+            return isFinished(format.status(tag))
                 ? ParsedAnvilChunk.fromNbt(tag, format, this.minHeight, this.maxHeight)
                 : null;
           }

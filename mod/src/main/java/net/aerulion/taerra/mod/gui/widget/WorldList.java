@@ -128,11 +128,7 @@ public final class WorldList extends PanelList<WorldList.Row> {
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       graphics.text(
           Minecraft.getInstance().font,
           this.label,
@@ -166,11 +162,7 @@ public final class WorldList extends PanelList<WorldList.Row> {
 
     @Override
     public void extractContent(
-        final @NotNull GuiGraphicsExtractor graphics,
-        final int mouseX,
-        final int mouseY,
-        final boolean hovered,
-        final float partialTick) {
+        final @NotNull GuiGraphicsExtractor graphics, final boolean hovered) {
       graphics.text(
           Minecraft.getInstance().font,
           this.label,
@@ -195,12 +187,16 @@ public final class WorldList extends PanelList<WorldList.Row> {
             getContentYMiddle() - 5,
             sky);
         if (hovered) {
-          graphics.setTooltipForNextFrame(font, sky.describe(), mouseX, mouseY);
+          graphics.setTooltipForNextFrame(
+              font, sky.describe(), graphics.mouseX(), graphics.mouseY());
         }
       }
       if (hovered && this.world.restricted()) {
         graphics.setTooltipForNextFrame(
-            Minecraft.getInstance().font, Component.translatable("taerra.private"), mouseX, mouseY);
+            Minecraft.getInstance().font,
+            Component.translatable("taerra.private"),
+            graphics.mouseX(),
+            graphics.mouseY());
       }
     }
 

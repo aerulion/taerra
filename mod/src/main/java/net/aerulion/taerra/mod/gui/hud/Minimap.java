@@ -24,9 +24,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
@@ -87,15 +87,23 @@ public final class Minimap implements HudElement {
   }
 
   public @NotNull HudElement below(final @NotNull HudElement effects) {
-    return (graphics, deltaTracker) -> {
-      final int shift =
-          shown() && !this.settings.minimapLeft()
-              ? MARGIN + this.settings.minimapSize() + 2 * INSET + infoHeight()
-              : 0;
-      graphics.pose().pushMatrix();
-      graphics.pose().translate(0, shift);
-      effects.extractRenderState(graphics, deltaTracker);
-      graphics.pose().popMatrix();
+    return new HudElement() {
+      @Override
+      public void update(final @NotNull DeltaTracker deltaTracker) {
+        effects.update(deltaTracker);
+      }
+
+      @Override
+      public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+        final int shift =
+            shown() && !Minimap.this.settings.minimapLeft()
+                ? MARGIN + Minimap.this.settings.minimapSize() + 2 * INSET + infoHeight()
+                : 0;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0, shift);
+        effects.extractRenderState(graphics);
+        graphics.pose().popMatrix();
+      }
     };
   }
 
@@ -143,11 +151,9 @@ public final class Minimap implements HudElement {
   }
 
   @Override
-  public void extractRenderState(
-      final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
-    final @NotNull Minecraft minecraft = Minecraft.getInstance();
+  public void update(final @NotNull DeltaTracker deltaTracker) {
     final @Nullable WebMap map = this.session.map();
-    final @Nullable LocalPlayer player = minecraft.player;
+    final @Nullable LocalPlayer player = Minecraft.getInstance().player;
     if (map == null || player == null || !shown()) {
       return;
     }
@@ -159,23 +165,23 @@ public final class Minimap implements HudElement {
         this.settings.minimapRotates()
             ? -Projection.topDown(map.config()).bearing(player.getViewYRot(partialTick))
             : 0);
+  }
 
+  @Override
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
+    final @NotNull Minecraft minecraft = Minecraft.getInstance();
+    final @Nullable WebMap map = this.session.map();
+    if (map == null || minecraft.player == null || !shown()) {
+      return;
+    }
     final int top = MARGIN;
     final int size = this.settings.minimapSize() + 2 * INSET;
     final int left = this.settings.minimapLeft() ? MARGIN : graphics.guiWidth() - MARGIN - size;
     final int right = left + size;
     final int bottom = top + size;
-    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME, left, top, size, size);
-    this.view.draw(
-        graphics,
-        map,
-        left + INSET,
-        top + INSET,
-        right - INSET,
-        bottom - INSET,
-        -1,
-        -1,
-        partialTick);
+    graphics.blitSprite(GuiPipeline.TEXTURED, FRAME, left, top, size, size);
+    graphics.extractWithoutMouse(() ->
+        this.view.draw(graphics, map, left + INSET, top + INSET, right - INSET, bottom - INSET));
 
     CompassButton.drawNeedle(
         graphics,

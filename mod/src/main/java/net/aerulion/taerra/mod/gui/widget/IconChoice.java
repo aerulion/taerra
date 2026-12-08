@@ -4,10 +4,10 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -38,11 +38,7 @@ public final class IconChoice extends AbstractButton {
   }
 
   @Override
-  protected void extractContents(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractContents(final GuiGraphicsExtractor graphics) {
     extractDefaultSprite(graphics);
     final boolean bare = getWidth() < 40;
     final int left = bare ? getX() + (getWidth() - ICON) / 2 : getX() + 6;
@@ -51,7 +47,7 @@ public final class IconChoice extends AbstractButton {
     final @Nullable Identifier icon = this.icon.get();
     if (icon != null) {
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED,
+          GuiPipeline.TEXTURED,
           icon,
           left + 1,
           top + 1,
@@ -62,8 +58,7 @@ public final class IconChoice extends AbstractButton {
           ICON,
           ICON,
           ARGB.scaleRGB(color, .25F));
-      graphics.blit(
-          RenderPipelines.GUI_TEXTURED, icon, left, top, 0, 0, ICON, ICON, ICON, ICON, color);
+      graphics.blit(GuiPipeline.TEXTURED, icon, left, top, 0, 0, ICON, ICON, ICON, ICON, color);
     }
     if (bare) {
       return;

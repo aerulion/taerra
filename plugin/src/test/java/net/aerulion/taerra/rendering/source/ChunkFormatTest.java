@@ -27,7 +27,9 @@ class ChunkFormatTest {
     assertEquals(ChunkFormat.MINECRAFT_1_20_3, ChunkFormat.of(3692, 5023));
     assertEquals(ChunkFormat.MINECRAFT_1_21_9, ChunkFormat.of(5005, 5023));
     assertEquals(ChunkFormat.MINECRAFT_26_3, ChunkFormat.of(5006, 5023));
-    assertEquals(ChunkFormat.MINECRAFT_26_3, ChunkFormat.of(5100, 5200));
+    assertEquals(ChunkFormat.MINECRAFT_26_3, ChunkFormat.of(5115, 5134));
+    assertEquals(ChunkFormat.MINECRAFT_26_4, ChunkFormat.of(5116, 5134));
+    assertEquals(ChunkFormat.MINECRAFT_26_4, ChunkFormat.of(5200, 5300));
     assertNull(ChunkFormat.of(5024, 5023));
     assertEquals(2860, ChunkFormat.oldestDataVersion());
   }
@@ -55,6 +57,18 @@ class ChunkFormatTest {
     assertEquals("minecraft:grass", ChunkFormat.MINECRAFT_1_20_3.blockStateName(palette, 0));
     assertEquals("minecraft:iron_chain", ChunkFormat.MINECRAFT_1_20_3.blockStateName(palette, 1));
     assertEquals("minecraft:chain", ChunkFormat.MINECRAFT_1_21_9.blockStateName(palette, 1));
+  }
+
+  @Test
+  @DisplayName("chunks before 26.4 keep their status in Status, later ones in status")
+  void statusKey() {
+    final @NotNull CompoundTag before = entry("Status", "minecraft:full");
+    final @NotNull CompoundTag after = entry("status", "minecraft:noise_biomes");
+
+    assertEquals("minecraft:full", ChunkFormat.MINECRAFT_26_3.status(before));
+    assertEquals("", ChunkFormat.MINECRAFT_26_3.status(after));
+    assertEquals("minecraft:noise_biomes", ChunkFormat.MINECRAFT_26_4.status(after));
+    assertEquals("", ChunkFormat.MINECRAFT_26_4.status(before));
   }
 
   @Test

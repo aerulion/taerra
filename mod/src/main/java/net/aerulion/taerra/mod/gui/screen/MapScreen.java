@@ -42,8 +42,10 @@ import net.aerulion.taerra.mod.web.model.Regions;
 import net.aerulion.taerra.mod.web.model.Waypoint;
 import net.aerulion.taerra.mod.web.model.World;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -56,7 +58,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -184,41 +185,31 @@ public final class MapScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
-    keepFollowing(partialTick);
+  public void update(final @NotNull DeltaTracker deltaTracker) {
+    keepFollowing(deltaTracker.getGameTimeDeltaPartialTick(false));
+    final double mouseX = this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
+    final double mouseY = this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+    updateHover(overMap(mouseX, mouseY) ? mouseX : -1, mouseY);
+    if (this.sky != null) {
+      this.sky.sync();
+      this.sky.setVisible(this.sky.isVisible() && this.compass != null && this.compass.isVisible());
+    }
+    super.update(deltaTracker);
+  }
+
+  @Override
+  public void extractRenderState(final @NotNull GuiGraphicsExtractor graphics) {
     final int top = mapTop();
     final int bottom = mapBottom();
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
-        LIST_BACKGROUND,
-        0,
-        top,
-        0,
-        0,
-        this.width,
-        bottom - top,
-        32,
-        32);
-    final boolean hovering = overMap(mouseX, mouseY);
-    updateHover(hovering ? mouseX : -1, mouseY);
-    this.view.draw(
-        graphics,
-        this.map,
-        0,
-        top,
-        this.width,
-        bottom,
-        hovering ? mouseX : -1,
-        hovering ? mouseY : -1,
-        partialTick);
+        GuiPipeline.TEXTURED, LIST_BACKGROUND, 0, top, 0, 0, this.width, bottom - top, 32, 32);
+    final boolean hovering = overMap(graphics.mouseX(), graphics.mouseY());
+    withMouse(
+        graphics, hovering, () -> this.view.draw(graphics, this.map, 0, top, this.width, bottom));
     if (this.playersOpen) {
-      this.players.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.players.extractRenderState(graphics);
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED,
+          GuiPipeline.TEXTURED,
           LIST_BACKGROUND,
           0,
           bottom - SCOPE_HEIGHT,
@@ -230,43 +221,34 @@ public final class MapScreen extends Screen {
           32);
     }
     if (this.layersOpen) {
-      this.layers.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.layers.extractRenderState(graphics);
     }
-    graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
-        INWORLD_HEADER_SEPARATOR,
-        0,
-        top - 2,
-        0,
-        0,
-        this.width,
-        2,
-        32,
-        2);
-    graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
-        INWORLD_FOOTER_SEPARATOR,
-        0,
-        bottom,
-        0,
-        0,
-        this.width,
-        2,
-        32,
-        2);
-    drawOverlay(graphics, mouseX, mouseY, partialTick, hovering);
+    extractListSeparators(graphics, 0, top, bottom, this.width, 2, true);
+    drawOverlay(graphics, hovering);
     final boolean covered =
-        (this.menu != null && this.menu.isMouseOver(mouseX, mouseY)) || overWorlds(mouseX, mouseY);
-    super.extractRenderState(graphics, covered ? -1 : mouseX, covered ? -1 : mouseY, partialTick);
+        (this.menu != null && this.menu.isMouseOver(graphics.mouseX(), graphics.mouseY()))
+            || overWorlds(graphics.mouseX(), graphics.mouseY());
+    withMouse(graphics, !covered, () -> super.extractRenderState(graphics));
     if (this.menu != null || this.worldPicker.isOpen()) {
       graphics.nextStratum();
     }
     if (this.menu != null) {
-      this.menu.extractRenderState(graphics, mouseX, mouseY, partialTick);
+      this.menu.extractRenderState(graphics);
     }
     if (this.worldPicker.isOpen()) {
       layoutWorlds();
-      this.worldPicker.render(graphics, mouseX, mouseY, partialTick);
+      this.worldPicker.extractRenderState(graphics);
+    }
+  }
+
+  private static void withMouse(
+      final @NotNull GuiGraphicsExtractor graphics,
+      final boolean mouse,
+      final @NotNull Runnable extraction) {
+    if (mouse) {
+      extraction.run();
+    } else {
+      graphics.extractWithoutMouse(extraction);
     }
   }
 
@@ -792,10 +774,10 @@ public final class MapScreen extends Screen {
   private void setPanels(final boolean players, final boolean layers) {
     this.playersOpen = players;
     this.layersOpen = layers;
-    this.players.visible = players;
-    this.layers.visible = layers;
+    this.players.setVisible(players);
+    this.layers.setVisible(layers);
     if (this.scope != null) {
-      this.scope.visible = players;
+      this.scope.setVisible(players);
     }
     repositionElements();
   }
@@ -805,10 +787,10 @@ public final class MapScreen extends Screen {
     if (compass == null) {
       return;
     }
-    compass.visible = this.map.config() != null && this.map.world(this.view.world()) != null;
+    compass.setVisible(this.map.config() != null && this.map.world(this.view.world()) != null);
     if (this.zoomIn != null && this.zoomOut != null) {
-      this.zoomIn.visible = compass.visible;
-      this.zoomOut.visible = compass.visible;
+      this.zoomIn.setVisible(compass.isVisible());
+      this.zoomOut.setVisible(compass.isVisible());
     }
     compass.active = this.view.isometric();
     compass.setTooltip(
@@ -1066,7 +1048,7 @@ public final class MapScreen extends Screen {
   private static boolean over(
       final @Nullable AbstractWidget control, final double x, final double y) {
     return control != null
-        && control.visible
+        && control.isVisible()
         && x >= control.getX()
         && x < control.getRight()
         && y >= control.getY()
@@ -1119,12 +1101,7 @@ public final class MapScreen extends Screen {
     this.noticeUntil = System.currentTimeMillis() + 3000;
   }
 
-  private void drawOverlay(
-      final @NotNull GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick,
-      final boolean hovering) {
+  private void drawOverlay(final @NotNull GuiGraphicsExtractor graphics, final boolean hovering) {
     final @Nullable MapConfig config = this.map.config();
     final int top = mapTop();
     final int bottom = mapBottom();
@@ -1158,7 +1135,7 @@ public final class MapScreen extends Screen {
       RenderProgressOverlay.draw(
           graphics, this.font, this.map.progress(), this::worldName, middle, top);
       if (hovering) {
-        final @Nullable Place place = cursorPlace(mouseX, mouseY);
+        final @Nullable Place place = cursorPlace(graphics.mouseX(), graphics.mouseY());
         if (place != null) {
           graphics.text(
               this.font,
@@ -1171,18 +1148,19 @@ public final class MapScreen extends Screen {
         }
       }
     }
-    final boolean covered = this.menu != null && this.menu.isMouseOver(mouseX, mouseY);
-    if (this.sky != null) {
-      this.sky.sync();
-      this.sky.visible &= this.compass != null && this.compass.visible;
-    }
-    for (final @Nullable AbstractWidget control :
-        new AbstractWidget[] {this.zoomIn, this.zoomOut, this.compass, this.sky}) {
-      if (control != null && control.visible) {
-        control.extractRenderState(
-            graphics, covered ? -1 : mouseX, covered ? -1 : mouseY, partialTick);
-      }
-    }
+    final boolean covered =
+        this.menu != null && this.menu.isMouseOver(graphics.mouseX(), graphics.mouseY());
+    withMouse(
+        graphics,
+        !covered,
+        () -> {
+          for (final @Nullable AbstractWidget control :
+              new AbstractWidget[] {this.zoomIn, this.zoomOut, this.compass, this.sky}) {
+            if (control != null) {
+              control.extractRenderState(graphics);
+            }
+          }
+        });
     if (this.moving != null) {
       drawHints(
           graphics,

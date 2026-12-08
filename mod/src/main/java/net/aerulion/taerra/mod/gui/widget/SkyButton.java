@@ -83,11 +83,7 @@ public final class SkyButton extends AbstractButton {
   }
 
   @Override
-  protected void extractContents(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractContents(final GuiGraphicsExtractor graphics) {
     extractDefaultSprite(graphics);
     final @Nullable Sky sky = this.shown;
     if (sky == null) {

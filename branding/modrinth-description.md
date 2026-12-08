@@ -152,8 +152,8 @@ The web map picks up permission changes while a player is online. With LuckPerms
 
 ![Requirements](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-requirements.png?v=65cae706)
 
-- **Plugin:** Paper 26.3 and Java 25. Spigot and Folia are not supported.
-- **Mod:** Fabric Loader, Fabric API, and Minecraft 26.3, on a server running the TAERRA plugin.
+- **Plugin:** Paper 26.4 and Java 25. Spigot and Folia are not supported.
+- **Mod:** Fabric Loader, Fabric API, and Minecraft 26.4, on a server running the TAERRA plugin.
 - **Updates:** when a new version of both comes out, update the plugin first. A mod newer than the server's plugin tells players to ask the server to update. Plugin and mod share one build counter, so their build numbers skip and don't have to match.
 
 Render threads and cache sizes are configurable, so you decide how much CPU and memory the map may use.

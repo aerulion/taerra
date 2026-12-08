@@ -52,14 +52,5 @@ public sealed interface MapView permits MapViewImpl {
 
   int pathSegmentAt(double x, double y);
 
-  void draw(
-      GuiGraphicsExtractor graphics,
-      WebMap map,
-      int x0,
-      int y0,
-      int x1,
-      int y1,
-      int mouseX,
-      int mouseY,
-      float partialTick);
+  void draw(GuiGraphicsExtractor graphics, WebMap map, int x0, int y0, int x1, int y1);
 }

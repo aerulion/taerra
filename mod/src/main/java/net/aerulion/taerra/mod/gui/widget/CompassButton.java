@@ -32,11 +32,7 @@ public final class CompassButton extends AbstractButton {
   }
 
   @Override
-  protected void extractContents(
-      final GuiGraphicsExtractor graphics,
-      final int mouseX,
-      final int mouseY,
-      final float partialTick) {
+  protected void extractContents(final GuiGraphicsExtractor graphics) {
     extractDefaultSprite(graphics);
     drawNeedle(graphics, getX() + SIZE / 2f, getY() + SIZE / 2f, this.north.getAsDouble());
   }
