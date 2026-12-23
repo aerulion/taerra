@@ -18,7 +18,7 @@ body:
       placeholder: |
         TAERRA debug
         Mod: 410-9f8e7d6, protocol 6
-        Minecraft: 26.4
+        Minecraft: 26.4.1
         ...
       render: text
     validations:

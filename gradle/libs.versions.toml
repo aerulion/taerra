@@ -1,6 +1,6 @@
 [versions]
 java = "25"
-paper = "26.4.build.52-alpha"
+paper = "26.4.1.build.85-alpha"
 adventure = "5.2.0"
 annotations = "26.1.0"
 caffeine = "3.3.1"
@@ -23,10 +23,10 @@ towny = "0.103.2.13"
 griefprevention = "16.18.7"
 plotsquared = "7.6.1"
 guice = "7.0.0"
-minecraft = "26.4"
+minecraft = "26.4.1"
 fabric-loader = "0.20.1"
-fabric-api = "0.169.2+26.4"
-modmenu = "22.0.0-beta.2"
+fabric-api = "0.170.1+26.4.1"
+modmenu = "22.0.0-rc.3"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
