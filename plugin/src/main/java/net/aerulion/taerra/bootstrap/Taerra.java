@@ -117,7 +117,7 @@ public final class Taerra extends JavaPlugin {
       plugins.registerEvents(new PluginDisableListener(map), this);
       plugins.registerEvents(new DeathListener(map), this);
       plugins.registerEvents(new WorldChangeListener(map.worldChanges()), this);
-      PaperCommands.register(this, map.commands());
+      PaperCommands.register(this, map.commands(), map.worldChanges());
 
       final long duration = System.currentTimeMillis() - startTime;
       getLogger().info("Enabled in " + duration + "ms");

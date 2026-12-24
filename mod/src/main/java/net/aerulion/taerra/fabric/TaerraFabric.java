@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,6 +50,20 @@ public final class TaerraFabric implements ModInitializer {
     final @Nullable FabricMap session = TaerraFabric.session;
     if (session != null && before.getBlock() != after.getBlock()) {
       session.changes().changed(level, position);
+    }
+  }
+
+  public static void biomesChanged(
+      final @NotNull ServerLevel level, final @NotNull ChunkPos chunk) {
+    final @Nullable FabricMap session = TaerraFabric.session;
+    if (session != null) {
+      session
+          .changes()
+          .changes()
+          .boxChanged(
+              level,
+              chunk.getWorldPosition().atY(level.getMinY()),
+              new BlockPos(chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ()));
     }
   }
 

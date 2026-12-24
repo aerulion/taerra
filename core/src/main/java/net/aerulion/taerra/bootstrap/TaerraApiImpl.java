@@ -2,7 +2,6 @@ package net.aerulion.taerra.bootstrap;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
@@ -80,23 +79,8 @@ record TaerraApiImpl(
       final int z2) {
     inWorld(
         world,
-        level -> {
-          final int lowest = Math.max(Math.min(y1, y2), level.getMinY());
-          final int highest = Math.min(Math.max(y1, y2), level.getMaxY());
-          if (lowest > highest) {
-            return;
-          }
-          final @NotNull List<BlockPos> blocks = new ArrayList<>();
-          for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
-            for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
-              blocks.add(new BlockPos(x, highest, z));
-              if (lowest != highest) {
-                blocks.add(new BlockPos(x, lowest, z));
-              }
-            }
-          }
-          this.changes.blocksChanged(level, blocks);
-        });
+        level ->
+            this.changes.boxChanged(level, new BlockPos(x1, y1, z1), new BlockPos(x2, y2, z2)));
   }
 
   private void inWorld(final @NotNull String world, final @NotNull Consumer<ServerLevel> task) {

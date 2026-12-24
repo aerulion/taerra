@@ -2,8 +2,10 @@ package net.aerulion.taerra.rendering.queue;
 
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.aerulion.taerra.config.TaerraConfig;
@@ -20,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -114,6 +117,32 @@ public final class WorldChanges {
       this.columns.markChanged(worldName, chunkX, chunkZ);
     }
     this.buffer.add(tiles);
+  }
+
+  public void boxChanged(
+      final @NotNull ServerLevel world, final @NotNull BlockPos from, final @NotNull BlockPos to) {
+    final @NotNull BoundingBox box = BoundingBox.fromCorners(from, to);
+    final int lowest = Math.max(box.minY(), world.getMinY());
+    final int highest = Math.min(box.maxY(), world.getMaxY());
+    if (lowest > highest) {
+      return;
+    }
+    for (int chunkX = box.minX() >> 4; chunkX <= box.maxX() >> 4; chunkX++) {
+      for (int chunkZ = box.minZ() >> 4; chunkZ <= box.maxZ() >> 4; chunkZ++) {
+        final int maxX = Math.min(box.maxX(), (chunkX << 4) + 15);
+        final int maxZ = Math.min(box.maxZ(), (chunkZ << 4) + 15);
+        final @NotNull List<BlockPos> blocks = new ArrayList<>();
+        for (int x = Math.max(box.minX(), chunkX << 4); x <= maxX; x++) {
+          for (int z = Math.max(box.minZ(), chunkZ << 4); z <= maxZ; z++) {
+            blocks.add(new BlockPos(x, highest, z));
+            if (lowest != highest) {
+              blocks.add(new BlockPos(x, lowest, z));
+            }
+          }
+        }
+        blocksChanged(world, blocks);
+      }
+    }
   }
 
   public void chunkGenerated(final @NotNull ServerLevel world, final int chunkX, final int chunkZ) {
