@@ -16,6 +16,14 @@ const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i
             </h2>
             <p class="lede">{reference.lede}</p>
         </div>
+        <dl class="notes" data-reveal>
+            {reference.notes.map(({title, text}) => (
+                <div>
+                    <dt>{title}</dt>
+                    <dd>{text}</dd>
+                </div>
+            ))}
+        </dl>
         <div class="tables">
             <div class="table" data-reveal>
                 <table>
@@ -72,6 +80,30 @@ const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i
 <style>
     .reference {
         border-top: 1px solid var(--stone-700);
+    }
+
+    .notes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px 40px;
+        margin-bottom: 56px;
+    }
+
+    .notes dt {
+        margin-bottom: 6px;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .notes dd {
+        color: var(--stone-100);
+        font-size: 16px;
+    }
+
+    @media (max-width: 800px) {
+        .notes {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     .tables {

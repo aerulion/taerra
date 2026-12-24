@@ -1,6 +1,7 @@
 ---
 import {getRelativeLocaleUrl} from 'astro:i18n';
 import Copyable from './Copyable.astro';
+import Keys from './Keys.astro';
 import {copy} from '../data/taerra';
 
 const {start} = copy(Astro.currentLocale);
@@ -16,22 +17,32 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
                 {start.title}
             </h2>
         </div>
-        <ol class="steps">
-            {start.steps.map(({title, text, command}, i) => (
-                <li data-reveal style={`--stagger: ${i % 3}`}>
-                    <span class="number pixel" aria-hidden="true">
-                        {i + 1}
-                    </span>
+        {start.paths.map(({title, text, steps}) => (
+            <div class="path">
+                <div class="path-heading" data-reveal>
                     <h3>{title}</h3>
                     <p>{text}</p>
-                    {command && (
-                        <div class="command">
-                            <Copyable text={command} />
-                        </div>
-                    )}
-                </li>
-            ))}
-        </ol>
+                </div>
+                <ol class="steps">
+                    {steps.map((step, i) => (
+                        <li data-reveal style={`--stagger: ${i % 3}`}>
+                            <span class="number pixel" aria-hidden="true">
+                                {i + 1}
+                            </span>
+                            <h4>
+                                <Keys text={step.title} />
+                            </h4>
+                            <p>{step.text}</p>
+                            {step.command && (
+                                <div class="command">
+                                    <Copyable text={step.command} />
+                                </div>
+                            )}
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        ))}
         <dl class="requirements">
             {Object.values(start.requirements).map(({part, needs}) => (
                 <div>
@@ -51,6 +62,26 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
 <style>
     .start {
         border-top: 1px solid var(--stone-700);
+    }
+
+    .path + .path {
+        margin-top: 56px;
+    }
+
+    .path-heading {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 24px;
+    }
+
+    .path-heading p {
+        color: var(--stone-100);
+    }
+
+    h3 {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.2;
     }
 
     .steps {
@@ -76,7 +107,7 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
         font-size: 30px;
     }
 
-    h3 {
+    h4 {
         font-size: 22px;
         font-weight: 800;
     }

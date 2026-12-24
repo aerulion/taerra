@@ -5,7 +5,7 @@
 
 # TAERRA
 
-One map, rendered on your server: in the browser, and in game.
+One map, on your server or in singleplayer: in the browser, and in game.
 
 | Directory      | Part                                                                          |
 |----------------|-------------------------------------------------------------------------------|

@@ -27,7 +27,7 @@ Free of charge, worldwide and without asking, you may:
 - download TAERRA from the official channels;
 - install and run the plugin on any number of Minecraft servers, including commercial servers, networks, and servers
   that charge players or accept payments or donations;
-- install and run the mod on any number of Minecraft clients;
+- install and run the mod on any number of Minecraft clients and servers, on the same terms;
 - let anyone use the web map your servers serve, publicly or privately;
 - keep copies of TAERRA on your own machines and deploy them to the servers you operate;
 - show TAERRA, its web map and anything rendered with it in screenshots, videos, streams, websites and other media,

@@ -2,9 +2,9 @@
 
 **A live map of your Minecraft worlds, isometric or top-down, in the browser and in game.**
 
-TAERRA renders your server's worlds into a map anyone can open in a browser, drawn block by block, with sunlight and shadows, seen from above or at an angle from all four sides. It keeps itself up to date as the world changes, shows who is online and where, and with the optional Fabric mod, players get the same map as a minimap, and a full world map in game.
+TAERRA renders your worlds into a map you open in a browser or right in the game, drawn block by block, with sunlight and shadows, seen from above or at an angle from all four sides. It keeps itself up to date as the world changes, shows who is online and where, and comes with a minimap.
 
-Everything is rendered on the server. Visitors and players only download finished images, so the map is as fast on a phone as on a gaming PC.
+It runs on **Paper servers** as a plugin, and on **Fabric servers** and in **singleplayer** as a mod. Everything is rendered where the world runs. Visitors and players only download finished images, so the map is as fast on a phone as on a gaming PC.
 
 **[See it live on map.corpium.net →](https://map.corpium.net/)**
 
@@ -19,6 +19,17 @@ TAERRA is early in its development. It already runs on live servers, but it is n
 If something breaks or looks wrong, or you have an idea, please report it on [GitHub](https://github.com/aerulion/taerra/issues): every report helps make TAERRA better for everyone. Questions are welcome on [Discord](https://discord.taerra.dev).
 
 ![Features](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-features.png?v=ec83b754)
+
+### Runs where you play
+
+| You have | Install | Set up | Open the map |
+|---|---|---|---|
+| **A Paper server** | The Paper version, in the server's `plugins/` | Choose your worlds and render them once | In every browser, and in game with the mod |
+| **A Fabric server** | The Fabric version and Fabric API, in the server's `mods/` | Choose your worlds and render them once | In every browser, and in game with the mod |
+| **A singleplayer world** | The Fabric version and Fabric API, in your game's `mods/` | Nothing, it starts with your world | In game, and in a browser on the same computer |
+| **A server with TAERRA you play on** | Nothing, or the Fabric version and Fabric API, in your game's `mods/` | Nothing, it connects and logs in by itself | In every browser, and in game with the mod |
+
+Players never need the mod to join a server or to open its map in the browser. The layers from other plugins and the API for plugin developers are for Paper servers only.
 
 ### A map worth looking at
 
@@ -59,6 +70,8 @@ If something breaks or looks wrong, or you have an idea, please report it on [Gi
 
 ### Plays well with others
 
+On Paper servers, with the plugins you already have. The vanilla world border and importing from dynmap work on Fabric servers too.
+
 - **WorldGuard:** regions as a layer, private to staff unless you share it.
 - **Towny:** towns as a layer, each with its mayor, nation and residents.
 - **GriefPrevention:** claims as a layer, private to staff unless you share it.
@@ -70,12 +83,12 @@ If something breaks or looks wrong, or you have an idea, please report it on [Gi
 ![Speed](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-speed.png?v=b9d65983)
 
 - **A whole world in minutes.** A 6,000-block-radius world, about 440,000 chunks, renders in every view, top-down and all four isometric rotations, in **2 minutes 21 seconds** on an Intel Core Ultra 7 265 with 64 GB of RAM.
-- **Easy on your server.** Live updates cost the main thread about 2 ms per tick, full renders nothing at all: rendering runs on its own threads, half your CPU cores by default, always leaving at least two to the game.
+- **Easy on your server.** Live updates cost the main thread about 2 ms per tick, full renders nothing at all: rendering runs on its own threads, half your CPU cores by default, always leaving at least two to the game, and a quarter of them in singleplayer.
 - **Light on disk.** Tiles are stored as compact indexed PNGs and only rewritten when they actually changed, in files or, for hosts that limit disk space, a MariaDB or MySQL database.
 
 ![The mod](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-mod.png?v=02fa42ef)
 
-The optional Fabric mod brings the server's map into the game. Join a server running TAERRA, and it connects by itself, already logged in, so no `/taerra login` is needed in game:
+The Fabric mod puts the map into your game. In singleplayer it draws your own world. Join a server running TAERRA, and it connects by itself, already logged in, so no `/taerra login` is needed in game:
 
 - a **full world map** on M that does everything the web map does: both views and all four rotations, layers, players and follow mode, waypoints, search on K, teleporting, chunk selection, and render progress. Right-click any spot to navigate there, set a waypoint, or copy its coordinates or a link
 - a **minimap** you can size, zoom, place on either side, and turn with the player, with the lines you pick below it: coordinates, Nether coordinates, chunk, facing, biome, weather, time, day, light level, real time, and FPS
@@ -83,16 +96,26 @@ The optional Fabric mod brings the server's map into the game. Join a server run
 - **navigation** to a waypoint, a player, or any spot on the map, started in game or from the web map while you play: a beacon beam where it is, and an arrow with the distance at the top of the screen, through the Nether too
 - the **server's settings page** for staff with `taerra.config`, the same as on the web map, from the mod's settings
 
-It only works on servers running the TAERRA plugin, and it renders nothing itself: it draws the images the server already made. It needs Fabric API. Mod Menu is optional, for the settings screen.
+On a server running TAERRA it renders nothing itself: it draws the images the server already made. In singleplayer, the map renders in the background while you play. It needs Fabric API. Mod Menu is optional, for the settings screen.
 
 ![Getting started](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-getting-started.png?v=1d46c996)
 
-1. **Install.** Put the plugin jar in `plugins/` and start the server. On its first start, Paper's library loader downloads the libraries the plugin needs, so the server needs internet access once.
+### On a server
+
+1. **Install.** On Paper, put the plugin jar in `plugins/`. On Fabric, put the mod jar and Fabric API in `mods/`. Then start the server. On the first start, Paper's library loader downloads the libraries the plugin needs, so a Paper server needs internet access once.
 2. **Choose your worlds.** None are on the map until you enable them: `/taerra config world minecraft:overworld enable`
 3. **Render.** `/taerra render full minecraft:overworld` draws the whole world. From then on, changes are drawn automatically. `/taerra status` shows the progress.
 4. **Open the map** at `http://<your-server>:8100`.
 5. **Make it public.** Put the map behind a reverse proxy with HTTPS, on its own domain or under a path like `/map/`, and set its address with `/taerra config web.public-url https://map.example.com`. Login links and link previews in chat apps use it.
 6. **Name it.** `/taerra config web.name "My Server"` shows your server's name in the map's header, page title, and link previews.
+
+### In singleplayer
+
+1. **Install.** Put the mod jar and Fabric API in your game's `mods/` folder.
+2. **Open your world.** Every world is on the map by itself. TAERRA draws everything explored so far, then your changes every 30 seconds. In a brand-new world, the first of the map shows up after about half a minute.
+3. **Press M** for the map in game, or open `http://localhost:8100` in a browser on the same computer. When that port is taken, TAERRA picks a free one, and `/taerra login` sends you a link to it.
+
+The map stays on your computer: friends who join your world over LAN don't get it.
 
 Every setting can also be changed in game with `/taerra config`, or on the settings page of the web map and the mod.
 
@@ -148,13 +171,15 @@ Every setting can also be changed in game with `/taerra config`, or on the setti
 | `taerra.layer.<layer>` | op | Seeing a private layer, such as `taerra.layer.worldguard` |
 | `taerra.hide` | nobody | Being hidden from the map |
 
-The web map picks up permission changes while a player is online. With LuckPerms it picks them up right away for players who are offline too.
+The web map picks up permission changes while a player is online. With LuckPerms on Paper it picks them up right away for players who are offline too.
+
+On a Fabric server the permissions go through Fabric's permission API, with a colon after `taerra`: `taerra.waypoint.edit` is `taerra:waypoint.edit` there. Without a permissions mod, the defaults above apply. In singleplayer you have them all, and only teleporting and seeing through fog need cheats.
 
 ![Requirements](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-requirements.png?v=65cae706)
 
-- **Plugin:** Paper 26.4.1 and Java 25. Spigot and Folia are not supported.
-- **Mod:** Fabric Loader, Fabric API, and Minecraft 26.4.1, on a server running the TAERRA plugin.
-- **Updates:** when a new version of both comes out, update the plugin first. A mod newer than the server's plugin tells players to ask the server to update. Plugin and mod share one build counter, so their build numbers skip and don't have to match.
+- **Plugin:** a server with Paper 26.4.1 and Java 25. Spigot and Folia are not supported.
+- **Mod:** Fabric Loader, Fabric API, and Minecraft 26.4.1, in your game or on a server with Java 25. Made for vanilla blocks: blocks from other mods are not supported yet.
+- **Updates:** on a server, update the server first. A mod newer than the server's TAERRA tells players to ask the server to update. Plugin and mod share one build counter, so their build numbers skip and don't have to match.
 
 Render threads and cache sizes are configurable, so you decide how much CPU and memory the map may use.
 
@@ -162,6 +187,6 @@ Render threads and cache sizes are configurable, so you decide how much CPU and 
 
 See TAERRA running on a real server at [map.corpium.net](https://map.corpium.net/), and if you are curious how it works under the hood, read the [technical deep dive](https://aerulion.net/work/taerra/). Questions are welcome on [Discord](https://discord.taerra.dev), bug reports and ideas on [GitHub](https://github.com/aerulion/taerra/issues).
 
-TAERRA is free to use on any server, commercial ones included. Its source code is available on [GitHub](https://github.com/aerulion/taerra), and the [license](https://github.com/aerulion/taerra/blob/main/LICENSE.md) has the details.
+TAERRA is free to use in singleplayer and on any server, commercial ones included. Its source code is available on [GitHub](https://github.com/aerulion/taerra), and the [license](https://github.com/aerulion/taerra/blob/main/LICENSE.md) has the details.
 
 <sub>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</sub>
