@@ -83,6 +83,7 @@
   "about.report": "Fehler melden",
   "about.build": "Build {number}",
   "about.dev": "Entwicklungsversion",
+  "about.platform": "Läuft auf {platform}",
   "marker.blocks.one": "{count} Block",
   "marker.blocks.other": "{count} Blöcke",
   "marker.worldborder": "Weltbarriere",

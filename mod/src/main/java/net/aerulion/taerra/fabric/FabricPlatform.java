@@ -276,6 +276,11 @@ final class FabricPlatform implements Platform {
   public void registerWebPermissions(final @NotNull Map<String, String> descriptions) {}
 
   @Override
+  public @NotNull String name() {
+    return "Fabric";
+  }
+
+  @Override
   public @NotNull String version() {
     return TaerraFabric.version();
   }

@@ -76,6 +76,9 @@ public interface Platform {
   String version();
 
   @NotNull
+  String name();
+
+  @NotNull
   Task repeat(@NotNull Runnable task, long delayTicks, long periodTicks);
 
   @NotNull

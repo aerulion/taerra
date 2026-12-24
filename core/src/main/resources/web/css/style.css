@@ -2271,7 +2271,8 @@
         letter-spacing: .04em;
     }
 
-    .about__tagline {
+    .about__tagline,
+    .about__platform {
         color: var(--stone-200);
         font-size: var(--text-m);
     }

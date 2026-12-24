@@ -101,6 +101,11 @@ public final class TestPlatform implements Platform {
   }
 
   @Override
+  public @NotNull String name() {
+    return "Test";
+  }
+
+  @Override
   public @NotNull String version() {
     return "test";
   }

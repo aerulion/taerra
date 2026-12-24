@@ -83,6 +83,7 @@
   "about.report": "Report a bug",
   "about.build": "Build {number}",
   "about.dev": "Development build",
+  "about.platform": "Running on {platform}",
   "marker.blocks.one": "{count} block",
   "marker.blocks.other": "{count} blocks",
   "marker.worldborder": "World border",

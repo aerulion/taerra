@@ -21,6 +21,7 @@ import {armed, element, haptic, modal, slide} from './ui.js';
 import {wsManager} from './websocket.js';
 
 let serverName = document.getElementById('server-name').textContent;
+let serverPlatform = '';
 
 const $ = (id) => document.getElementById(id);
 
@@ -187,6 +188,7 @@ function debugInfo() {
     return [
         'TAERRA debug',
         `Plugin: ${$('about-version-text').textContent || 'unknown'}`,
+        ...(serverPlatform ? [`Server: ${serverPlatform}`] : []),
         `Browser: ${navigator.userAgent}`,
         `Screen: ${screen.width}x${screen.height} at ${devicePixelRatio}x, window ${innerWidth}x${innerHeight}`,
         `Language: ${navigator.language}, map in ${language}`
@@ -218,6 +220,9 @@ function showVersion(version) {
 async function refreshServerName() {
     try {
         const config = await fetchJson('api/config');
+        serverPlatform = config.platform ?? '';
+        $('about-platform').hidden = !serverPlatform;
+        $('about-platform').textContent = t('about.platform', {platform: serverPlatform});
         showVersion(config.version ?? '');
         const name = config.name ?? '';
         if (name === serverName) {

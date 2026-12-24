@@ -287,6 +287,8 @@ public final class MapRoutes implements Routes {
             name,
             "version",
             this.taerraConfig.platform().version(),
+            "platform",
+            this.taerraConfig.platform().name(),
             "tileSize",
             TileGeometry.TILE_SIZE,
             "maxZoom",

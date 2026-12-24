@@ -143,6 +143,11 @@ public final class PaperPlatform implements Platform {
   }
 
   @Override
+  public @NotNull String name() {
+    return this.plugin.getServer().getName();
+  }
+
+  @Override
   public @NotNull String version() {
     return this.plugin.getPluginMeta().getVersion();
   }
