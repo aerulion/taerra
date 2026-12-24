@@ -17,13 +17,65 @@ tasks.withType<AbstractArchiveTask>().configureEach {
 
 repositories { maven("https://maven.terraformersmc.com/releases/") }
 
+loom {
+    accessWidenerPath = file("src/main/resources/taerra.classtweaker")
+    mods {
+        register("taerra") {
+            sourceSet(sourceSets.main.get())
+            sourceSet("main", project(":core"))
+        }
+    }
+}
+
+val bundledCore =
+    configurations.create("bundledCore") {
+        isCanBeConsumed = false
+        attributes {
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named("taerra-plugin-bundle"))
+        }
+    }
+
+val serverLibraries =
+    configurations.create("serverLibraries") {
+        isCanBeConsumed = false
+        attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+        exclude("org.slf4j")
+        exclude("org.ow2.asm")
+        exclude("com.google.code.gson")
+        exclude("org.jetbrains", "annotations")
+        exclude("org.jspecify")
+        exclude("com.google.errorprone")
+    }
+
 dependencies {
     minecraft(libs.minecraft)
     implementation(libs.fabric.loader)
     implementation(libs.fabric.api)
     compileOnly(libs.modmenu)
     localRuntime(libs.modmenu)
+    implementation(project(":core"))
+    bundledCore(project(":core"))
+    implementation(libs.adventure.api)
+    implementation(libs.adventure.plain)
+    implementation(libs.adventure.gson)
+    serverLibraries(project(":core"))
+    serverLibraries(libs.adventure.api)
+    serverLibraries(libs.adventure.plain)
+    serverLibraries(libs.adventure.gson)
 }
+
+configurations.named("include") {
+    dependencies.addAllLater(
+        provider {
+            serverLibraries.incoming.artifacts.artifacts
+                .map { it.id.componentIdentifier }
+                .filterIsInstance<ModuleComponentIdentifier>()
+                .map { project.dependencies.create("${it.group}:${it.module}:${it.version}") }
+        }
+    )
+}
+
+tasks.jar { from(bundledCore) }
 
 tasks.test {
     inputs

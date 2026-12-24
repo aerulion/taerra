@@ -3,7 +3,8 @@ package net.aerulion.taerra.mod.session;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
-import net.aerulion.taerra.mod.TaerraClient;
+import net.aerulion.taerra.fabric.TaerraFabric;
+import net.aerulion.taerra.web.auth.ModHandshake;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -26,8 +27,8 @@ public record HandshakePayload(String json) implements CustomPacketPayload {
 
   public static @NotNull HandshakePayload version() {
     final @NotNull JsonObject json = new JsonObject();
-    json.addProperty("protocol", TaerraClient.PROTOCOL);
-    json.addProperty("version", TaerraClient.version());
+    json.addProperty("protocol", ModHandshake.PROTOCOL);
+    json.addProperty("version", TaerraFabric.version());
     return new HandshakePayload(json.toString());
   }
 

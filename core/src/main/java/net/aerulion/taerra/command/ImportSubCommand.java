@@ -10,7 +10,6 @@ import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.waypoint.DynmapImport;
 import net.kyori.adventure.key.KeyPattern;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,10 +39,10 @@ public final class ImportSubCommand extends TaerraSubCommand {
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
     return builder()
         .then(
-            Commands.literal("dynmap")
+            Nodes.literal("dynmap")
                 .executes(context -> importDynmap(context, DYNMAP_MARKERS))
                 .then(
-                    Commands.argument("file", StringArgumentType.greedyString())
+                    Nodes.argument("file", StringArgumentType.greedyString())
                         .executes(context ->
                             importDynmap(context, StringArgumentType.getString(context, "file")))));
   }
@@ -52,7 +51,8 @@ public final class ImportSubCommand extends TaerraSubCommand {
       final @NotNull CommandContext<CommandSourceStack> context, final @NotNull String path) {
     final DynmapImport.@Nullable Report report = this.dynmap.run(path);
     if (report == null) {
-      feedback(context, Messages.error("import.missing", Messages.value("plugins/" + path)));
+      feedback(
+          context, Messages.error("import.missing", Messages.value(this.dynmap.location(path))));
       return SUCCESS;
     }
     if (report.empty()) {

@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "net.aerulion.taerra.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [ "LevelChunkMixin", "MinecraftServerMixin" ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

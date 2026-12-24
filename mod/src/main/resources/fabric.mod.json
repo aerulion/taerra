@@ -3,7 +3,7 @@
   "id": "taerra",
   "version": "${version}",
   "name": "TAERRA",
-  "description": "In-game viewer and minimap for the TAERRA server map.",
+  "description": "A live isometric and top-down map of your worlds, in singleplayer, on your server and in the browser.",
   "authors": [ "aerulion" ],
   "contact": {
     "homepage": "https://taerra.dev",
@@ -12,11 +12,14 @@
   },
   "icon": "assets/taerra/icon.png",
   "license": "LicenseRef-TAERRA-License",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": [ "net.aerulion.taerra.fabric.TaerraFabric" ],
     "client": [ "net.aerulion.taerra.mod.TaerraClient" ],
     "modmenu": [ "net.aerulion.taerra.mod.compat.ModMenuIntegration" ]
   },
+  "mixins": [ "taerra.mixins.json" ],
+  "accessWidener": "taerra.classtweaker",
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",

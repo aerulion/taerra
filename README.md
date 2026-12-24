@@ -12,12 +12,13 @@ One map, rendered on your server: in the browser, and in game.
 | `core/`        | The map itself: rendering, storage, web map, commands; plain Minecraft classes |
 | `plugin/`      | The Paper plugin around it: listeners, the API, hooks into other plugins      |
 | `api/`         | The API other plugins add markers and layers and report block changes through, and its events |
-| `mod/`         | The Fabric mod: map screen and minimap, a viewer only                         |
+| `mod/`         | The Fabric mod: map screen and minimap, and the map itself on Fabric servers and in singleplayer |
 | `tools/mcdata` | Generates `block_data.json` and `colormaps.json`                              |
 | `branding/`    | Renders the logo and store images from the map tiles                          |
 | `site/`        | taerra.dev, the project's web page (Astro, Bun)                               |
 
-Rendering happens on the server and nowhere else. The mod draws the tiles the plugin serves and speaks the same HTTP
+Rendering happens on the server and nowhere else, in singleplayer on the integrated one. The mod's screens draw the
+tiles a server serves and speak the same HTTP
 API as the web map, which is why both live in one repository: a change to that API and every client of it belong in
 one commit.
 

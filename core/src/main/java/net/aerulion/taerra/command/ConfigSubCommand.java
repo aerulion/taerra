@@ -29,7 +29,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.server.level.ServerLevel;
@@ -95,54 +94,53 @@ public final class ConfigSubCommand extends TaerraSubCommand {
 
   @Override
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
-    final @NotNull LiteralArgumentBuilder<CommandSourceStack> views = Commands.literal("views");
+    final @NotNull LiteralArgumentBuilder<CommandSourceStack> views = Nodes.literal("views");
     for (final @NotNull MapViews shown : MapViews.values()) {
-      views.then(Commands.literal(shown.id()).executes(context -> setViews(context, shown)));
+      views.then(Nodes.literal(shown.id()).executes(context -> setViews(context, shown)));
     }
     final @NotNull LiteralArgumentBuilder<CommandSourceStack> builder =
         builder()
             .executes(this::list)
             .then(
-                Commands.literal("world")
+                Nodes.literal("world")
                     .then(
-                        Commands.argument("world", DimensionArgument.dimension())
+                        Nodes.argument("world", DimensionArgument.dimension())
                             .then(
-                                Commands.literal("enable")
+                                Nodes.literal("enable")
                                     .executes(context -> setWorld(context, true)))
                             .then(
-                                Commands.literal("disable")
+                                Nodes.literal("disable")
                                     .executes(context -> setWorld(context, false)))
                             .then(
-                                Commands.literal("private")
+                                Nodes.literal("private")
                                     .executes(context -> setWorldPrivate(context, true)))
                             .then(
-                                Commands.literal("public")
+                                Nodes.literal("public")
                                     .executes(context -> setWorldPrivate(context, false)))
                             .then(
-                                Commands.literal("players")
+                                Nodes.literal("players")
                                     .then(
-                                        Commands.literal("private")
+                                        Nodes.literal("private")
                                             .executes(context -> setPlayersPrivate(context, true)))
                                     .then(
-                                        Commands.literal("public")
+                                        Nodes.literal("public")
                                             .executes(
                                                 context -> setPlayersPrivate(context, false))))
                             .then(
-                                Commands.literal("name")
+                                Nodes.literal("name")
                                     .then(
-                                        Commands.argument("name", StringArgumentType.greedyString())
+                                        Nodes.argument("name", StringArgumentType.greedyString())
                                             .executes(this::setWorldName)))
                             .then(
-                                Commands.literal("position")
+                                Nodes.literal("position")
                                     .then(
-                                        Commands.argument(
-                                                "position", IntegerArgumentType.integer(1))
+                                        Nodes.argument("position", IntegerArgumentType.integer(1))
                                             .executes(this::moveWorld)))
                             .then(views)))
             .then(
-                Commands.literal("layer")
+                Nodes.literal("layer")
                     .then(
-                        Commands.argument("layer", StringArgumentType.string())
+                        Nodes.argument("layer", StringArgumentType.string())
                             .suggests((_, suggestions) -> {
                               this.markers.layers().stream()
                                   .map(MapLayer::id)
@@ -151,18 +149,18 @@ public final class ConfigSubCommand extends TaerraSubCommand {
                               return suggestions.buildFuture();
                             })
                             .then(
-                                Commands.literal("private")
+                                Nodes.literal("private")
                                     .executes(context -> setLayerPrivate(context, true)))
                             .then(
-                                Commands.literal("public")
+                                Nodes.literal("public")
                                     .executes(context -> setLayerPrivate(context, false)))
                             .then(
-                                Commands.literal("icon")
+                                Nodes.literal("icon")
                                     .then(
-                                        Commands.literal("none")
+                                        Nodes.literal("none")
                                             .executes(context -> setLayerIcon(context, "")))
                                     .then(
-                                        Commands.argument("icon", IdentifierArgument.id())
+                                        Nodes.argument("icon", IdentifierArgument.id())
                                             .suggests((_, suggestions) -> {
                                               for (final MarkerIconStore.@NotNull Icon icon :
                                                   this.icons.all()) {
@@ -187,12 +185,12 @@ public final class ConfigSubCommand extends TaerraSubCommand {
                                                     IdentifierArgument.getId(context, "icon")
                                                         .toString()))))
                             .then(
-                                Commands.literal("scale")
+                                Nodes.literal("scale")
                                     .then(
-                                        Commands.literal("always")
+                                        Nodes.literal("always")
                                             .executes(context -> setLayerScale(context, "")))
                                     .then(
-                                        Commands.argument("scale", StringArgumentType.word())
+                                        Nodes.argument("scale", StringArgumentType.word())
                                             .suggests((_, suggestions) -> {
                                               for (int scale = LayerScale.MIN;
                                                   scale <= LayerScale.MAX;
@@ -212,10 +210,10 @@ public final class ConfigSubCommand extends TaerraSubCommand {
                                                         context, "scale")))))));
     ConfigEditor.SETTINGS.forEach(setting ->
         builder.then(
-            Commands.literal(setting.key())
+            Nodes.literal(setting.key())
                 .executes(context -> show(context, setting.key()))
                 .then(
-                    Commands.argument("value", type(setting))
+                    Nodes.argument("value", type(setting))
                         .suggests(
                             setting.options().isEmpty()
                                 ? null

@@ -1,6 +1,7 @@
 package net.aerulion.taerra.waypoint;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -14,22 +15,29 @@ import org.jetbrains.annotations.Nullable;
 
 public final class DynmapImport {
 
-  private final @NotNull File plugins;
+  private final @NotNull File folder;
   private final @NotNull Function<String, @Nullable String> worlds;
   private final @NotNull Waypoints waypoints;
 
   public DynmapImport(
-      final @NotNull File plugins,
+      final @NotNull File folder,
       final @NotNull Function<String, @Nullable String> worlds,
       final @NotNull Waypoints waypoints) {
     super();
-    this.plugins = plugins;
+    this.folder = folder;
     this.worlds = worlds;
     this.waypoints = waypoints;
   }
 
+  public @NotNull String location(final @NotNull String path) {
+    return Path.of("")
+        .toAbsolutePath()
+        .relativize(this.folder.toPath().toAbsolutePath().normalize().resolve(path))
+        .toString();
+  }
+
   public @Nullable Report run(final @NotNull String path) {
-    final @NotNull File file = new File(this.plugins, path);
+    final @NotNull File file = new File(this.folder, path);
     if (!file.isFile()) {
       return null;
     }

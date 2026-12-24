@@ -13,7 +13,6 @@ import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.web.auth.WebSessions;
 import net.kyori.adventure.key.KeyPattern;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -43,7 +42,7 @@ public final class LogoutSubCommand extends TaerraSubCommand {
     return builder()
         .executes(this::logout)
         .then(
-            Commands.argument("player", StringArgumentType.word())
+            Nodes.argument("player", StringArgumentType.word())
                 .requires(requires(TaerraPermission.LOGOUT_OTHERS))
                 .suggests((_, suggestions) -> {
                   this.sessions.accountNames().keySet().stream()

@@ -22,7 +22,7 @@ public final class WebSettings {
   }
 
   public int port() {
-    return this.platform.config().getInt("web.port", DEFAULT_PORT);
+    return this.platform.webPort(this.platform.config().getInt("web.port", DEFAULT_PORT));
   }
 
   public @NotNull String publicUrl() {

@@ -20,7 +20,6 @@ import net.aerulion.taerra.util.Throwables;
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -101,37 +100,35 @@ public final class RenderSubCommand extends TaerraSubCommand {
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
     return builder()
         .then(
-            Commands.literal("cancel")
+            Nodes.literal("cancel")
                 .requires(requires(TaerraPermission.RENDER_CANCEL))
                 .executes(this::cancel))
         .then(
-            Commands.literal("flush")
+            Nodes.literal("flush")
                 .requires(requires(TaerraPermission.RENDER_FLUSH))
                 .executes(this::flush))
         .then(
-            Commands.literal("full")
+            Nodes.literal("full")
                 .requires(requires(TaerraPermission.RENDER_WORLD))
-                .then(
-                    Commands.argument("world", DimensionArgument.dimension()).executes(this::full)))
+                .then(Nodes.argument("world", DimensionArgument.dimension()).executes(this::full)))
         .then(
-            Commands.literal("radius")
+            Nodes.literal("radius")
                 .requires(requires(TaerraPermission.RENDER_AREA))
                 .then(
-                    Commands.argument("world", DimensionArgument.dimension())
+                    Nodes.argument("world", DimensionArgument.dimension())
                         .then(
-                            Commands.argument("radius", IntegerArgumentType.integer(1))
+                            Nodes.argument("radius", IntegerArgumentType.integer(1))
                                 .executes(context -> {
                                   final @NotNull BlockPos center =
                                       defaultCenter(context, world(context));
                                   return radius(context, center.getX(), center.getZ());
                                 }))
                         .then(
-                            Commands.argument("center_x", IntegerArgumentType.integer())
+                            Nodes.argument("center_x", IntegerArgumentType.integer())
                                 .then(
-                                    Commands.argument("center_z", IntegerArgumentType.integer())
+                                    Nodes.argument("center_z", IntegerArgumentType.integer())
                                         .then(
-                                            Commands.argument(
-                                                    "radius", IntegerArgumentType.integer(1))
+                                            Nodes.argument("radius", IntegerArgumentType.integer(1))
                                                 .executes(context ->
                                                     radius(
                                                         context,
@@ -140,13 +137,13 @@ public final class RenderSubCommand extends TaerraSubCommand {
                                                         IntegerArgumentType.getInteger(
                                                             context, "center_z"))))))))
         .then(
-            Commands.literal("image")
+            Nodes.literal("image")
                 .requires(requires(TaerraPermission.RENDER_IMAGE))
                 .then(
-                    Commands.argument("world", DimensionArgument.dimension())
+                    Nodes.argument("world", DimensionArgument.dimension())
                         .executes(context -> image(context, 0))
                         .then(
-                            Commands.argument(
+                            Nodes.argument(
                                     "zoom", IntegerArgumentType.integer(0, TileGeometry.MAX_ZOOM))
                                 .executes(context ->
                                     image(

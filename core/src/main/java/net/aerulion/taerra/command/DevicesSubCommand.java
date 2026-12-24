@@ -14,7 +14,6 @@ import net.aerulion.taerra.web.auth.WebSessions;
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,9 +71,8 @@ public final class DevicesSubCommand extends TaerraSubCommand {
     return builder()
         .executes(this::list)
         .then(
-            Commands.literal("logout")
-                .then(
-                    Commands.argument("device", StringArgumentType.word()).executes(this::logout)));
+            Nodes.literal("logout")
+                .then(Nodes.argument("device", StringArgumentType.word()).executes(this::logout)));
   }
 
   private int list(final @NotNull CommandContext<CommandSourceStack> context) {

@@ -39,4 +39,13 @@ class BlockDataStoreImplTest {
 
     assertNull(BlockDataStoreImpl.invisibleFallback(null, false));
   }
+
+  @Test
+  @DisplayName("a modded block shows its vanilla map color, or nothing when it has none")
+  void moddedBlocksUseTheirMapColor() {
+    final @NotNull BlockRenderData red = BlockDataStoreImpl.moddedFallback(0x993333);
+    assertEquals(0xFF993333, red.topRgb());
+    assertEquals(BlockShape.FULL, red.shape());
+    assertEquals(BlockShape.NONE, BlockDataStoreImpl.moddedFallback(0).shape());
+  }
 }

@@ -35,6 +35,13 @@ test('an outdated plugin bug gets labelled and told to update', () => {
     assert.match(result.comment, /Build 400, the newest is Build 412/);
 });
 
+test('a map on a Fabric server is compared with the newest mod', () => {
+    const fabric = debug.replace('Paper 26.4.1-17-abcdef0 (MC: 26.4.1)', 'Fabric 26.4.1');
+    const of = mod => triage({body: pluginBug(fabric), labels: ['bug', 'plugin'], latest: {plugin: 412, mod}});
+    assert.match(of(405).comment, /mod Build 400, the newest is Build 405/);
+    assert.equal(of(400).comment, null);
+});
+
 test('a plugin bug without the debug block needs info, and loses it once fixed', () => {
     const missing = triage({body: pluginBug('I use the latest'), labels: ['bug', 'plugin'], latest});
     assert.ok(missing.add.includes('needs info'));

@@ -12,6 +12,7 @@ import net.aerulion.taerra.rendering.block.BlockShape;
 import net.aerulion.taerra.rendering.block.BlockTypes;
 import net.aerulion.taerra.util.HexColors;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +65,15 @@ public final class BlockDataStoreImpl implements BlockDataStore {
       return null;
     }
     return new BlockRenderData(FALLBACK_RGB, FALLBACK_RGB, BlockShape.NONE, false, false);
+  }
+
+  static @NotNull BlockRenderData moddedFallback(final int mapColor) {
+    return new BlockRenderData(
+        OPAQUE | mapColor,
+        OPAQUE | mapColor,
+        mapColor == 0 ? BlockShape.NONE : BlockShape.FULL,
+        false,
+        false);
   }
 
   private void load() {
@@ -128,6 +138,12 @@ public final class BlockDataStoreImpl implements BlockDataStore {
       if (filled != null) {
         this.entries[BlockTypes.id(blockType)] = filled;
         marked++;
+      } else if (this.entries[BlockTypes.id(blockType)] == null
+          && !BuiltInRegistries.BLOCK
+              .getKey(blockType)
+              .getNamespace()
+              .equals(Identifier.DEFAULT_NAMESPACE)) {
+        this.entries[BlockTypes.id(blockType)] = moddedFallback(blockType.defaultMapColor().col);
       }
     }
     return marked;

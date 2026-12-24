@@ -18,7 +18,6 @@ import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -57,9 +56,9 @@ public final class WaypointSubCommand extends TaerraSubCommand {
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
     return builder()
         .then(
-            Commands.literal("add")
+            Nodes.literal("add")
                 .then(
-                    Commands.argument("color", StringArgumentType.string())
+                    Nodes.argument("color", StringArgumentType.string())
                         .suggests((_, builder) -> {
                           SUGGESTED_COLORS.stream()
                               .filter(color -> color.startsWith(builder.getRemainingLowerCase()))
@@ -67,12 +66,12 @@ public final class WaypointSubCommand extends TaerraSubCommand {
                           return builder.buildFuture();
                         })
                         .then(
-                            Commands.argument("name", StringArgumentType.greedyString())
+                            Nodes.argument("name", StringArgumentType.greedyString())
                                 .executes(this::add))))
         .then(
-            Commands.literal("remove")
+            Nodes.literal("remove")
                 .then(
-                    Commands.argument("name", StringArgumentType.greedyString())
+                    Nodes.argument("name", StringArgumentType.greedyString())
                         .suggests((_, builder) -> {
                           this.waypoints.names().stream()
                               .filter(name ->

@@ -9,11 +9,14 @@ import net.aerulion.taerra.api.event.region.RegionResetEvent;
 import net.aerulion.taerra.api.event.waypoint.WaypointChangeEvent;
 import net.aerulion.taerra.api.event.waypoint.WaypointCreateEvent;
 import net.aerulion.taerra.api.event.waypoint.WaypointDeleteEvent;
+import net.aerulion.taerra.api.event.web.WebLoginEvent;
+import net.aerulion.taerra.api.event.web.WebLogoutEvent;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.marker.PaperMarkers;
 import net.aerulion.taerra.region.MapRegion;
 import net.aerulion.taerra.region.RegionImpl;
 import net.aerulion.taerra.util.Events;
+import net.aerulion.taerra.web.auth.WebSessions;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -80,5 +83,27 @@ record PaperEvents(@NotNull Plugin plugin) implements MapEvents {
               new RegionImpl(region),
               entered ? RegionDiscoverEvent.Cause.ENTERED : RegionDiscoverEvent.Cause.PLUGIN));
     }
+  }
+
+  @Override
+  public void loggedIn(final WebSessions.@NotNull Session session, final boolean game) {
+    Events.fire(
+        this.plugin,
+        new WebLoginEvent(
+            this.plugin.getServer().getOfflinePlayer(session.uuid()),
+            game,
+            session.device() == null ? null : session.device().browser(),
+            session.device() == null ? null : session.device().os()));
+  }
+
+  @Override
+  public void loggedOut(final WebSessions.@NotNull Session session, final boolean game) {
+    Events.fire(
+        this.plugin,
+        new WebLogoutEvent(
+            this.plugin.getServer().getOfflinePlayer(session.uuid()),
+            game,
+            session.device() == null ? null : session.device().browser(),
+            session.device() == null ? null : session.device().os()));
   }
 }

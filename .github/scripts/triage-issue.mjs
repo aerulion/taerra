@@ -64,14 +64,15 @@ export function triage({body, labels, latest}) {
     if (has.has('bug') && has.has('plugin')) {
         const info = debugInfo(fields['Debug info']);
         const plugin = build(info?.Plugin);
+        const part = info?.Server?.startsWith('Fabric') ? 'mod' : 'plugin';
         if (!info) {
             missing = true;
             notes.push('Please add the debug info by editing this issue: run `/taerra debug` on the server and click '
                 + '**Copy**, or, without access to the server, open the web map\'s account menu, then **About TAERRA** '
                 + 'and **Copy debug info**. It says which builds and integrations are involved.');
-        } else if (plugin !== null && latest.plugin !== null && plugin < latest.plugin) {
+        } else if (plugin !== null && latest[part] !== null && plugin < latest[part]) {
             old = true;
-            notes.push(outdated('plugin', plugin, latest.plugin));
+            notes.push(outdated(part, plugin, latest[part]));
         }
         if (info?.Web?.startsWith('not running')) {
             notes.push('The web server is not running. The server log says why when it starts, in the line '
@@ -95,7 +96,7 @@ export function triage({body, labels, latest}) {
             notes.push(outdated('mod', mod, latest.mod));
         }
         const plugin = build(info?.Plugin);
-        if (plugin !== null && latest.plugin !== null && plugin < latest.plugin) {
+        if (plugin !== null && plugin !== mod && latest.plugin !== null && plugin < latest.plugin) {
             notes.push(`The server runs plugin Build ${plugin}, the newest is Build ${latest.plugin}. If it is your `
                 + 'server, update it too.');
         }

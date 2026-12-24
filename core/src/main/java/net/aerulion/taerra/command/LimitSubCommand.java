@@ -17,7 +17,6 @@ import net.aerulion.taerra.platform.Platform;
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.server.level.ColumnPos;
@@ -83,14 +82,14 @@ public final class LimitSubCommand extends TaerraSubCommand {
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
     return builder()
         .then(
-            Commands.argument("world", DimensionArgument.dimension())
+            Nodes.argument("world", DimensionArgument.dimension())
                 .executes(this::show)
                 .then(
-                    Commands.literal("circle")
+                    Nodes.literal("circle")
                         .then(
-                            Commands.argument("center", ColumnPosArgument.columnPos())
+                            Nodes.argument("center", ColumnPosArgument.columnPos())
                                 .then(
-                                    Commands.argument("radius", IntegerArgumentType.integer(1))
+                                    Nodes.argument("radius", IntegerArgumentType.integer(1))
                                         .executes(context -> {
                                           final @NotNull ColumnPos center =
                                               column(context, "center");
@@ -103,11 +102,11 @@ public final class LimitSubCommand extends TaerraSubCommand {
                                                       context, "radius")));
                                         }))))
                 .then(
-                    Commands.literal("square")
+                    Nodes.literal("square")
                         .then(
-                            Commands.argument("center", ColumnPosArgument.columnPos())
+                            Nodes.argument("center", ColumnPosArgument.columnPos())
                                 .then(
-                                    Commands.argument("radius", IntegerArgumentType.integer(1))
+                                    Nodes.argument("radius", IntegerArgumentType.integer(1))
                                         .executes(context -> {
                                           final @NotNull ColumnPos center =
                                               column(context, "center");
@@ -120,11 +119,11 @@ public final class LimitSubCommand extends TaerraSubCommand {
                                                       context, "radius")));
                                         }))))
                 .then(
-                    Commands.literal("rectangle")
+                    Nodes.literal("rectangle")
                         .then(
-                            Commands.argument("from", ColumnPosArgument.columnPos())
+                            Nodes.argument("from", ColumnPosArgument.columnPos())
                                 .then(
-                                    Commands.argument("to", ColumnPosArgument.columnPos())
+                                    Nodes.argument("to", ColumnPosArgument.columnPos())
                                         .executes(context -> {
                                           final @NotNull ColumnPos from = column(context, "from");
                                           final @NotNull ColumnPos to = column(context, "to");
@@ -133,7 +132,7 @@ public final class LimitSubCommand extends TaerraSubCommand {
                                               WorldLimit.rectangle(
                                                   from.x(), from.z(), to.x(), to.z()));
                                         }))))
-                .then(Commands.literal("remove").executes(context -> apply(context, null))));
+                .then(Nodes.literal("remove").executes(context -> apply(context, null))));
   }
 
   private int show(final @NotNull CommandContext<CommandSourceStack> context)

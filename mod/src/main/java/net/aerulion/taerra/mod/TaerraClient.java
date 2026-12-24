@@ -21,6 +21,7 @@ import net.aerulion.taerra.mod.util.Dimensions;
 import net.aerulion.taerra.mod.web.WebMap;
 import net.aerulion.taerra.mod.web.model.Account;
 import net.aerulion.taerra.mod.web.model.Waypoint;
+import net.aerulion.taerra.web.auth.ModHandshake;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
@@ -30,7 +31,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -39,20 +39,11 @@ import org.jetbrains.annotations.Nullable;
 
 public final class TaerraClient implements ClientModInitializer {
 
-  public static final int PROTOCOL = 8;
-
   private static @Nullable Settings settings;
   private static final Navigation NAVIGATION = new Navigation();
 
   private MapSession session;
   private MapView screenView;
-
-  public static @NotNull String version() {
-    return FabricLoader.getInstance()
-        .getModContainer("taerra")
-        .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
-        .orElse("unknown");
-  }
 
   public static @NotNull Settings settings() {
     return Objects.requireNonNull(settings, "TAERRA is not initialized");
@@ -67,10 +58,8 @@ public final class TaerraClient implements ClientModInitializer {
     final @NotNull Settings settings =
         SettingsImpl.load(FabricLoader.getInstance().getConfigDir().resolve("taerra.json"));
     TaerraClient.settings = settings;
-    this.session = new MapSessionImpl(PROTOCOL, settings);
+    this.session = new MapSessionImpl(ModHandshake.PROTOCOL, settings);
     this.screenView = new MapViewImpl(settings, 4, false);
-    PayloadTypeRegistry.clientboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
-    PayloadTypeRegistry.serverboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
     ClientPlayNetworking.registerGlobalReceiver(
         HandshakePayload.TYPE,
         (payload, _) -> {
@@ -81,8 +70,13 @@ public final class TaerraClient implements ClientModInitializer {
             this.session.connect(payload);
           }
         });
-    ServerboundPlayChannelEvents.REGISTER.register((_, sender, _, channels) -> {
-      if (channels.contains(HandshakePayload.TYPE.id())) {
+    ClientPlayConnectionEvents.JOIN.register((_, sender, _) -> {
+      if (ClientPlayNetworking.canSend(HandshakePayload.TYPE)) {
+        sender.sendPacket(HandshakePayload.version());
+      }
+    });
+    ServerboundPlayChannelEvents.REGISTER.register((_, sender, client, channels) -> {
+      if (client.player != null && channels.contains(HandshakePayload.TYPE.id())) {
         sender.sendPacket(HandshakePayload.version());
       }
     });

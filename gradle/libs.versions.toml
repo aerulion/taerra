@@ -35,6 +35,7 @@ paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
 adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
 adventure-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
+adventure-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure" }
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
 javalin-core = { module = "io.javalin:javalin", version.ref = "javalin" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }

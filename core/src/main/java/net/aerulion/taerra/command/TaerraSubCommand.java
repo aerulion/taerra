@@ -13,7 +13,6 @@ import net.aerulion.taerra.util.ThrowingFunction;
 import net.kyori.adventure.key.KeyPattern;
 import net.kyori.adventure.text.ComponentLike;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -57,14 +56,14 @@ public abstract sealed class TaerraSubCommand
   }
 
   protected final @NotNull LiteralArgumentBuilder<CommandSourceStack> builder() {
-    return Commands.literal(name()).requires(source -> allowed(this.platform.sender(source)));
+    return Nodes.literal(name()).requires(new Nodes.Requirement(this.platform, permissions()));
   }
 
   public abstract @NotNull LiteralArgumentBuilder<CommandSourceStack> command();
 
   protected final @NotNull Predicate<CommandSourceStack> requires(
       final @NotNull TaerraPermission permission) {
-    return source -> this.platform.sender(source).has(permission);
+    return new Nodes.Requirement(this.platform, List.of(permission));
   }
 
   protected final Platform.@NotNull Sender sender(

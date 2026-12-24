@@ -12,7 +12,6 @@ import net.aerulion.taerra.chat.Messages;
 import net.aerulion.taerra.platform.Platform;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import org.jetbrains.annotations.NotNull;
 
 public final class TaerraCommands {
@@ -27,7 +26,7 @@ public final class TaerraCommands {
     final @NotNull Map<LiteralCommandNode<CommandSourceStack>, List<String>> nodes =
         new LinkedHashMap<>();
     final @NotNull LiteralArgumentBuilder<CommandSourceStack> taerraCommand =
-        Commands.literal("taerra");
+        Nodes.literal("taerra");
     for (final @NotNull TaerraSubCommand subCommand : subCommands) {
       taerraCommand.then(subCommand.command());
       if (subCommand.register()) {

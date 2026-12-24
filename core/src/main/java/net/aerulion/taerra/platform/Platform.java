@@ -32,6 +32,10 @@ public interface Platform {
 
   void saveConfig();
 
+  default int webPort(final int configured) {
+    return configured;
+  }
+
   @NotNull
   MinecraftServer server();
 

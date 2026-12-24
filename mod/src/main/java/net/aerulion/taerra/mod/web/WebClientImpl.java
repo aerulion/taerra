@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.zip.GZIPInputStream;
-import net.aerulion.taerra.mod.TaerraClient;
+import net.aerulion.taerra.fabric.TaerraFabric;
 import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -37,7 +37,7 @@ public final class WebClientImpl implements WebClient {
                   HttpResponse.BodySubscribers.ofByteArray(), WebClientImpl::gunzip)
               : HttpResponse.BodySubscribers.ofByteArray();
 
-  private static final String USER_AGENT = "TAERRA/" + TaerraClient.version() + " (Fabric)";
+  private static final String USER_AGENT = "TAERRA/" + TaerraFabric.version() + " (Fabric)";
 
   private final String base;
   private final @Nullable String token;

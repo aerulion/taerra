@@ -14,7 +14,6 @@ import net.aerulion.taerra.web.auth.WebSessions;
 import net.aerulion.taerra.web.player.PlayerAvatars;
 import net.kyori.adventure.key.KeyPattern;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,7 +50,7 @@ public final class LoginSubCommand extends TaerraSubCommand {
   public @NotNull LiteralArgumentBuilder<CommandSourceStack> command() {
     return builder()
         .executes(this::login)
-        .then(Commands.argument("code", StringArgumentType.greedyString()).executes(this::pair));
+        .then(Nodes.argument("code", StringArgumentType.greedyString()).executes(this::pair));
   }
 
   private int pair(final @NotNull CommandContext<CommandSourceStack> context) {

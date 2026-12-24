@@ -8,7 +8,8 @@ in_stream() {
     branding/* | .github/*) return 1 ;;
     core/src/main/resources/web/fonts/QuinqueFive-Regular.woff2 | core/src/main/resources/web/favicon.ico \
       | core/src/main/resources/web/images/*)
-      [ "$1" != 'mod' ] ;;
+      return 0 ;;
+    core/*) [ "$1" != 'site' ] ;;
     mod/*) [ "$1" = 'mod' ] ;;
     gradle/* | build-logic/* | settings.gradle.kts | build.gradle.kts | gradle.properties | gradlew | gradlew.bat)
       [ "$1" != 'site' ] ;;

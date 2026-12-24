@@ -6,9 +6,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.aerulion.taerra.mod.TaerraClient;
+import net.aerulion.taerra.fabric.TaerraFabric;
 import net.aerulion.taerra.mod.web.WebMap;
 import net.aerulion.taerra.mod.web.model.MapConfig;
+import net.aerulion.taerra.web.auth.ModHandshake;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +31,7 @@ public final class DebugReport {
         "\n",
         List.of(
             "TAERRA debug",
-            "Mod: " + TaerraClient.version() + ", protocol " + TaerraClient.PROTOCOL,
+            "Mod: " + TaerraFabric.version() + ", protocol " + ModHandshake.PROTOCOL,
             "Minecraft: " + version("minecraft"),
             "Loader: Fabric Loader "
                 + version("fabricloader")
