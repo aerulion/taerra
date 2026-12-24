@@ -1,12 +1,12 @@
 [versions]
 java = "25"
-paper = "26.4.1.build.85-alpha"
+paper = "26.4.1.build.89-beta"
 adventure = "5.2.0"
 annotations = "26.1.0"
 caffeine = "3.3.1"
 javalin = "7.3.0"
 jackson = "2.23.1"
-prettier = "3.9.10"
+prettier = "3.10.3"
 sadu = "2.4.2"
 mariadb = "3.5.11"
 snakeyaml = "2.2"
@@ -21,7 +21,7 @@ worldedit = "7.4.4"
 chunky = "1.5.4"
 chunkyborder = "1.2.33"
 luckperms = "5.5"
-towny = "0.103.2.13"
+towny = "0.103.3.1"
 griefprevention = "16.18.7"
 plotsquared = "7.6.1"
 guice = "7.0.0"
@@ -77,5 +77,5 @@ google-java-format = { module = "com.google.googlejavaformat:google-java-format"
 paperweight-userdev = { id = "io.papermc.paperweight.userdev", version = "2.0.0-beta.24" }
 plugin-yml-paper = { id = "de.eldoria.plugin-yml.paper", version = "0.9.0" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
-fabric-loom = { id = "net.fabricmc.fabric-loom", version = "1.19.7" }
-run-paper = { id = "xyz.jpenilla.run-paper", version = "3.1.0" }
+fabric-loom = { id = "net.fabricmc.fabric-loom", version = "1.20.2" }
+run-paper = { id = "xyz.jpenilla.run-paper", version = "3.2.0" }

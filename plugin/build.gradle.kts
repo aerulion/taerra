@@ -115,15 +115,11 @@ tasks {
         }
         downloadPlugins {
             modrinth("voidworld", "AhbiFdlx")
-            modrinth("chunky", "MdY6JATr")
-            modrinth("chunkyborder", "asaBBItO")
-            url(
-                "https://ci.enginehub.org/repository/download/bt10/30292:id/worldedit-bukkit-7.4.6-SNAPSHOT-dist.jar?branch=version/7.4.x&guest=1"
-            )
-            url(
-                "https://ci.enginehub.org/repository/download/bt11/30231:id/worldguard-bukkit-7.0.20-SNAPSHOT-dist.jar?branch=version/7.0.x&guest=1"
-            )
-            url("https://download.luckperms.net/1674/bukkit/loader/LuckPerms-Bukkit-5.5.87.jar")
+            modrinth("chunky", "OHR5NWjD")
+            modrinth("chunkyborder", "8irHXIY1")
+            modrinth("worldedit", "zKJ4fmA9")
+            modrinth("worldguard", "dsmlZDF4")
+            url("https://download.luckperms.net/1685/bukkit/loader/LuckPerms-Bukkit-5.5.98.jar")
             val towny = libs.versions.towny.get()
             url("https://github.com/TownyAdvanced/Towny/releases/download/$towny/towny-$towny.jar")
         }
