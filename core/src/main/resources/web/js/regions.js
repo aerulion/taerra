@@ -17,6 +17,7 @@ class RegionManager {
         this.owners = new Map();
         this.labels = null;
         this.hidden = null;
+        this.loads = 0;
     }
 
     initialize() {
@@ -25,12 +26,13 @@ class RegionManager {
 
     async load(world) {
         this.world = world;
+        const load = ++this.loads;
         let data = null;
         try {
             const response = await fetch(`api/regions/${encodeURIComponent(world)}`);
             data = response.ok ? await response.json() : null;
         } catch {}
-        if (world !== this.world) {
+        if (load !== this.loads) {
             return;
         }
         this.regions = data?.regions ?? [];

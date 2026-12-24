@@ -59,6 +59,9 @@ export function disarm(node) {
 }
 
 export function replay(node) {
+    if (document.hidden) {
+        return;
+    }
     node.style.animation = 'none';
     void node.offsetWidth;
     node.style.animation = '';
@@ -75,6 +78,29 @@ export function slide(container, target) {
     if (!container.classList.contains('is-sliding')) {
         requestAnimationFrame(() => container.classList.add('is-sliding'));
     }
+}
+
+export function replaceRows(list, rows) {
+    const focused = list.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    list.replaceChildren(...rows);
+    if (focused) {
+        list.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({preventScroll: true});
+    }
+}
+
+export function once(run) {
+    let running = false;
+    return async () => {
+        if (running) {
+            return;
+        }
+        running = true;
+        try {
+            await run();
+        } finally {
+            running = false;
+        }
+    };
 }
 
 export function haptic() {

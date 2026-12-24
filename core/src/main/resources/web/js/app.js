@@ -26,6 +26,7 @@ const $ = (id) => document.getElementById(id);
 
 let worlds = [];
 let currentWorld = null;
+let worldsFailed = false;
 
 async function fetchJson(url) {
     const response = await fetch(url);
@@ -160,7 +161,9 @@ async function loadSky() {
 async function loadWorlds() {
     try {
         worlds = await fetchJson('api/worlds');
+        worldsFailed = false;
     } catch (error) {
+        worldsFailed = true;
         console.error('Failed to load worlds:', error);
         $('world-list').textContent = t('worlds.error');
         return;
@@ -230,6 +233,11 @@ async function refreshServerName() {
 }
 
 async function refreshWorlds() {
+    if (worldsFailed) {
+        await loadWorlds();
+        await Promise.all([loadPlayers(), loadSky()]);
+        return;
+    }
     try {
         worlds = await fetchJson('api/worlds');
     } catch (error) {
@@ -240,8 +248,9 @@ async function refreshWorlds() {
     mapManager.setDepth(currentWorld?.depth);
     mapManager.setBounds(currentWorld?.bounds);
     if (currentWorld) {
-        setViewMode(mapManager.isIsometric() ? 'iso' : 'top');
-        syncViewControls();
+        const isometric = mapManager.isIsometric();
+        setViewMode(isometric ? 'iso' : 'top');
+        syncViewControls(mapManager.isIsometric() !== isometric);
     }
     if (worlds.length === 0) {
         $('world-list').textContent = t('worlds.none');
@@ -312,6 +321,7 @@ async function applyHash() {
     const [x, z, zoom] = ['x', 'z', 'zoom'].map((key) => (params.has(key) ? Number(params.get(key)) : NaN));
     if (Number.isFinite(x) && Number.isFinite(z)) {
         const y = params.has('y') ? Number(params.get('y')) : undefined;
+        playerManager.unfollow();
         mapManager.centerOnBlock(x, z, Number.isFinite(zoom) ? zoom : undefined, y);
     }
     return true;
@@ -345,6 +355,7 @@ function setupViewControls() {
     $('world-spawn-button').addEventListener('click', () => {
         const spawn = currentWorld?.spawn;
         if (spawn) {
+            playerManager.unfollow();
             mapManager.centerOnBlock(spawn.x, spawn.z, Math.max(mapManager.getMap().getZoom(), 2));
             mapManager.mark(spawn.x, spawn.z);
         }
@@ -378,7 +389,7 @@ function setViewMode(mode) {
     mapManager.setViewMode(views.includes(wanted) ? mode : views.includes('isometric') ? 'iso' : 'top');
 }
 
-function syncViewControls() {
+function syncViewControls(moved = true) {
     for (const button of $('view-mode-buttons').querySelectorAll('button')) {
         const view = button.dataset.view === 'iso' ? 'isometric' : 'top_down';
         button.setAttribute('aria-pressed', String((button.dataset.view === 'iso') === mapManager.isIsometric()));
@@ -394,6 +405,9 @@ function syncViewControls() {
     $('rotation-readout').replaceChildren(element('span', '', direction));
     $('rotation-readout').title = t('view.facing', {direction});
     $('rotation-readout').setAttribute('aria-label', t('view.facing', {direction}));
+    if (!moved) {
+        return;
+    }
     playerManager.reposition();
     markerManager.redraw();
     regionManager.redraw();
@@ -496,7 +510,7 @@ function setupShortcuts() {
             return;
         }
         const combo = `${event.shiftKey ? 'Shift+' : ''}${event.key.toUpperCase()}`;
-        const button = document.querySelector(`[aria-keyshortcuts="${combo}"]`);
+        const button = document.querySelector(`[aria-keyshortcuts="${CSS.escape(combo)}"]`);
         if (button) {
             event.preventDefault();
             button.click();
@@ -728,10 +742,18 @@ function setupContextMenu() {
         }
     };
 
+    const closeSoon = (target, delay) => {
+        if (block === target) {
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(close, delay);
+        }
+    };
+
     mapManager.getMap().on('contextmenu', (event) => {
         if (!currentWorld) {
             return;
         }
+        clearTimeout(closeTimer);
         haptic();
         block = mapManager.latLngToBlock(event.latlng);
         const exact = Number.isFinite(block.y);
@@ -772,6 +794,7 @@ function setupContextMenu() {
         const exact = Number.isFinite(block.y);
         const action = button.dataset.action;
         if (action === 'center') {
+            playerManager.unfollow();
             mapManager.centerOnBlock(block.x, block.z, undefined, block.y);
             close();
             return;
@@ -791,8 +814,9 @@ function setupContextMenu() {
             ) {
                 return;
             }
+            const target = block;
             const done = await renderButton(button, action === 'render-world' ? 'full' : 'cancel');
-            closeTimer = setTimeout(close, done ? 1200 : 2500);
+            closeSoon(target, done ? 1200 : 2500);
             return;
         }
         if (action === 'navigate') {
@@ -827,6 +851,7 @@ function setupContextMenu() {
             void waypointEditor.open({world: currentWorld.name, x, y, z});
             return;
         }
+        const target = block;
         await copyText(
             action === 'coordinates'
                 ? exact
@@ -836,13 +861,13 @@ function setupContextMenu() {
         );
         button.textContent = t('menu.copied');
         button.classList.add('is-done');
-        closeTimer = setTimeout(close, 700);
+        closeSoon(target, 700);
     });
 
     async function teleport(button, target) {
         const y = Number.isFinite(target.y) ? target.y + 1 : null;
         const done = await teleportButton(button, {world: currentWorld.name, x: target.x, y, z: target.z});
-        closeTimer = setTimeout(close, done ? 700 : 2000);
+        closeSoon(target, done ? 700 : 2000);
     }
 
     document.addEventListener('pointerdown', (event) => {
@@ -918,29 +943,31 @@ function celebrate(region) {
     discoveryTimer = setTimeout(() => (discovery.hidden = true), 5000);
 }
 
-wsManager.on('regions', (message) => {
-    if (message.discovered) {
-        celebrate(message.discovered);
-    }
+function loadOverlays() {
     if (currentWorld) {
         void regionManager.load(currentWorld.name).then(() => regionList.refresh());
         void markerManager.load(currentWorld.name);
     }
+}
+
+wsManager.on('regions', (message) => {
+    if (message.discovered && !document.hidden) {
+        celebrate(message.discovered);
+    }
+    loadOverlays();
     void loadPlayers();
 });
 
 let connectedBefore = false;
 wsManager.on('config', () => void refreshServerName());
 wsManager.on('connect', () => {
-    if (connectedBefore) {
+    if (connectedBefore || worldsFailed) {
+        void accountManager.recheck();
         void refreshServerName();
         void refreshWorlds();
+        void iconStore.load();
         mapManager.refreshAllTiles();
-        if (currentWorld) {
-            void markerManager.load(currentWorld.name);
-            void regionManager.load(currentWorld.name);
-        }
-        void loadPlayers();
+        loadOverlays();
     }
     connectedBefore = true;
 });
@@ -962,6 +989,7 @@ navigationManager.onShow = (target) => {
     if (target.player) {
         playerManager.follow(target.player);
     } else {
+        playerManager.unfollow();
         mapManager.centerOnBlock(
             Math.floor(target.x),
             Math.floor(target.z),

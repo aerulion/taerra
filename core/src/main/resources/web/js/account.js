@@ -61,21 +61,31 @@ function show(account) {
     const label = account ? `${t('account.as')} ${account.name}` : t('account.login');
     $('account-button').setAttribute('aria-label', label);
     $('account-button').title = label;
-    $('account-head').hidden = true;
-    $('account-avatar').hidden = true;
-    if (account) {
-        $('account-head').src = `api/account/avatar.png?uuid=${account.uuid}`;
-        $('account-avatar').src = $('account-head').src;
+    if (account?.uuid !== before?.uuid) {
+        for (const head of [$('account-head'), $('account-avatar')]) {
+            head.hidden = true;
+            if (account) {
+                head.src = `api/account/avatar.png?uuid=${account.uuid}`;
+            }
+        }
     }
 }
 
 async function refresh() {
     try {
         const response = await fetch('api/account');
-        show(response.status === 200 ? await response.json() : null);
+        show(response.status === 200 ? await response.json() : response.status === 204 ? null : current);
     } catch (error) {
         console.error('Failed to load the account:', error);
-        show(null);
+        show(current);
+    }
+}
+
+async function recheck() {
+    const before = ownUuid();
+    await refresh();
+    if (ownUuid() !== before) {
+        wsManager.reconnect();
     }
 }
 
@@ -91,8 +101,8 @@ function loggedInHere(account) {
 }
 
 async function login(code) {
-    const response = await fetch('api/login', {method: 'POST', body: code});
-    if (response.ok) {
+    const response = await fetch('api/login', {method: 'POST', body: code}).catch(() => null);
+    if (response?.ok) {
         loggedInHere(await response.json());
         return;
     }
@@ -210,12 +220,15 @@ function qrSvg(text) {
 }
 
 async function showDeviceLink() {
-    clearInterval(linkTimer);
     const panel = $('device-qr');
     let response = null;
     try {
         response = await fetch('api/login/link', {method: 'POST'});
     } catch {}
+    if (!$('devices').open) {
+        return;
+    }
+    clearInterval(linkTimer);
     panel.hidden = false;
     if (!response?.ok) {
         panel.classList.add('is-expired');
@@ -371,7 +384,10 @@ async function initialize() {
             return;
         }
         disarm($('logout-button'));
-        await fetch('api/logout', {method: 'POST'});
+        const response = await fetch('api/logout', {method: 'POST'}).catch(() => null);
+        if (!response?.ok) {
+            return;
+        }
         $('account-menu').hidePopover();
         show(null);
     });
@@ -461,6 +477,7 @@ function canConfigure() {
 
 export const accountManager = {
     initialize,
+    recheck,
     loggedIn,
     usesMod,
     ownUuid,

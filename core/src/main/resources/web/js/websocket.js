@@ -2,6 +2,8 @@ import {t} from './i18n.js';
 
 const MAX_RECONNECT_DELAY = 30000;
 const KEEP_ALIVE_MILLIS = 20000;
+const SILENT_MILLIS = 50000;
+const HIDDEN_MILLIS = 120000;
 
 class WebSocketManager {
     constructor() {
@@ -10,15 +12,53 @@ class WebSocketManager {
         this.reconnectAttempts = 0;
         this.reconnectTimer = null;
         this.listeners = new Map();
-        setInterval(() => this.send({type: 'ping'}), KEEP_ALIVE_MILLIS);
+        this.heard = 0;
+        this.hiddenAt = null;
+        this.hiddenTimer = null;
+        setInterval(() => this.keepAlive(), KEEP_ALIVE_MILLIS);
 
-        const retry = () => {
-            if (!document.hidden && !this.connected) {
-                this.connect();
-            }
-        };
-        document.addEventListener('visibilitychange', retry);
-        addEventListener('online', retry);
+        document.addEventListener('visibilitychange', () => (document.hidden ? this.hide() : this.wake()));
+        document.addEventListener('freeze', () => this.suspend());
+        addEventListener('online', () => !document.hidden && !this.connected && this.connect());
+        if (document.hidden) {
+            this.hide();
+        }
+    }
+
+    get suspended() {
+        return this.hiddenAt !== null && Date.now() - this.hiddenAt >= HIDDEN_MILLIS;
+    }
+
+    hide() {
+        this.hiddenAt ??= Date.now();
+        clearTimeout(this.hiddenTimer);
+        this.hiddenTimer = setTimeout(() => this.suspend(), HIDDEN_MILLIS);
+    }
+
+    suspend() {
+        this.hiddenAt = Math.min(this.hiddenAt ?? Infinity, Date.now() - HIDDEN_MILLIS);
+        clearTimeout(this.reconnectTimer);
+        this.drop();
+        this.emit('disconnect');
+    }
+
+    wake() {
+        const suspended = this.suspended;
+        clearTimeout(this.hiddenTimer);
+        this.hiddenAt = null;
+        if (suspended) {
+            this.reconnect();
+        } else if (!this.connected) {
+            this.connect();
+        }
+    }
+
+    keepAlive() {
+        if (this.connected && Date.now() - this.heard > SILENT_MILLIS) {
+            this.reconnect();
+        } else {
+            this.send({type: 'ping'});
+        }
     }
 
     get connected() {
@@ -27,7 +67,7 @@ class WebSocketManager {
 
     connect() {
         clearTimeout(this.reconnectTimer);
-        if (this.ws && this.ws.readyState <= WebSocket.OPEN) {
+        if (this.suspended || (this.ws && this.ws.readyState <= WebSocket.OPEN)) {
             return;
         }
         this.updateStatus('connecting', t('status.connecting'));
@@ -36,6 +76,7 @@ class WebSocketManager {
 
         ws.onopen = () => {
             this.reconnectAttempts = 0;
+            this.heard = Date.now();
             if (this.desiredWorld) {
                 this.send({type: 'subscribe', world: this.desiredWorld});
             }
@@ -52,6 +93,10 @@ class WebSocketManager {
         };
 
         ws.onmessage = (event) => {
+            if (this.ws !== ws || this.suspended) {
+                return;
+            }
+            this.heard = Date.now();
             let message;
             try {
                 message = JSON.parse(event.data);
@@ -63,10 +108,14 @@ class WebSocketManager {
         };
     }
 
-    reconnect() {
+    drop() {
         const ws = this.ws;
         this.ws = null;
         ws?.close();
+    }
+
+    reconnect() {
+        this.drop();
         this.connect();
     }
 

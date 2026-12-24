@@ -199,7 +199,7 @@ function translatedOr(key, fallback) {
     return text === key ? fallback : text;
 }
 
-function localize(layer) {
+export function localize(layer) {
     switch (layer.id) {
         case 'chunks':
             return {...layer, markers: layer.markers.map(chunkMarker)};
@@ -311,6 +311,8 @@ function topBlock(y) {
 class MarkerManager {
     constructor() {
         this.world = null;
+        this.loads = 0;
+        this.controls = '';
         this.look = LOOKS.color;
         this.layers = [];
         this.groups = new Map();
@@ -418,13 +420,14 @@ class MarkerManager {
             this.sampling.clear();
             this.setLayers([]);
         }
+        const load = ++this.loads;
         try {
             const response = await fetch(`api/markers/${encodeURIComponent(world)}`);
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
             const layers = await response.json();
-            if (this.world === world) {
+            if (load === this.loads) {
                 this.setLayers(layers.map(localize));
             }
         } catch (error) {
@@ -500,6 +503,9 @@ class MarkerManager {
     }
 
     replaceVisibility(visibility) {
+        if (JSON.stringify(visibility) === JSON.stringify(this.visibility)) {
+            return;
+        }
         this.visibility = visibility;
         this.onPlayers?.();
         this.onLayers?.();
@@ -508,6 +514,7 @@ class MarkerManager {
     }
 
     setShown(layer, shown) {
+        this.controls = '';
         if (shown === layer.shown) {
             delete this.visibility[layer.id];
         } else {
@@ -1037,11 +1044,28 @@ class MarkerManager {
     }
 
     renderControls() {
+        const controls = JSON.stringify(
+            [PLAYER_LAYER, ...this.layers].map((layer) => [
+                layer.id,
+                layer.label,
+                layer.private,
+                layer.personal,
+                layer.markers.length,
+                this.isShown(layer),
+                layer === PLAYER_LAYER || this.reaches(layer)
+            ])
+        );
+        if (controls === this.controls) {
+            return;
+        }
+        this.controls = controls;
+        const focused = this.list.contains(document.activeElement) ? document.activeElement.dataset.layer : null;
         this.list.replaceChildren(
             ...[PLAYER_LAYER, ...this.layers].map((layer) => {
                 const toggle = document.createElement('input');
                 toggle.type = 'checkbox';
                 toggle.className = 'checkbox';
+                toggle.dataset.layer = layer.id;
                 toggle.checked = this.isShown(layer);
                 toggle.addEventListener('change', () => {
                     this.setShown(layer, toggle.checked);
@@ -1071,6 +1095,9 @@ class MarkerManager {
                 return item;
             })
         );
+        if (focused) {
+            this.list.querySelector(`[data-layer="${CSS.escape(focused)}"]`)?.focus({preventScroll: true});
+        }
     }
 }
 

@@ -73,6 +73,7 @@ class IconStore {
     constructor() {
         this.icons = new Map();
         this.listeners = [];
+        this.loaded = '';
     }
 
     initialize() {
@@ -86,7 +87,12 @@ class IconStore {
             if (!response.ok) {
                 return;
             }
-            this.icons = new Map((await response.json()).map((icon) => [icon.id, icon]));
+            const text = await response.text();
+            if (text === this.loaded) {
+                return;
+            }
+            this.loaded = text;
+            this.icons = new Map(JSON.parse(text).map((icon) => [icon.id, icon]));
             this.listeners.forEach((listener) => listener());
         } catch (error) {
             console.error('Failed to load the icons:', error);
@@ -160,7 +166,7 @@ class IconGrid {
                 this.onPick(this.value);
             }
         });
-        iconStore.onChange(() => this.render());
+        iconStore.onChange(() => root.closest('dialog').open && this.render());
     }
 
     set(value, fallback = null, fallbackLabel = t('icons.default')) {

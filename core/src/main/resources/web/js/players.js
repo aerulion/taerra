@@ -4,6 +4,7 @@ import {mapManager, pixelPath} from './map.js';
 import {markerManager, PLAYER_LAYER} from './markers.js';
 import {element, menuItem, replay} from './ui.js';
 import {navigationManager} from './navigation.js';
+import {wsManager} from './websocket.js';
 
 const GLIDE_MILLIS = 1000;
 const TELEPORT_BLOCKS = 48;
@@ -54,6 +55,7 @@ class PlayerManager {
         this.entries = new Map();
         this.followed = null;
         this.frame = 0;
+        this.settle = true;
         this.world = null;
         this.worldLabel = (name) => name;
         this.onWorld = () => {};
@@ -73,6 +75,7 @@ class PlayerManager {
             }
         });
         this.setAllWorlds(this.allWorlds);
+        wsManager.on('connect', () => (this.settle = true));
     }
 
     setAllWorlds(all) {
@@ -108,6 +111,8 @@ class PlayerManager {
 
     updatePlayers(players) {
         const seen = new Set();
+        const live = !this.settle && !document.hidden;
+        this.settle = false;
         for (const player of players) {
             if (player.anonymous) {
                 player.name = t('players.anonymous');
@@ -135,11 +140,11 @@ class PlayerManager {
                 located(previous) &&
                 player.world === previous.world &&
                 jump <= TELEPORT_BLOCKS &&
-                !document.hidden
+                live
             ) {
                 this.glide(entry);
             } else {
-                if (existing && located(previous) && player.world === previous.world) {
+                if (live && existing && located(previous) && player.world === previous.world) {
                     replay(entry.body);
                 }
                 this.place(entry);
@@ -156,7 +161,10 @@ class PlayerManager {
             entry.coords.textContent = located(player)
                 ? `${player.x}, ${player.y}, ${player.z}`
                 : t('players.unlocated');
-            if (entry.marker.isPopupOpen()) {
+            if (
+                entry.marker.isPopupOpen() &&
+                (jump > 0 || player.hidden !== previous.hidden || player.name !== previous.name)
+            ) {
                 entry.marker.getPopup().update();
             }
         }
