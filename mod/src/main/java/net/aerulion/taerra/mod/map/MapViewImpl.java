@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.function.LongPredicate;
 import net.aerulion.taerra.mod.TaerraClient;
@@ -136,6 +137,11 @@ public final class MapViewImpl implements MapView {
 
   @Override
   public void setWorld(final @Nullable String world) {
+    if (!Objects.equals(world, this.world)) {
+      this.surfaces.clear();
+      this.levels.clear();
+      this.drapes.clear();
+    }
     this.world = world;
   }
 

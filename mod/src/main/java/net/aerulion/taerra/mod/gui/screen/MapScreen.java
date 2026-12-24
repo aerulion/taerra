@@ -101,6 +101,11 @@ public final class MapScreen extends Screen {
         }
 
         @Override
+        public void accountChanged() {
+          rebuildWidgets();
+        }
+
+        @Override
         public void playersChanged() {
           refreshPlayers();
         }

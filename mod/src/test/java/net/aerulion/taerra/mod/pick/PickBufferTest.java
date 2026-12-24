@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class PickBufferTest {
 
-  private static byte[] encode() throws Exception {
+  static byte[] encode() throws Exception {
     final @NotNull ByteArrayOutputStream out = new ByteArrayOutputStream();
     out.write(
         new byte[] {

@@ -26,6 +26,7 @@ public final class MapSessionImpl implements MapSession {
   private final Settings settings;
   private @Nullable WebMap map;
   private @Nullable Component unavailable;
+  private @Nullable String greeting;
 
   public MapSessionImpl(final int protocol, final Settings settings) {
     this.protocol = protocol;
@@ -64,7 +65,11 @@ public final class MapSessionImpl implements MapSession {
 
   @Override
   public void connect(final @NotNull HandshakePayload handshake) {
+    if (this.map != null && handshake.json().equals(this.greeting)) {
+      return;
+    }
     close();
+    this.greeting = handshake.json();
     final JsonObject json;
     final int protocol;
     final String base;

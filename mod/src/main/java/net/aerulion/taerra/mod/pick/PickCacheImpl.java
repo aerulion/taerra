@@ -2,7 +2,6 @@ package net.aerulion.taerra.mod.pick;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -18,13 +17,13 @@ import net.aerulion.taerra.mod.tile.TileKey;
 import net.aerulion.taerra.mod.util.Urls;
 import net.aerulion.taerra.mod.web.WebClient;
 import net.aerulion.taerra.mod.web.model.MapConfig;
-import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public final class PickCacheImpl implements PickCache {
 
   private static final int MAX_BUFFERS = 256;
+  private static final int MAX_GROUNDS = 4096;
   private static final int MAX_IN_FLIGHT = 6;
   private static final int MAX_EDGE_SAMPLES = 512;
   private static final long RETRY_MILLIS = 5_000;
@@ -33,7 +32,14 @@ public final class PickCacheImpl implements PickCache {
   private final Supplier<@Nullable MapConfig> config;
   private final Function<String, Set<String>> revealed;
   private final Set<String> loading = new HashSet<>();
-  private final Map<String, Ground> grounds = new HashMap<>();
+  private final Set<String> outdated = new HashSet<>();
+  private final LinkedHashMap<String, Ground> grounds =
+      new LinkedHashMap<>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(final Map.Entry<String, Ground> eldest) {
+          return size() > MAX_GROUNDS;
+        }
+      };
 
   private final LinkedHashMap<String, Pick> buffers =
       new LinkedHashMap<>(64, 0.75f, true) {
@@ -111,20 +117,19 @@ public final class PickCacheImpl implements PickCache {
                   return new Fetched(
                       response.statusCode(),
                       merged,
-                      response.statusCode() == 200
+                      response.statusCode() == 200 && bodies.isEmpty()
                           ? response.headers().firstValue("ETag").orElse(null)
                           : null);
                 });
           })
           .handle((fetched, error) -> {
             final int status = error == null ? fetched.status() : 0;
-            Minecraft.getInstance()
-                .execute(() ->
-                    loaded(
-                        key,
-                        status,
-                        error == null ? fetched.buffer() : null,
-                        error == null ? fetched.etag() : null));
+            this.client.execute(() ->
+                loaded(
+                    key,
+                    status,
+                    error == null ? fetched.buffer() : null,
+                    error == null ? fetched.etag() : null));
             return null;
           });
     }
@@ -148,13 +153,21 @@ public final class PickCacheImpl implements PickCache {
       final @Nullable PickBuffer decoded,
       final @Nullable String etag) {
     this.loading.remove(key);
+    final boolean outdated = this.outdated.remove(key);
     final Pick entry = this.buffers.get(key);
     if (status == 200 || status == 404) {
-      this.buffers.put(key, new Pick(Optional.ofNullable(decoded), etag));
-    } else if (status == 304 && entry != null) {
-      entry.stale = false;
-    } else if (entry != null) {
-      entry.retryAt = System.currentTimeMillis() + RETRY_MILLIS;
+      final @NotNull Pick loaded = new Pick(Optional.ofNullable(decoded), outdated ? null : etag);
+      loaded.stale = outdated;
+      this.buffers.put(key, loaded);
+    } else if (status == 304) {
+      if (entry != null) {
+        entry.stale = outdated;
+      }
+    } else {
+      final @NotNull Pick failed = entry == null ? new Pick(null, null) : entry;
+      failed.stale = true;
+      failed.retryAt = System.currentTimeMillis() + RETRY_MILLIS;
+      this.buffers.put(key, failed);
     }
   }
 
@@ -248,13 +261,20 @@ public final class PickCacheImpl implements PickCache {
 
   @Override
   public void refreshAll() {
-    this.buffers.values().forEach(entry -> entry.stale = true);
+    this.outdated.addAll(this.loading);
+    this.buffers
+        .values()
+        .forEach(entry -> {
+          entry.stale = true;
+          entry.retryAt = 0;
+        });
   }
 
   @Override
   public void refreshWorld(final String world) {
+    this.loading.stream().filter(key -> of(world, key)).forEach(this.outdated::add);
     this.buffers.forEach((key, entry) -> {
-      if (key.startsWith("top:" + world + ":") || key.startsWith("iso:" + world + ":")) {
+      if (of(world, key)) {
         entry.stale = true;
       }
     });
@@ -262,13 +282,18 @@ public final class PickCacheImpl implements PickCache {
 
   @Override
   public void forgetWorld(final String world) {
-    this.buffers
-        .keySet()
-        .removeIf(
-            key -> key.startsWith("top:" + world + ":") || key.startsWith("iso:" + world + ":"));
+    this.loading.stream().filter(key -> of(world, key)).forEach(this.outdated::add);
+    this.buffers.keySet().removeIf(key -> of(world, key));
+  }
+
+  private static boolean of(final String world, final @NotNull String key) {
+    return key.startsWith("top:" + world + ":") || key.startsWith("iso:" + world + ":");
   }
 
   private void stale(final String key) {
+    if (this.loading.contains(key)) {
+      this.outdated.add(key);
+    }
     final Pick entry = this.buffers.get(key);
     if (entry != null) {
       entry.stale = true;
@@ -277,12 +302,12 @@ public final class PickCacheImpl implements PickCache {
 
   private static final class Pick {
 
-    private final Optional<PickBuffer> buffer;
+    private final @Nullable Optional<PickBuffer> buffer;
     private final @Nullable String etag;
     private boolean stale;
     private long retryAt;
 
-    private Pick(final Optional<PickBuffer> buffer, final @Nullable String etag) {
+    private Pick(final @Nullable Optional<PickBuffer> buffer, final @Nullable String etag) {
       this.buffer = buffer;
       this.etag = etag;
     }

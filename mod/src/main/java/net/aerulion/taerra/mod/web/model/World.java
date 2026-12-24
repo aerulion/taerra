@@ -23,7 +23,7 @@ public record World(
 
   public int minZoom(final @NotNull MapConfig config, final boolean isometric, final int rotation) {
     return isometric
-        ? config.isometric().maxZoom() - this.depth.isometric()[rotation]
+        ? config.isometric().maxZoom() - this.depth.isometric().get(rotation)
         : config.maxZoom() - this.depth.topDown();
   }
 
@@ -47,7 +47,7 @@ public record World(
     };
   }
 
-  public record Depth(@SerializedName("top_down") int topDown, int[] isometric) {}
+  public record Depth(@SerializedName("top_down") int topDown, List<Integer> isometric) {}
 
   public record Bounds(int minX, int minZ, int maxX, int maxZ) {}
 

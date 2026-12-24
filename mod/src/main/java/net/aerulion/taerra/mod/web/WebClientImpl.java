@@ -13,7 +13,11 @@ import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -29,6 +33,8 @@ public final class WebClientImpl implements WebClient {
   private static final Logger LOGGER = LogUtils.getLogger();
   private static final Gson GSON = new Gson();
   private static final Duration TIMEOUT = Duration.ofSeconds(15);
+  private static final long RETRY_MILLIS = 5_000;
+  private static final int RETRIES = 3;
   private static final String COOKIE = "taerra_session=";
   private static final HttpResponse.BodyHandler<byte[]> BODY =
       info ->
@@ -43,11 +49,25 @@ public final class WebClientImpl implements WebClient {
   private final @Nullable String token;
   private final HttpClient http =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+  private final @NotNull Executor main;
+  private final long retryMillis;
+  private final Map<String, Integer> asked = new HashMap<>();
+  private final Map<String, Integer> answered = new HashMap<>();
   private boolean closed;
 
   public WebClientImpl(final String base, final @Nullable String token) {
+    this(base, token, task -> Minecraft.getInstance().execute(task), RETRY_MILLIS);
+  }
+
+  public WebClientImpl(
+      final String base,
+      final @Nullable String token,
+      final @NotNull Executor main,
+      final long retryMillis) {
     this.base = base;
     this.token = token;
+    this.main = main;
+    this.retryMillis = retryMillis;
   }
 
   static byte[] gunzip(final byte @NotNull [] body) {
@@ -76,22 +96,54 @@ public final class WebClientImpl implements WebClient {
   @Override
   public <T> void json(
       final String path, final @NotNull Type type, final @NotNull Consumer<@Nullable T> then) {
+    load(path, type, then, this.asked.merge(path, 1, Integer::sum), RETRIES);
+  }
+
+  private <T> void load(
+      final String path,
+      final @NotNull Type type,
+      final @NotNull Consumer<@Nullable T> then,
+      final int request,
+      final int retries) {
     get(path, null)
-        .thenAccept(response -> {
-          if (response.statusCode() != 200 && response.statusCode() != 204) {
-            LOGGER.warn("TAERRA: {} answered {}", path, response.statusCode());
-            return;
+        .thenApply(response -> {
+          final int status = response.statusCode();
+          if (status == 200) {
+            final T value =
+                GSON.fromJson(new String(response.body(), StandardCharsets.UTF_8), type);
+            return new Answer<>(status, value);
           }
-          final T value =
-              response.statusCode() == 204
-                  ? null
-                  : GSON.fromJson(new String(response.body(), StandardCharsets.UTF_8), type);
-          execute(() -> then.accept(value));
+          return new Answer<T>(status, null);
         })
         .exceptionally(error -> {
           LOGGER.warn("TAERRA: {} failed: {}", path, error.toString());
-          return null;
-        });
+          return new Answer<>(0, null);
+        })
+        .thenAccept(answer -> execute(() -> answered(path, type, then, request, retries, answer)));
+  }
+
+  private <T> void answered(
+      final String path,
+      final @NotNull Type type,
+      final @NotNull Consumer<@Nullable T> then,
+      final int request,
+      final int retries,
+      final @NotNull Answer<T> answer) {
+    if (this.answered.getOrDefault(path, 0) > request) {
+      return;
+    }
+    if (answer.status() == 200 || answer.status() == 204) {
+      this.answered.put(path, request);
+      then.accept(answer.value());
+      return;
+    }
+    if (answer.status() != 0) {
+      LOGGER.warn("TAERRA: {} answered {}", path, answer.status());
+    }
+    if (answer.status() / 100 != 4 && retries > 0 && this.asked.get(path) == request) {
+      CompletableFuture.delayedExecutor(this.retryMillis, TimeUnit.MILLISECONDS)
+          .execute(() -> execute(() -> load(path, type, then, request, retries - 1)));
+    }
   }
 
   @Override
@@ -148,17 +200,18 @@ public final class WebClientImpl implements WebClient {
     if (this.token != null) {
       builder.header("Cookie", COOKIE + this.token);
     }
-    return builder.buildAsync(URI.create(this.base.replaceFirst("^http", "ws") + "/ws"), listener);
+    return builder
+        .connectTimeout(TIMEOUT)
+        .buildAsync(URI.create(this.base.replaceFirst("^http", "ws") + "/ws"), listener);
   }
 
   @Override
   public void execute(final @NotNull Runnable task) {
-    Minecraft.getInstance()
-        .execute(() -> {
-          if (!this.closed) {
-            task.run();
-          }
-        });
+    this.main.execute(() -> {
+      if (!this.closed) {
+        task.run();
+      }
+    });
   }
 
   @Override
@@ -178,4 +231,6 @@ public final class WebClientImpl implements WebClient {
     }
     return request;
   }
+
+  private record Answer<T>(int status, @Nullable T value) {}
 }

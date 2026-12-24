@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
@@ -18,8 +19,10 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -71,6 +74,7 @@ public final class WebMapImpl implements WebMap {
   private static final Type PERSONAL = new TypeToken<List<PersonalWaypoint>>() {}.getType();
   private static final Type ICONS = new TypeToken<List<MapIcon>>() {}.getType();
   private static final long KEEP_ALIVE_MILLIS = 20_000;
+  private static final long SILENT_MILLIS = 50_000;
   private static final long RECONNECT_MILLIS = 5_000;
   private static final long UNREACHABLE_RETRY_MILLIS = 10_000;
   private static final long ICON_RETRY_MILLIS = 10_000;
@@ -100,6 +104,8 @@ public final class WebMapImpl implements WebMap {
   private long navigationVersion;
   private @Nullable Progress progress;
   private @Nullable WebSocket socket;
+  private @NotNull CompletableFuture<?> sending = CompletableFuture.completedFuture(null);
+  private long heard;
   private boolean settingsOpen;
   private @Nullable String subscribed;
   private @Nullable String focused;
@@ -598,6 +604,11 @@ public final class WebMapImpl implements WebMap {
       }
       return;
     }
+    if (now - this.heard > SILENT_MILLIS) {
+      this.socket.abort();
+      disconnected(this.socket);
+      return;
+    }
     if (!world.isEmpty()) {
       regions(world);
     }
@@ -640,19 +651,32 @@ public final class WebMapImpl implements WebMap {
     this.client
         .get("/api/config", null)
         .handle((response, error) -> {
-          final MapConfig config =
-              error == null && response.statusCode() == 200
-                  ? GSON.fromJson(
-                      new String(response.body(), StandardCharsets.UTF_8), MapConfig.class)
-                  : null;
-          final String failure = error == null ? "HTTP " + response.statusCode() : error.toString();
-          this.client.execute(() -> configLoaded(config, failure));
+          @Nullable MapConfig config = null;
+          @NotNull
+          String failure = error == null ? "HTTP " + response.statusCode() : error.toString();
+          if (error == null && response.statusCode() == 200) {
+            try {
+              config =
+                  GSON.fromJson(
+                      new String(response.body(), StandardCharsets.UTF_8), MapConfig.class);
+            } catch (final JsonParseException e) {
+              failure = e.toString();
+            }
+          }
+          final @Nullable MapConfig loaded =
+              config == null || config.isometric() == null ? null : config;
+          final @NotNull String reason = failure;
+          this.client.execute(() -> configLoaded(loaded, reason));
           return null;
         });
   }
 
   private void configLoaded(final @Nullable MapConfig config, final String failure) {
     this.loadingConfig = false;
+    if (config == null && this.config != null) {
+      LOGGER.warn("TAERRA: could not refresh the map's configuration: {}", failure);
+      return;
+    }
     if (config == null) {
       if (!this.unreachable) {
         LOGGER.warn("TAERRA: the web map at {} did not answer: {}", base(), failure);
@@ -665,7 +689,11 @@ public final class WebMapImpl implements WebMap {
       return;
     }
     this.unreachable = false;
+    final boolean changed = !config.equals(this.config);
     this.config = config;
+    if (changed) {
+      List.copyOf(this.listeners).forEach(WebMapListener::worldsChanged);
+    }
     refreshWorlds();
     refreshPlayers();
     refreshAccount();
@@ -783,16 +811,27 @@ public final class WebMapImpl implements WebMap {
           "/api/markers/" + Urls.segment(world),
           LAYERS,
           layers -> {
-            this.markers.put(
-                world,
-                layers == null ? List.of() : layers.stream().map(MarkerTexts::localize).toList());
+            final @NotNull List<Layer> loaded =
+                layers == null ? List.of() : layers.stream().map(MarkerTexts::localize).toList();
+            if (loaded.equals(this.markers.put(world, loaded))) {
+              return;
+            }
             List.copyOf(this.listeners).forEach(listener -> listener.markersChanged(world));
           });
     }
   }
 
   private void refreshAccount() {
-    this.client.<Account>json("/api/account", Account.class, account -> this.account = account);
+    this.client.<Account>json(
+        "/api/account",
+        Account.class,
+        account -> {
+          final boolean changed = !Objects.equals(account, this.account);
+          this.account = account;
+          if (changed) {
+            List.copyOf(this.listeners).forEach(WebMapListener::accountChanged);
+          }
+        });
     this.client.json("/api/navigation", NavigationTarget.class, this::setNavigation);
     refreshLayers();
   }
@@ -802,7 +841,11 @@ public final class WebMapImpl implements WebMap {
         "/api/worlds",
         WORLDS,
         worlds -> {
-          this.worlds = worlds == null ? List.of() : List.copyOf(worlds);
+          final @NotNull List<World> loaded = worlds == null ? List.of() : List.copyOf(worlds);
+          if (loaded.equals(this.worlds)) {
+            return;
+          }
+          this.worlds = loaded;
           List.copyOf(this.listeners).forEach(WebMapListener::worldsChanged);
         });
     this.client.json("/api/sky", SKIES, this::setSkies);
@@ -823,8 +866,11 @@ public final class WebMapImpl implements WebMap {
   }
 
   private void send(final Map<String, ?> message) {
-    if (this.socket != null) {
-      this.socket.sendText(GSON.toJson(message), true);
+    final @Nullable WebSocket socket = this.socket;
+    if (socket != null) {
+      final @NotNull String text = GSON.toJson(message);
+      this.sending =
+          this.sending.handle((_, _) -> null).thenCompose(_ -> socket.sendText(text, true));
     }
   }
 
@@ -842,6 +888,8 @@ public final class WebMapImpl implements WebMap {
                     }
                   } else if (socket != null) {
                     this.socket = socket;
+                    this.sending = CompletableFuture.completedFuture(null);
+                    this.heard = System.currentTimeMillis();
                     this.subscribed = null;
                     this.tiles.refreshAll();
                     this.picks.refreshAll();
@@ -849,7 +897,7 @@ public final class WebMapImpl implements WebMap {
                     this.staleMarkers.addAll(this.markers.keySet());
                     this.staleRegions.addAll(this.regions.keySet());
                     refreshPlayers();
-                    refreshLayers();
+                    refreshAccount();
                     refreshIcons();
                     if (this.settingsOpen) {
                       send(Map.of("type", "settings", "open", true, "client", "mod"));
@@ -871,6 +919,7 @@ public final class WebMapImpl implements WebMap {
   }
 
   private void receive(final @NotNull JsonObject message) {
+    this.heard = System.currentTimeMillis();
     final String type = message.has("type") ? message.get("type").getAsString() : "";
     switch (type) {
       case "tile_updated" -> {

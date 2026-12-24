@@ -7,6 +7,8 @@ public interface WebMapListener {
 
   default void worldsChanged() {}
 
+  default void accountChanged() {}
+
   default void playersChanged() {}
 
   default void markersChanged(final String world) {}

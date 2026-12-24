@@ -49,7 +49,7 @@ public record Projection(boolean isometric, int rotation, double unitsPerBlock, 
         close = Math.min(close, (int) scale(config, false, config.maxZoom()));
       }
       if (world.shows(true)) {
-        for (int rotation = 0; rotation < world.depth().isometric().length; rotation++) {
+        for (int rotation = 0; rotation < world.depth().isometric().size(); rotation++) {
           far = Math.min(far, (int) scale(config, true, world.minZoom(config, true, rotation)));
         }
         close = Math.min(close, (int) scale(config, true, config.isometric().maxZoom()));

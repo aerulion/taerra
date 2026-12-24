@@ -49,6 +49,8 @@ public final class PlayerList extends PanelList<PlayerList.Entry> {
   public void refresh() {
     final @Nullable String world = this.world.get();
     final boolean all = this.settings.allWorldPlayers();
+    final double scroll = scrollAmount();
+    final @Nullable String focused = getFocused() == null ? null : getFocused().player.uuid();
     final @NotNull Comparator<Player> elsewhere =
         Comparator.comparing(player -> world == null || !world.equals(player.world()));
     replaceEntries(
@@ -62,15 +64,22 @@ public final class PlayerList extends PanelList<PlayerList.Entry> {
             .map(Entry::new)
             .toList());
     select(this.selected);
+    if (focused != null) {
+      setFocused(entry(focused));
+    }
+    setScrollAmount(scroll);
+  }
+
+  private @Nullable Entry entry(final @Nullable String uuid) {
+    return children().stream()
+        .filter(entry -> entry.player.uuid().equals(uuid))
+        .findFirst()
+        .orElse(null);
   }
 
   public void select(final @Nullable String uuid) {
     this.selected = uuid;
-    setSelected(
-        children().stream()
-            .filter(entry -> entry.player.uuid().equals(uuid))
-            .findFirst()
-            .orElse(null));
+    setSelected(entry(uuid));
   }
 
   private @NotNull Component where(final @Nullable String world) {

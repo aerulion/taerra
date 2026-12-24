@@ -37,8 +37,18 @@ public final class LayerList extends ContainerObjectSelectionList<LayerList.Entr
 
   public void refresh(final @Nullable String world) {
     final List<Layer> layers = world == null ? List.of() : this.map.markers(world);
+    final double scroll = scrollAmount();
+    final @Nullable String focused = getFocused() == null ? null : getFocused().layer.id();
     replaceEntries(
         Stream.concat(Stream.of(Layer.PLAYERS), layers.stream()).map(Entry::new).toList());
+    children().stream()
+        .filter(entry -> entry.layer.id().equals(focused))
+        .findFirst()
+        .ifPresent(entry -> {
+          setFocused(entry);
+          entry.setFocused(entry.checkbox);
+        });
+    setScrollAmount(scroll);
   }
 
   @Override

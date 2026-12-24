@@ -96,8 +96,9 @@ public final class TileCacheImpl implements TileCache {
       final byte @NotNull [] png,
       final @NotNull List<Piece> pieces,
       final boolean gray) {
+    @Nullable NativeImage image = null;
     try {
-      final @NotNull NativeImage image = NativeImage.read(png);
+      image = NativeImage.read(png);
       for (final @NotNull Piece piece : pieces) {
         try (final NativeImage layer = NativeImage.read(piece.png())) {
           if (layer.getWidth() != image.getWidth() || layer.getHeight() != image.getHeight()) {
@@ -120,6 +121,9 @@ public final class TileCacheImpl implements TileCache {
       return image;
     } catch (final IOException | RuntimeException e) {
       LOGGER.warn("TAERRA: unreadable tile {}: {}", key, e.toString());
+      if (image != null) {
+        image.close();
+      }
       return null;
     }
   }
@@ -174,7 +178,14 @@ public final class TileCacheImpl implements TileCache {
 
   @Override
   public void refreshAll() {
-    this.cache.values().forEach(tile -> tile.stale = true);
+    this.backoff = 0;
+    this.pausedUntil = 0;
+    this.cache
+        .values()
+        .forEach(tile -> {
+          tile.stale = true;
+          tile.retryAt = 0;
+        });
   }
 
   @Override
@@ -197,11 +208,13 @@ public final class TileCacheImpl implements TileCache {
     final boolean gray = this.settings.grayMap();
     final @NotNull Set<String> revealed = this.revealed.apply(key.world());
     final byte @Nullable [] cached = tile.png;
+    final @Nullable String etag = tile.etag;
+    final @NotNull List<Piece> before = tile.pieces;
     tile.loading = true;
     tile.stale = false;
     this.inFlight++;
     this.client
-        .get(key.path(), cached == null ? null : tile.etag)
+        .get(key.path(), cached == null ? null : etag)
         .thenCompose(response -> {
           final int status = response.statusCode();
           final byte @Nullable [] png =
@@ -209,44 +222,48 @@ public final class TileCacheImpl implements TileCache {
           if (png == null) {
             return CompletableFuture.completedFuture(new Fetched(status, null, List.of(), null));
           }
-          final @Nullable String etag =
-              status == 200 ? response.headers().firstValue("ETag").orElse(null) : tile.etag;
+          final @Nullable String current =
+              status == 200 ? response.headers().firstValue("ETag").orElse(null) : etag;
           final @NotNull List<String> wanted =
               wanted(response.headers().firstValue(LAYERS_HEADER).orElse(null), revealed);
-          if (status == 304 && wanted.equals(tile.pieces.stream().map(Piece::id).toList())) {
-            return CompletableFuture.completedFuture(new Fetched(status, null, List.of(), null));
-          }
           final @NotNull List<CompletableFuture<@Nullable Piece>> pieces =
-              wanted.stream()
-                  .map(id ->
-                      this.client
-                          .get(key.path() + "?layer=" + id, null)
-                          .handle((layer, error) ->
-                              error == null && layer.statusCode() == 200
-                                  ? new Piece(id, layer.body())
-                                  : null))
-                  .toList();
+              wanted.stream().map(id -> piece(key, id, before)).toList();
           return CompletableFuture.allOf(pieces.toArray(CompletableFuture[]::new))
-              .thenApply(_ ->
-                  new Fetched(
-                      200,
-                      png,
-                      pieces.stream()
-                          .map(CompletableFuture::join)
-                          .filter(Objects::nonNull)
-                          .toList(),
-                      etag));
+              .thenApply(_ -> {
+                final @NotNull List<Piece> loaded =
+                    pieces.stream().map(CompletableFuture::join).filter(Objects::nonNull).toList();
+                return status == 304 && loaded.equals(before)
+                    ? new Fetched(status, null, List.of(), null)
+                    : new Fetched(200, png, loaded, current);
+              });
         })
         .handle((fetched, error) -> {
           final int status = error == null ? fetched.status() : 0;
           final byte @Nullable [] png = status == 200 ? fetched.png() : null;
           final @NotNull List<Piece> pieces = png == null ? List.of() : fetched.pieces();
           final @Nullable NativeImage image = png == null ? null : decode(key, png, pieces, gray);
-          final @Nullable String etag = png == null ? null : fetched.etag();
+          final @Nullable String current = png == null ? null : fetched.etag();
           Minecraft.getInstance()
-              .execute(() -> loaded(key, tile, status, png, pieces, image, etag, gray));
+              .execute(() -> loaded(key, tile, status, png, pieces, image, current, gray));
           return null;
         });
+  }
+
+  private @NotNull CompletableFuture<@Nullable Piece> piece(
+      final @NotNull TileKey key, final @NotNull String id, final @NotNull List<Piece> before) {
+    final @Nullable Piece known =
+        before.stream().filter(piece -> piece.id().equals(id)).findFirst().orElse(null);
+    return this.client
+        .get(key.path() + "?layer=" + id, known == null ? null : known.etag())
+        .thenApply(response ->
+            switch (response.statusCode()) {
+              case 200 ->
+                  new Piece(
+                      id, response.body(), response.headers().firstValue("ETag").orElse(null));
+              case 304 -> known;
+              case 404 -> null;
+              default -> throw new IllegalStateException("HTTP " + response.statusCode());
+            });
   }
 
   private void loaded(
@@ -283,8 +300,10 @@ public final class TileCacheImpl implements TileCache {
       }
       tile.stale = true;
       tile.retryAt = System.currentTimeMillis() + RETRY_MILLIS;
-      this.backoff = Math.min(MAX_BACKOFF_MILLIS, Math.max(RETRY_MILLIS, this.backoff * 2));
-      this.pausedUntil = System.currentTimeMillis() + this.backoff;
+      if (System.currentTimeMillis() >= this.pausedUntil) {
+        this.backoff = Math.min(MAX_BACKOFF_MILLIS, Math.max(RETRY_MILLIS, this.backoff * 2));
+        this.pausedUntil = System.currentTimeMillis() + this.backoff;
+      }
     }
     trim();
   }
@@ -368,7 +387,7 @@ public final class TileCacheImpl implements TileCache {
     }
   }
 
-  private record Piece(@NotNull String id, byte @NotNull [] png) {
+  private record Piece(@NotNull String id, byte @NotNull [] png, @Nullable String etag) {
 
     boolean body() {
       return this.id.charAt(0) == 'b';
