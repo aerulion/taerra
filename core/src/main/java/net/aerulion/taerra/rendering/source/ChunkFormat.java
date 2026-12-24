@@ -8,13 +8,21 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 enum ChunkFormat {
-  MINECRAFT_1_18(2860, Palette.NAME_COMPOUNDS, "Status", Map.of()),
+  MINECRAFT_1_18(2860, Palette.NAME_COMPOUNDS, "Status", false, Map.of()),
   MINECRAFT_1_20_3(
-      3692, Palette.NAME_COMPOUNDS, "Status", Map.of("minecraft:grass", "minecraft:short_grass")),
+      3692,
+      Palette.NAME_COMPOUNDS,
+      "Status",
+      false,
+      Map.of("minecraft:grass", "minecraft:short_grass")),
   MINECRAFT_1_21_9(
-      4541, Palette.NAME_COMPOUNDS, "Status", Map.of("minecraft:chain", "minecraft:iron_chain")),
-  MINECRAFT_26_3(5006, Palette.IDS, "Status", Map.of()),
-  MINECRAFT_26_4(5116, Palette.IDS, "status", Map.of());
+      4541,
+      Palette.NAME_COMPOUNDS,
+      "Status",
+      false,
+      Map.of("minecraft:chain", "minecraft:iron_chain")),
+  MINECRAFT_26_3(5006, Palette.IDS, "Status", false, Map.of()),
+  MINECRAFT_26_4(5116, Palette.IDS, "status", true, Map.of());
 
   static {
     final ChunkFormat @NotNull [] formats = values();
@@ -30,6 +38,7 @@ enum ChunkFormat {
   private final int firstDataVersion;
   private final @NotNull Palette palette;
   private final @NotNull String statusKey;
+  private final boolean biomePerBlock;
   private final @NotNull Map<String, String> blockRenames;
   private @NotNull Map<String, String> renamesToCurrent = Map.of();
 
@@ -37,10 +46,12 @@ enum ChunkFormat {
       final int firstDataVersion,
       final @NotNull Palette palette,
       final @NotNull String statusKey,
+      final boolean biomePerBlock,
       final @NotNull Map<String, String> blockRenames) {
     this.firstDataVersion = firstDataVersion;
     this.palette = palette;
     this.statusKey = statusKey;
+    this.biomePerBlock = biomePerBlock;
     this.blockRenames = blockRenames;
   }
 
@@ -59,6 +70,10 @@ enum ChunkFormat {
       }
     }
     return match;
+  }
+
+  boolean biomePerBlock() {
+    return this.biomePerBlock;
   }
 
   @NotNull

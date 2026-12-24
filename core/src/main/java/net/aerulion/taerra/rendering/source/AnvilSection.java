@@ -30,6 +30,7 @@ final class AnvilSection {
   private final Biome @NotNull [] biomePalette;
   private final long @NotNull [] biomeData;
   private final int biomeBits;
+  private final boolean biomePerBlock;
   private final boolean allAir;
 
   private short @Nullable [] entries;
@@ -42,7 +43,8 @@ final class AnvilSection {
       final int bits,
       final Biome @NotNull [] biomePalette,
       final long @NotNull [] biomeData,
-      final int biomeBits) {
+      final int biomeBits,
+      final boolean biomePerBlock) {
     super();
     this.palette = palette;
     this.data = data;
@@ -50,6 +52,7 @@ final class AnvilSection {
     this.biomePalette = biomePalette;
     this.biomeData = biomeData;
     this.biomeBits = biomeBits;
+    this.biomePerBlock = biomePerBlock;
     this.paletteAir = new boolean[palette.length];
     boolean air = true;
     for (int i = 0; i < palette.length; i++) {
@@ -85,7 +88,8 @@ final class AnvilSection {
     final long @NotNull [] biomeData =
         biomeBits == 0 ? new long[0] : biomeTag.getLongArray("data").orElse(new long[0]);
 
-    return new AnvilSection(palette, data, bits, biomePalette, biomeData, biomeBits);
+    return new AnvilSection(
+        palette, data, bits, biomePalette, biomeData, biomeBits, format.biomePerBlock());
   }
 
   static @NotNull AnvilSection pack(
@@ -119,7 +123,7 @@ final class AnvilSection {
             ? new long[0]
             : packedBiomes.storage().map(LongStream::toArray).orElse(new long[0]);
 
-    return new AnvilSection(palette, data, bits, biomePalette, biomeData, biomeBits);
+    return new AnvilSection(palette, data, bits, biomePalette, biomeData, biomeBits, true);
   }
 
   static int bitsOnDisk(final int paletteSize, final int smallestBits, final int largestSmall) {
@@ -201,7 +205,9 @@ final class AnvilSection {
         unpack(
             this.biomeData,
             this.biomeBits,
-            ((localY >> 2) << 4) | ((localZ >> 2) << 2) | (localX >> 2));
+            this.biomePerBlock
+                ? (localY << 8) | (localZ << 4) | localX
+                : ((localY >> 2) << 4) | ((localZ >> 2) << 2) | (localX >> 2));
     return entry < this.biomePalette.length ? this.biomePalette[entry] : this.biomePalette[0];
   }
 }
