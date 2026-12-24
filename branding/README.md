@@ -1,7 +1,7 @@
 # Brand images
 
 The store icons, headers and gallery images in `images/`, rendered from the logo
-(`plugin/src/main/resources/web/images/icon.svg`), the web map's fonts and the dev server's map tiles.
+(`core/src/main/resources/web/images/icon.svg`), the web map's fonts and the dev server's map tiles.
 
 ```bash
 python3 branding/generate.py                  # every image in images.toml

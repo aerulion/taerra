@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.PointMarker;
+import net.aerulion.taerra.marker.PaperMarkers;
 import net.aerulion.taerra.util.Names;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -25,12 +26,14 @@ public record WaypointsApiImpl(
 
   @Override
   public @NotNull Collection<Marker> shared() {
-    return this.waypoints.all();
+    return this.waypoints.all().stream().map(PaperMarkers::api).toList();
   }
 
   @Override
   public @NotNull List<Marker> personal(final @NotNull UUID player) {
-    return this.personal.all(player).stream().map(PersonalWaypoints.Saved::marker).toList();
+    return this.personal.all(player).stream()
+        .map(saved -> PaperMarkers.api(saved.marker()))
+        .toList();
   }
 
   private static @NotNull String name(final @Nullable String name) {
@@ -46,7 +49,8 @@ public record WaypointsApiImpl(
     requireServerThread();
     final @NotNull String name = name(waypoint.label());
     this.waypoints.add(
-        named(waypoint, Waypoints.markerId(name), name), group == null ? null : name(group));
+        PaperMarkers.core(named(waypoint, Waypoints.markerId(name), name)),
+        group == null ? null : name(group));
   }
 
   @Override
@@ -61,7 +65,7 @@ public record WaypointsApiImpl(
     requireServerThread();
     final @NotNull String name = name(waypoint.label());
     return switch (this.personal.save(
-        player, named(waypoint, PersonalWaypoints.markerId(name), name), name)) {
+        player, PaperMarkers.core(named(waypoint, PersonalWaypoints.markerId(name), name)), name)) {
       case SAVED -> Result.SAVED;
       case FULL -> Result.FULL;
       case TAKEN, FAILED -> Result.FAILED;

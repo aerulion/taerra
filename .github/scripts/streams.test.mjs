@@ -11,7 +11,8 @@ function streams(path) {
 
 const expected = {
     'plugin/src/main/java/net/aerulion/taerra/bootstrap/Taerra.java': 'plugin',
-    'plugin/src/main/resources/web/app.js': 'plugin',
+    'core/src/main/resources/web/app.js': 'plugin',
+    'core/src/main/java/net/aerulion/taerra/platform/Platform.java': 'plugin',
     'api/build.gradle.kts': 'plugin',
     'tools/mcdata/pyproject.toml': 'plugin',
     '.githooks/commit-msg': 'plugin',
@@ -21,9 +22,9 @@ const expected = {
     'build-logic/src/main/kotlin/taerra.java-conventions.gradle.kts': 'plugin mod',
     'settings.gradle.kts': 'plugin mod',
     'gradlew': 'plugin mod',
-    'plugin/src/main/resources/web/images/icon.svg': 'plugin site',
-    'plugin/src/main/resources/web/fonts/QuinqueFive-Regular.woff2': 'plugin site',
-    'plugin/src/main/resources/web/favicon.ico': 'plugin site',
+    'core/src/main/resources/web/images/icon.svg': 'plugin site',
+    'core/src/main/resources/web/fonts/QuinqueFive-Regular.woff2': 'plugin site',
+    'core/src/main/resources/web/favicon.ico': 'plugin site',
     'site/src/data/taerra.ts': 'site',
     'branding/ingame/mod-map.png': 'site',
     'branding/images/youtube/thumbnail.png': 'site',

@@ -14,8 +14,9 @@ import net.aerulion.taerra.api.player.MapPlayers;
 import net.aerulion.taerra.api.region.Regions;
 import net.aerulion.taerra.api.waypoint.Waypoints;
 import net.aerulion.taerra.config.WebSettings;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.rendering.queue.WorldChanges;
+import net.minecraft.core.BlockPos;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -46,7 +47,7 @@ record TaerraApiImpl(
 
   @Override
   public @NotNull String mapUrl(final @NotNull World world) {
-    return mapUrl() + "/#world=" + encoded(WorldKeys.id(world));
+    return mapUrl() + "/#world=" + encoded(PaperWorlds.id(world));
   }
 
   @Override
@@ -70,8 +71,9 @@ record TaerraApiImpl(
     onMainThread(() ->
         copy.stream()
             .collect(Collectors.groupingBy(Block::getWorld))
-            .values()
-            .forEach(this.changes::blocksChanged));
+            .forEach((world, changed) ->
+                this.changes.blocksChanged(
+                    PaperWorlds.level(world), PaperWorlds.positions(changed))));
   }
 
   @Override
@@ -89,16 +91,16 @@ record TaerraApiImpl(
       return;
     }
     onMainThread(() -> {
-      final @NotNull List<Block> blocks = new ArrayList<>();
+      final @NotNull List<BlockPos> blocks = new ArrayList<>();
       for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
         for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
-          blocks.add(world.getBlockAt(x, highest, z));
+          blocks.add(new BlockPos(x, highest, z));
           if (lowest != highest) {
-            blocks.add(world.getBlockAt(x, lowest, z));
+            blocks.add(new BlockPos(x, lowest, z));
           }
         }
       }
-      this.changes.blocksChanged(blocks);
+      this.changes.blocksChanged(PaperWorlds.level(world), blocks);
     });
   }
 

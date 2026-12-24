@@ -1,7 +1,7 @@
 import type {APIRoute, GetStaticPaths} from 'astro';
-import ico from '../../../plugin/src/main/resources/web/favicon.ico?inline';
-import svg from '../../../plugin/src/main/resources/web/images/favicon.svg?inline';
-import touch from '../../../plugin/src/main/resources/web/images/apple-touch-icon.png?inline';
+import ico from '../../../core/src/main/resources/web/favicon.ico?inline';
+import svg from '../../../core/src/main/resources/web/images/favicon.svg?inline';
+import touch from '../../../core/src/main/resources/web/images/apple-touch-icon.png?inline';
 
 const icons: Record<string, string> = {'favicon.ico': ico, 'favicon.svg': svg, 'apple-touch-icon.png': touch};
 

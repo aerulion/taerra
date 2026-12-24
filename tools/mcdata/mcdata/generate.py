@@ -11,7 +11,7 @@ from .assets import AssetError, AssetTree, provision
 
 TOOL_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = TOOL_DIR.parent.parent
-DEFAULT_OUTPUT = PROJECT_ROOT / "plugin" / "src" / "main" / "resources" / "block_data.json"
+DEFAULT_OUTPUT = PROJECT_ROOT / "core" / "src" / "main" / "resources" / "block_data.json"
 DEFAULT_REPORT = TOOL_DIR / "last_report.json"
 DEFAULT_CACHE = TOOL_DIR / ".cache"
 FALLBACK_COLOR = "#FF00FF"

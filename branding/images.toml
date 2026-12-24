@@ -242,7 +242,7 @@ size = [512, 512]
 # The web map's link preview, shipped in the plugin jar
 
 [[image]]
-file = "../../plugin/src/main/resources/web/images/og.png"
+file = "../../core/src/main/resources/web/images/og.png"
 layout = "live-map"
 size = [1200, 630]
 

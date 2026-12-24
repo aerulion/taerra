@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.aerulion.taerra.marker.TestPlugins;
+import net.aerulion.taerra.platform.PaperPlatform;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -29,7 +30,8 @@ class NavigationImplTest {
   @DisplayName("a plugin's target is saved and sent to the player, a bad label refused")
   void setsAndClears() {
     final @NotNull Plugin plugin = TestPlugins.in(this.folder.toFile());
-    final @NotNull Preferences preferences = new Preferences(new PlayerFiles(plugin));
+    final @NotNull Preferences preferences =
+        new Preferences(new PlayerFiles(new PaperPlatform(plugin)));
     final @NotNull List<Navigation> sent = new ArrayList<>();
     preferences.onNavigation((player, target) -> sent.add(target));
     final @NotNull NavigationImpl navigation = new NavigationImpl(preferences);

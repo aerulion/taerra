@@ -10,7 +10,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
 import org.bukkit.World;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.Event;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -47,7 +46,6 @@ public final class TestPlugins {
       final @NotNull File dataFolder,
       final @NotNull List<Event> fired,
       final @NotNull Plugin... enabled) {
-    final @NotNull YamlConfiguration config = new YamlConfiguration();
     final @NotNull BukkitScheduler scheduler =
         (BukkitScheduler)
             Proxy.newProxyInstance(
@@ -92,7 +90,6 @@ public final class TestPlugins {
                 switch (method.getName()) {
                   case "getName", "toString" -> "TAERRA";
                   case "getDataFolder" -> dataFolder;
-                  case "getConfig" -> config;
                   case "getLogger" -> Logger.getLogger("test");
                   case "getServer" -> server;
                   case "isEnabled" -> true;

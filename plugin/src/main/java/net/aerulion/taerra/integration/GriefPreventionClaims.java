@@ -14,7 +14,7 @@ import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.MarkerLayer;
 import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -53,7 +53,7 @@ public final class GriefPreventionClaims {
       final @NotNull Location lesser = claim.getLesserBoundaryCorner();
       final @NotNull Location greater = claim.getGreaterBoundaryCorner();
       final @Nullable World world = lesser.getWorld();
-      if (world == null || !config.worldEnabled(WorldKeys.id(world))) {
+      if (world == null || !config.worldEnabled(PaperWorlds.id(world))) {
         continue;
       }
       final @NotNull BoundingBox box =
@@ -66,7 +66,7 @@ public final class GriefPreventionClaims {
               greater.getBlockZ() + 1);
       markers.add(
           Marker.cuboid(
-                  WorldKeys.id(world) + "/" + claim.getID(),
+                  PaperWorlds.id(world) + "/" + claim.getID(),
                   world.getKey(),
                   box,
                   claim.isAdminClaim() ? "Administrator" : claim.getOwnerName())

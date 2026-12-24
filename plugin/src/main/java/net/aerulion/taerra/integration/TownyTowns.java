@@ -19,7 +19,7 @@ import net.aerulion.taerra.api.marker.MarkerLayer;
 import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.model.ChunkCoordinate;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.region.RegionShapes;
 import net.aerulion.taerra.util.HexColors;
 import org.bukkit.Bukkit;
@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class TownyTowns {
 
-  public static final @NotNull String LAYER = "towny";
+  public static final @NotNull String LAYER = TaerraConfig.TOWNY_LAYER;
 
   private static final long SYNC_INTERVAL_TICKS = 200L;
 
@@ -64,7 +64,7 @@ public final class TownyTowns {
       final @NotNull Map<World, Set<Long>> blocks = new HashMap<>();
       for (final @NotNull TownBlock block : town.getTownBlocks()) {
         final @Nullable World world = block.getWorld().getBukkitWorld();
-        if (world != null && config.worldEnabled(WorldKeys.id(world))) {
+        if (world != null && config.worldEnabled(PaperWorlds.id(world))) {
           blocks
               .computeIfAbsent(world, _ -> new HashSet<>())
               .add(ChunkCoordinate.key(block.getX(), block.getZ()));
@@ -84,7 +84,7 @@ public final class TownyTowns {
                   .toList();
           markers.add(
               Marker.polygon(
-                      WorldKeys.id(world) + "/" + town.getUUID() + "/" + first,
+                      PaperWorlds.id(world) + "/" + town.getUUID() + "/" + first,
                       world.getKey(),
                       rings.getFirst(),
                       world.getMinHeight(),
@@ -99,10 +99,10 @@ public final class TownyTowns {
           privateSpawns || town.isPublic() ? town.getSpawnOrNull() : null;
       if (spawn != null
           && spawn.isWorldLoaded()
-          && config.worldEnabled(WorldKeys.id(spawn.getWorld()))) {
+          && config.worldEnabled(PaperWorlds.id(spawn.getWorld()))) {
         markers.add(
             Marker.point(
-                    WorldKeys.id(spawn.getWorld()) + "/" + town.getUUID() + "/spawn",
+                    PaperWorlds.id(spawn.getWorld()) + "/" + town.getUUID() + "/spawn",
                     spawn.getWorld().getKey(),
                     new Vector(spawn.getBlockX() + .5, spawn.getBlockY(), spawn.getBlockZ() + .5),
                     town.getName())

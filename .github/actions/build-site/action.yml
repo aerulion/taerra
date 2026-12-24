@@ -52,7 +52,7 @@ runs:
         key: >-
           ${{ runner.os }}-astro-images-${{ hashFiles('site/bun.lock', 'site/astro.config.mjs', 'site/src/**/*.astro',
           'site/src/**/*.png', 'site/src/**/*.svg', 'branding/ingame/*.png', 'branding/images/**',
-          'plugin/src/main/resources/web/**/*.svg') }}
+          'core/src/main/resources/web/**/*.svg') }}
         restore-keys: ${{ runner.os }}-astro-images-
 
     - name: 🏗️ Check types and build

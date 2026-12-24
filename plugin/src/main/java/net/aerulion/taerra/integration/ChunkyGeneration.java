@@ -4,8 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
 import net.aerulion.taerra.chat.Messages;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.permission.PaperPermissions;
 import net.aerulion.taerra.permission.TaerraPermission;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -59,9 +60,9 @@ public final class ChunkyGeneration implements Predicate<World> {
             return false;
           }
           final @NotNull Component message =
-              Messages.renderSuggestion(WorldKeys.id(entry.getKey()), entry.getValue());
+              Messages.renderSuggestion(PaperWorlds.id(entry.getKey()), entry.getValue());
           for (final @NotNull Player player : this.plugin.getServer().getOnlinePlayers()) {
-            if (TaerraPermission.RENDER_WORLD.check(player)) {
+            if (PaperPermissions.has(TaerraPermission.RENDER_WORLD, player)) {
               player.sendMessage(message);
             }
           }

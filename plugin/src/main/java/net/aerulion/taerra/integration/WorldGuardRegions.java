@@ -17,7 +17,7 @@ import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.MarkerLayer;
 import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.World;
@@ -54,7 +54,7 @@ public final class WorldGuardRegions {
     final @NotNull ProfileCache profiles = WorldGuard.getInstance().getProfileCache();
     final @NotNull List<Marker> markers = new ArrayList<>();
     for (final @NotNull World world : Bukkit.getWorlds()) {
-      if (!config.worldEnabled(WorldKeys.id(world))) {
+      if (!config.worldEnabled(PaperWorlds.id(world))) {
         continue;
       }
       final @Nullable RegionManager manager =
@@ -80,7 +80,7 @@ public final class WorldGuardRegions {
       final @NotNull ProfileCache profiles) {
     final @NotNull BlockVector3 min = region.getMinimumPoint();
     final @NotNull BlockVector3 max = region.getMaximumPoint();
-    final @NotNull String id = WorldKeys.id(world) + "/" + region.getId();
+    final @NotNull String id = PaperWorlds.id(world) + "/" + region.getId();
     final @NotNull List<Vector> outline =
         region.getType() == RegionType.CUBOID
             ? List.of(

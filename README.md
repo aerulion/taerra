@@ -9,7 +9,8 @@ One map, rendered on your server: in the browser, and in game.
 
 | Directory      | Part                                                                          |
 |----------------|-------------------------------------------------------------------------------|
-| `plugin/`      | The Paper plugin: renders the tiles, serves the web map                       |
+| `core/`        | The map itself: rendering, storage, web map, commands; plain Minecraft classes |
+| `plugin/`      | The Paper plugin around it: listeners, the API, hooks into other plugins      |
 | `api/`         | The API other plugins add markers and layers and report block changes through, and its events |
 | `mod/`         | The Fabric mod: map screen and minimap, a viewer only                         |
 | `tools/mcdata` | Generates `block_data.json` and `colormaps.json`                              |

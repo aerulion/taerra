@@ -14,8 +14,9 @@ import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.PointMarker;
 import net.aerulion.taerra.api.waypoint.Waypoints.Result;
 import net.aerulion.taerra.config.TaerraConfig;
-import net.aerulion.taerra.marker.MarkerRegistryImpl;
+import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.TestPlugins;
+import net.aerulion.taerra.platform.PaperPlatform;
 import net.aerulion.taerra.player.PlayerFiles;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.Plugin;
@@ -42,9 +43,11 @@ class WaypointsApiImplTest {
   @BeforeEach
   void setUp() {
     final @NotNull Plugin plugin = TestPlugins.in(this.directory.toFile());
-    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl();
+    final @NotNull PaperPlatform platform = new PaperPlatform(plugin);
+    final @NotNull MapLayers registry = new MapLayers();
     final @NotNull TaerraConfig config =
         new TaerraConfig(
+            platform,
             1,
             1,
             1,
@@ -60,8 +63,8 @@ class WaypointsApiImplTest {
     this.api =
         new WaypointsApiImpl(
             plugin,
-            new WaypointsImpl(plugin, registry, config),
-            new PersonalWaypoints(plugin, registry, new PlayerFiles(plugin)));
+            new WaypointsImpl(platform, registry, config),
+            new PersonalWaypoints(platform, registry, new PlayerFiles(platform)));
   }
 
   @Test
@@ -90,6 +93,7 @@ class WaypointsApiImplTest {
       assertEquals(Result.SAVED, this.api.setPersonal(ALEX, point("Point " + i)));
     }
     assertEquals(Result.FULL, this.api.setPersonal(ALEX, point("One more")));
+    assertEquals(net.aerulion.taerra.api.waypoint.Waypoints.MAX_PERSONAL, PersonalWaypoints.MAX);
     assertEquals(Result.SAVED, this.api.setPersonal(ALEX, point("Point 0")));
   }
 }

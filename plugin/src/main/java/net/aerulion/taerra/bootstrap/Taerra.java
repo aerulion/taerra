@@ -2,11 +2,12 @@ package net.aerulion.taerra.bootstrap;
 
 import java.io.File;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.logging.Level;
+import java.util.stream.Collectors;
 import net.aerulion.taerra.api.TaerraApi;
-import net.aerulion.taerra.api.event.region.RegionDiscoverEvent;
 import net.aerulion.taerra.api.event.web.WebLoginEvent;
 import net.aerulion.taerra.api.event.web.WebLogoutEvent;
 import net.aerulion.taerra.chat.Messages;
@@ -19,6 +20,7 @@ import net.aerulion.taerra.command.LimitSubCommand;
 import net.aerulion.taerra.command.LoginSubCommand;
 import net.aerulion.taerra.command.LogoutSubCommand;
 import net.aerulion.taerra.command.ModSubCommand;
+import net.aerulion.taerra.command.PaperCommands;
 import net.aerulion.taerra.command.RenderSubCommand;
 import net.aerulion.taerra.command.StatusSubCommand;
 import net.aerulion.taerra.command.TaerraCommands;
@@ -28,16 +30,23 @@ import net.aerulion.taerra.config.LiveSettings;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.config.WebSettings;
 import net.aerulion.taerra.diagnostics.DebugReport;
+import net.aerulion.taerra.icon.MarkerIconStore;
 import net.aerulion.taerra.icon.MarkerIconsImpl;
 import net.aerulion.taerra.integration.ChunkyGeneration;
 import net.aerulion.taerra.integration.LuckPermsGrants;
+import net.aerulion.taerra.integration.MarkerIntegrations;
 import net.aerulion.taerra.integration.WorldEditChanges;
 import net.aerulion.taerra.limit.WorldLimits;
+import net.aerulion.taerra.listener.DeathListener;
 import net.aerulion.taerra.listener.JoinHint;
+import net.aerulion.taerra.listener.ModChannel;
 import net.aerulion.taerra.listener.world.WorldChangeListener;
+import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MarkerRegistryImpl;
-import net.aerulion.taerra.marker.MarkerRegistryInternal;
-import net.aerulion.taerra.permission.TaerraPermission;
+import net.aerulion.taerra.permission.PaperPermissions;
+import net.aerulion.taerra.platform.PaperPlatform;
+import net.aerulion.taerra.platform.PaperWorlds;
+import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.player.NavigationImpl;
 import net.aerulion.taerra.player.PlayerFiles;
 import net.aerulion.taerra.player.Preferences;
@@ -85,12 +94,13 @@ import net.aerulion.taerra.waypoint.Waypoints;
 import net.aerulion.taerra.waypoint.WaypointsApiImpl;
 import net.aerulion.taerra.waypoint.WaypointsImpl;
 import net.aerulion.taerra.web.auth.ModHandshake;
-import net.aerulion.taerra.web.auth.WebGrants;
+import net.aerulion.taerra.web.auth.PlayerGrants;
 import net.aerulion.taerra.web.auth.WebSessions;
 import net.aerulion.taerra.web.http.TaerraWebServer;
 import net.aerulion.taerra.web.http.TaerraWebServerImpl;
 import net.aerulion.taerra.web.marker.RegionMarkers;
 import net.aerulion.taerra.web.player.MapPlayersImpl;
+import net.aerulion.taerra.web.player.PlayerMapPayloadSerializer;
 import net.aerulion.taerra.web.player.PlayerPositionBroadcaster;
 import net.aerulion.taerra.web.player.PlayerPositionBroadcasterImpl;
 import net.aerulion.taerra.web.socket.MapWebSocketHandler;
@@ -102,12 +112,24 @@ import net.aerulion.taerra.world.Teleports;
 import net.kyori.adventure.translation.GlobalTranslator;
 import net.kyori.adventure.translation.Translator;
 import org.bukkit.World;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public final class Taerra extends JavaPlugin {
+
+  private static final @NotNull List<String> INTEGRATIONS =
+      List.of(
+          "WorldEdit",
+          "WorldGuard",
+          "LuckPerms",
+          "Chunky",
+          "ChunkyBorder",
+          "Towny",
+          "GriefPrevention",
+          "PlotSquared");
 
   private static final long QUEUE_SAVE_INTERVAL_TICKS = 20L * 60L * 5L;
   private static final long WEB_RESTART_DELAY = 20L;
@@ -199,30 +221,31 @@ public final class Taerra extends JavaPlugin {
     try {
       Colormaps.load(getLogger());
 
-      final @NotNull TaerraConfig configuration = TaerraConfig.load(this);
-      final @NotNull WebSettings webSettings = new WebSettings(this);
+      final @NotNull Platform platform = new PaperPlatform(this);
+      final @NotNull TaerraConfig configuration = TaerraConfig.load(platform);
+      final @NotNull WebSettings webSettings = new WebSettings(platform);
 
-      TaerraPermission.registerPermissions(this);
-      configuration.registerPermissions(this);
+      PaperPermissions.register(this);
+      configuration.registerPermissions();
       this.translations = Messages.registerTranslations();
 
       final @NotNull BlockDataStore blockDataStore = new BlockDataStoreImpl(getLogger());
       final @NotNull MapColorResolver colorResolver =
           new MapColorResolverImpl(getLogger(), blockDataStore, new BiomeTintMapperImpl());
 
-      final @NotNull MapRegions regions = new MapRegions(this);
-      final @NotNull PlayerFiles playerFiles = new PlayerFiles(this);
+      final @NotNull MapRegions regions = new MapRegions(platform);
+      final @NotNull PlayerFiles playerFiles = new PlayerFiles(platform);
       this.playerFiles = playerFiles;
       final @NotNull RegionDiscoveries discoveries = new RegionDiscoveries(playerFiles, regions);
       final @NotNull RegionVisibility regionVisibility = new RegionVisibility(regions, discoveries);
-      final @NotNull WorldLimits worldLimits = new WorldLimits(this);
+      final @NotNull WorldLimits worldLimits = new WorldLimits(platform);
       final @NotNull ChunkColumnsCache chunkColumnsCache =
           new ChunkColumnsCacheImpl(
-              this, configuration.maxCacheChunks(), blockDataStore, worldLimits, regions);
-      Fluids.reportUnhandled(this);
+              platform, configuration.maxCacheChunks(), blockDataStore, worldLimits, regions);
+      Fluids.reportUnhandled(platform);
 
       final @NotNull TileStorage tileStorage =
-          TileStorageImpl.open(this, configuration.maxCacheTiles());
+          TileStorageImpl.open(platform, configuration.maxCacheTiles());
       this.tileStorage = tileStorage;
       final @NotNull TileCache tileCache =
           new TileCacheImpl(tileStorage, configuration.maxCacheTiles());
@@ -245,7 +268,7 @@ public final class Taerra extends JavaPlugin {
       webSessions.days(webSettings::sessionDays);
       webSessions.load();
       final @NotNull MapWebSocketHandler webSocketHandler =
-          new MapWebSocketHandlerImpl(this, configuration, webSessions, webSettings);
+          new MapWebSocketHandlerImpl(platform, configuration, webSessions, webSettings);
       webSessions.onChange(webSocketHandler::revalidate);
       webSessions.onDevices(uuid -> webSocketHandler.sendTo(uuid, SocketMessage.DEVICES.json()));
       webSessions.onLogin((session, game) ->
@@ -264,23 +287,23 @@ public final class Taerra extends JavaPlugin {
                   game,
                   session.device() == null ? null : session.device().browser(),
                   session.device() == null ? null : session.device().os())));
-      WebGrants.start(this, configuration, webSessions);
+      PlayerGrants.start(platform, configuration, webSessions);
       if (getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
         LuckPermsGrants.start(this, configuration, webSessions);
       }
       final @NotNull ModHandshake modHandshake =
-          new ModHandshake(this, configuration, webSettings, webSessions);
-      modHandshake.start();
+          new ModHandshake(platform, configuration, webSettings, webSessions);
+      new ModChannel(platform, modHandshake).start(this);
       getServer()
           .getPluginManager()
           .registerEvents(new JoinHint(this, configuration, webSettings), this);
       final @NotNull TileUpdateBroadcaster tileUpdateBroadcaster =
-          new TileUpdateBroadcasterImpl(this, webSocketHandler);
+          new TileUpdateBroadcasterImpl(platform, webSocketHandler);
       this.tileUpdateBroadcaster = tileUpdateBroadcaster;
 
       final @NotNull TileGeneratorService generatorService =
           new TileGeneratorServiceImpl(
-              this,
+              platform,
               new TopDownTileRendererImpl(
                   colorResolver, MapStyle.TOP_FACE_WEIGHT, MapStyle.TOP_DOWN_SHADOW_DISTANCE),
               chunkColumnsCache,
@@ -294,27 +317,37 @@ public final class Taerra extends JavaPlugin {
               configuration.renderThreads());
       this.generatorService = generatorService;
 
-      final @NotNull MarkerRegistryInternal markers = new MarkerRegistryImpl();
+      final @NotNull MapLayers layers = new MapLayers();
+      final @NotNull MarkerRegistryImpl markers = new MarkerRegistryImpl(this, layers);
       getServer().getPluginManager().registerEvents(markers, this);
-      final @NotNull MarkerIconsImpl icons =
-          new MarkerIconsImpl(this, markers, new File(getDataFolder(), "icons"));
+      final @NotNull MarkerIconStore icons =
+          new MarkerIconStore(platform, layers, new File(getDataFolder(), "icons"));
       icons.load();
       icons.onChange(() -> webSocketHandler.broadcast(SocketMessage.ICONS.json()));
-      getServer().getPluginManager().registerEvents(icons, this);
-      final @NotNull MapPlayersImpl mapPlayers = new MapPlayersImpl();
+      final @NotNull MarkerIconsImpl iconsApi = new MarkerIconsImpl(this, icons);
+      getServer().getPluginManager().registerEvents(iconsApi, this);
+      final @NotNull MapPlayersImpl mapPlayers =
+          new MapPlayersImpl(player ->
+              !PlayerMapPayloadSerializer.shouldIncludePlayer(
+                  platform, PaperWorlds.player(player)));
       getServer().getPluginManager().registerEvents(mapPlayers, this);
       final @NotNull PlayerPositionBroadcaster playerBroadcaster =
           new PlayerPositionBroadcasterImpl(
-              this, configuration, webSocketHandler, worldLimits, regionVisibility, mapPlayers);
+              platform,
+              configuration,
+              webSocketHandler,
+              worldLimits,
+              regionVisibility,
+              player -> mapPlayers.hidden(player.getBukkitEntity()));
       this.playerBroadcaster = playerBroadcaster;
-      final @NotNull WaypointsImpl waypoints = new WaypointsImpl(this, markers, configuration);
+      final @NotNull WaypointsImpl waypoints = new WaypointsImpl(platform, layers, configuration);
       waypoints.load();
       final @NotNull ChangeBuffer changeBuffer =
-          new ChangeBufferImpl(this, renderQueue, configuration.updateInterval());
+          new ChangeBufferImpl(platform, renderQueue, configuration.updateInterval());
       this.changeBuffer = changeBuffer;
       final @NotNull RenderService renders =
           new RenderService(
-              this,
+              platform,
               generatorService,
               renderQueue,
               changeBuffer,
@@ -322,14 +355,15 @@ public final class Taerra extends JavaPlugin {
               isoTileService,
               worldLimits,
               configuration);
-      final @NotNull RenderFeedback renderFeedback = new RenderFeedback(this);
+      final @NotNull RenderFeedback renderFeedback = new RenderFeedback(platform);
       final @NotNull PersonalWaypoints personalWaypoints =
-          new PersonalWaypoints(this, markers, playerFiles);
-      getServer().getPluginManager().registerEvents(personalWaypoints, this);
+          new PersonalWaypoints(platform, layers, playerFiles);
+      getServer().getPluginManager().registerEvents(new DeathListener(personalWaypoints), this);
       final @NotNull LiveSettings liveSettings =
           new LiveSettings(
-              this,
-              markers,
+              platform,
+              layers,
+              new MarkerIntegrations(this, markers, configuration),
               configuration,
               worldLimits,
               regions,
@@ -347,9 +381,8 @@ public final class Taerra extends JavaPlugin {
               () -> webSocketHandler.broadcast(SocketMessage.CONFIG.json()));
       final @NotNull ConfigEditor configEditor =
           new ConfigEditor(
-              this,
               configuration,
-              markers,
+              layers,
               waypoints,
               worldLimits,
               renders,
@@ -363,7 +396,7 @@ public final class Taerra extends JavaPlugin {
       configEditor.start();
       final @NotNull RegionEditor regionEditor =
           new RegionEditor(
-              this,
+              platform,
               regions,
               renders,
               () -> webSocketHandler.broadcast(SocketMessage.REGIONS.json()));
@@ -375,13 +408,12 @@ public final class Taerra extends JavaPlugin {
               player, SocketMessage.WAYPOINT_COLOR.json("color", HexColors.format(rgb))));
       final @NotNull TaerraWebServer webServer =
           new TaerraWebServerImpl(
-              this,
               configuration,
               webSettings,
               tileStorage,
               webSocketHandler,
               generatorService,
-              markers,
+              layers,
               playerBroadcaster,
               webSessions,
               modHandshake,
@@ -389,8 +421,9 @@ public final class Taerra extends JavaPlugin {
               personalWaypoints,
               renders,
               renderFeedback,
-              new Teleports(this),
-              new WaypointEditor(this, configuration, waypoints, personalWaypoints, preferences),
+              new Teleports(platform),
+              new WaypointEditor(
+                  platform, configuration, waypoints, personalWaypoints, preferences),
               configEditor,
               regionVisibility,
               regionEditor,
@@ -418,7 +451,9 @@ public final class Taerra extends JavaPlugin {
               chunkColumnsCache,
               configuration,
               isoTileService,
-              chunkyGenerating == null ? _ -> false : chunkyGenerating);
+              chunkyGenerating == null
+                  ? _ -> false
+                  : level -> chunkyGenerating.test(level.getWorld()));
       getServer().getPluginManager().registerEvents(new WorldChangeListener(worldChanges), this);
       if (getServer().getPluginManager().isPluginEnabled("WorldEdit")) {
         WorldEditChanges.start(this, worldChanges);
@@ -428,7 +463,7 @@ public final class Taerra extends JavaPlugin {
 
       final @NotNull RegionDiscovery regionDiscovery =
           new RegionDiscovery(
-              this,
+              platform,
               configuration,
               regions,
               discoveries,
@@ -446,12 +481,11 @@ public final class Taerra extends JavaPlugin {
               new TaerraApiImpl(
                   this,
                   markers,
-                  icons,
+                  iconsApi,
                   new RegionsImpl(
                       regions,
                       discoveries,
-                      (uuid, region) ->
-                          regionDiscovery.discover(uuid, region, RegionDiscoverEvent.Cause.PLUGIN)),
+                      (uuid, region) -> regionDiscovery.discover(uuid, region, false)),
                   new WaypointsApiImpl(this, waypoints, personalWaypoints),
                   new NavigationImpl(preferences),
                   mapPlayers,
@@ -460,14 +494,14 @@ public final class Taerra extends JavaPlugin {
               this,
               ServicePriority.Normal);
       liveSettings.startLayers();
-      markers.layer(this, RegionMarkers.LAYER, RegionMarkers.LABEL, true);
+      layers.layer(RegionMarkers.LAYER, RegionMarkers.LABEL);
       regionDiscovery.start();
 
       registerCommands(
           generatorService,
           renders,
           renderFeedback,
-          new MapImageExports(this, tileStorage),
+          new MapImageExports(platform, tileStorage),
           tileStorage,
           tileCache,
           isoTileService,
@@ -479,7 +513,7 @@ public final class Taerra extends JavaPlugin {
           configEditor,
           webSessions,
           modHandshake,
-          markers,
+          layers,
           icons);
 
       final long duration = System.currentTimeMillis() - startTime;
@@ -526,29 +560,56 @@ public final class Taerra extends JavaPlugin {
       final @NotNull ConfigEditor configEditor,
       final @NotNull WebSessions webSessions,
       final @NotNull ModHandshake modHandshake,
-      final @NotNull MarkerRegistryInternal markers,
-      final @NotNull MarkerIconsImpl icons) {
-    TaerraCommands.register(
+      final @NotNull MapLayers layers,
+      final @NotNull MarkerIconStore icons) {
+    final @NotNull Platform platform = configuration.platform();
+    PaperCommands.register(
         this,
-        List.of(
-            new StatusSubCommand(
-                generatorService, tileCache, isoTileService, chunkColumnsCache, tileStorage),
-            new RenderSubCommand(renders, renderFeedback, exports),
-            new LimitSubCommand(configEditor, renderFeedback, worldLimits),
-            new WaypointSubCommand(waypoints),
-            new ConfigSubCommand(configEditor, configuration, markers, icons, renderFeedback),
-            new ImportSubCommand(new DynmapImport(this, waypoints)),
-            new LoginSubCommand(webSettings, configuration, webSessions),
-            new LogoutSubCommand(webSessions),
-            new DevicesSubCommand(webSessions),
-            new ModSubCommand(modHandshake),
-            new DebugSubCommand(
-                new DebugReport(
-                    this,
-                    webSettings,
-                    this::webRunning,
-                    configuration,
+        TaerraCommands.nodes(
+            platform,
+            List.of(
+                new StatusSubCommand(
+                    platform,
                     generatorService,
-                    modHandshake))));
+                    tileCache,
+                    isoTileService,
+                    chunkColumnsCache,
+                    tileStorage),
+                new RenderSubCommand(platform, renders, renderFeedback, exports),
+                new LimitSubCommand(platform, configEditor, renderFeedback, worldLimits),
+                new WaypointSubCommand(platform, waypoints),
+                new ConfigSubCommand(
+                    platform, configEditor, configuration, layers, icons, renderFeedback),
+                new ImportSubCommand(
+                    platform,
+                    new DynmapImport(getDataFolder().getParentFile(), this::worldId, waypoints)),
+                new LoginSubCommand(platform, webSettings, configuration, webSessions),
+                new LogoutSubCommand(platform, webSessions),
+                new DevicesSubCommand(platform, webSessions),
+                new ModSubCommand(platform, modHandshake),
+                new DebugSubCommand(
+                    platform,
+                    new DebugReport(
+                        getServer().getName() + " " + getServer().getVersion(),
+                        this::integrations,
+                        webSettings,
+                        this::webRunning,
+                        configuration,
+                        generatorService,
+                        modHandshake)))));
+  }
+
+  private @Nullable String worldId(final @NotNull String name) {
+    final @Nullable World world = getServer().getWorld(name);
+    return world == null ? null : PaperWorlds.id(world);
+  }
+
+  private @NotNull String integrations() {
+    return INTEGRATIONS.stream()
+        .map(getServer().getPluginManager()::getPlugin)
+        .filter(Objects::nonNull)
+        .filter(Plugin::isEnabled)
+        .map(found -> found.getName() + " " + found.getPluginMeta().getVersion())
+        .collect(Collectors.joining(", "));
   }
 }

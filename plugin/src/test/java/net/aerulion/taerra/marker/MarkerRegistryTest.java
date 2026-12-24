@@ -47,25 +47,26 @@ class MarkerRegistryTest {
   @DisplayName(
       "only markers that differ announce their world and layer, so a wholesale resync is cheap")
   void setAllAnnouncesOnlyChanges() {
-    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl();
+    final @NotNull MapLayers layers = new MapLayers();
+    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl(TAERRA, layers);
     final @NotNull MarkerLayer layer = registry.layer(TAERRA, "regions", "Regions");
 
     layer.setAll(List.of(square("spawn", OVERWORLD, 16), square("fortress", NETHER, 32)));
     assertEquals(
-        Map.of(OVERWORLD, Set.of("regions"), NETHER, Set.of("regions")),
-        registry.drainChangedLayers());
+        Map.of("minecraft:overworld", Set.of("regions"), "minecraft:the_nether", Set.of("regions")),
+        layers.drainChangedLayers());
 
     layer.setAll(List.of(square("spawn", OVERWORLD, 16), square("fortress", NETHER, 32)));
-    assertTrue(registry.drainChangedLayers().isEmpty());
+    assertTrue(layers.drainChangedLayers().isEmpty());
 
     layer.setAll(List.of(square("spawn", OVERWORLD, 20)));
     assertEquals(
-        Map.of(OVERWORLD, Set.of("regions"), NETHER, Set.of("regions")),
-        registry.drainChangedLayers());
+        Map.of("minecraft:overworld", Set.of("regions"), "minecraft:the_nether", Set.of("regions")),
+        layers.drainChangedLayers());
     assertEquals(1, layer.markers().size());
 
     layer.set(square("spawn", OVERWORLD, 20).withColor(Color.RED));
-    assertEquals(Map.of(OVERWORLD, Set.of("regions")), registry.drainChangedLayers());
+    assertEquals(Map.of("minecraft:overworld", Set.of("regions")), layers.drainChangedLayers());
   }
 
   @Test
@@ -86,21 +87,49 @@ class MarkerRegistryTest {
   }
 
   @Test
+  @DisplayName("a marker comes back from its layer as it was set, in every shape")
+  void markersSurviveTheirLayer() {
+    final @NotNull MarkerLayer layer =
+        new MarkerRegistryImpl(TAERRA, new MapLayers()).layer(TAERRA, "all", "All");
+    final @NotNull List<Marker> markers =
+        List.of(
+            Marker.point("p", OVERWORLD, new Vector(1.5, 64, -2.5), "P")
+                .withIcon(NamespacedKey.fromString("towns:spawn")),
+            Marker.line("l", NETHER, List.of(new Vector(0, 1, 2), new Vector(3, 4, 5)), null)
+                .smoothed()
+                .withDescription("Road"),
+            square("a", OVERWORLD, 16)
+                .withHoles(
+                    List.of(List.of(new Vector(1, 0, 1), new Vector(2, 0, 1), new Vector(2, 0, 2))))
+                .hollowed()
+                .withDetails(Map.of("Owner", "Alex"))
+                .withColor(Color.RED));
+
+    layer.setAll(markers);
+
+    markers.forEach(marker -> assertEquals(marker, layer.get(marker.id())));
+    assertEquals(markers.getFirst(), layer.remove("p"));
+    assertNull(layer.get("p"));
+  }
+
+  @Test
   @DisplayName("removing a layer takes its markers off the map")
   void removeLayerClears() {
-    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl();
+    final @NotNull MapLayers layers = new MapLayers();
+    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl(TAERRA, layers);
     registry.layer(TAERRA, "regions", "Regions").set(square("spawn", OVERWORLD, 16));
-    registry.drainChangedLayers();
+    layers.drainChangedLayers();
 
     registry.removeLayer("regions");
-    assertEquals(Map.of(OVERWORLD, Set.of("regions")), registry.drainChangedLayers());
+    assertEquals(Map.of("minecraft:overworld", Set.of("regions")), layers.drainChangedLayers());
     assertTrue(registry.layers().isEmpty());
   }
 
   @Test
   @DisplayName("a layer belongs to one plugin and goes when that plugin is disabled")
   void layersFollowTheirOwner() {
-    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl();
+    final @NotNull MapLayers layers = new MapLayers();
+    final @NotNull MarkerRegistryImpl registry = new MarkerRegistryImpl(TAERRA, layers);
     final @NotNull Plugin shops = TestPlugins.named("Shops");
     registry.layer(shops, "shops", "Shops").set(square("market", OVERWORLD, 8));
     registry.layer(TAERRA, "regions", "Regions");

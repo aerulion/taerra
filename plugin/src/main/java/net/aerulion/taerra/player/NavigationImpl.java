@@ -2,7 +2,7 @@ package net.aerulion.taerra.player;
 
 import java.util.UUID;
 import net.aerulion.taerra.api.navigation.Navigation;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.util.HexColors;
 import net.aerulion.taerra.util.Names;
 import org.bukkit.Color;
@@ -31,7 +31,7 @@ public record NavigationImpl(@NotNull Preferences preferences) implements Naviga
         player,
         new net.aerulion.taerra.player.Navigation(
             name,
-            WorldKeys.id(world),
+            PaperWorlds.id(world),
             target.getX(),
             target.getY(),
             target.getZ(),

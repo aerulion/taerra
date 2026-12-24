@@ -13,6 +13,7 @@ import java.util.UUID;
 import net.aerulion.taerra.api.region.Region;
 import net.aerulion.taerra.marker.TestPlugins;
 import net.aerulion.taerra.model.ChunkCoordinate;
+import net.aerulion.taerra.platform.PaperPlatform;
 import net.aerulion.taerra.player.PlayerFiles;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -31,9 +32,9 @@ class RegionsImplTest {
   @DisplayName("a discovery counts until the region is reset, asked with any snapshot of it")
   void discoveries() {
     final @NotNull Plugin plugin = TestPlugins.in(this.folder.toFile());
-    final @NotNull MapRegions regions = new MapRegions(plugin);
+    final @NotNull MapRegions regions = new MapRegions(new PaperPlatform(plugin));
     final @NotNull RegionDiscoveries discoveries =
-        new RegionDiscoveries(new PlayerFiles(plugin), regions);
+        new RegionDiscoveries(new PlayerFiles(new PaperPlatform(plugin)), regions);
     final @NotNull RegionsImpl api = new RegionsImpl(regions, discoveries, discoveries::discover);
     final @NotNull MapRegion town =
         MapRegionsTest.region(UUID.randomUUID(), "Town", RegionFog.HIDE, ChunkCoordinate.key(0, 0));
@@ -62,9 +63,9 @@ class RegionsImplTest {
   @DisplayName("a plugin discovers a discoverable region once, and never one that is not")
   void pluginDiscovers() {
     final @NotNull Plugin plugin = TestPlugins.in(this.folder.toFile());
-    final @NotNull MapRegions regions = new MapRegions(plugin);
+    final @NotNull MapRegions regions = new MapRegions(new PaperPlatform(plugin));
     final @NotNull RegionDiscoveries discoveries =
-        new RegionDiscoveries(new PlayerFiles(plugin), regions);
+        new RegionDiscoveries(new PlayerFiles(new PaperPlatform(plugin)), regions);
     final @NotNull RegionsImpl api = new RegionsImpl(regions, discoveries, discoveries::discover);
     final @NotNull MapRegion town =
         MapRegionsTest.region(UUID.randomUUID(), "Town", RegionFog.HIDE, ChunkCoordinate.key(0, 0));

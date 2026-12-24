@@ -14,7 +14,7 @@ public final class Contracts {
   public static JsonElement read(final String name) {
     try {
       return JsonParser.parseString(
-          Files.readString(Path.of("../plugin/src/test/resources/contracts", name + ".json")));
+          Files.readString(Path.of("../core/src/test/resources/contracts", name + ".json")));
     } catch (final IOException e) {
       throw new UncheckedIOException(e);
     }

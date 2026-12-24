@@ -4,10 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
-import java.util.List;
 import java.util.UUID;
 import net.aerulion.taerra.marker.TestPlugins;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -17,10 +15,6 @@ import org.junit.jupiter.api.Test;
 class MapPlayersImplTest {
 
   private static @NotNull Player player(final @NotNull UUID uuid) {
-    return player(uuid, GameMode.SURVIVAL);
-  }
-
-  private static @NotNull Player player(final @NotNull UUID uuid, final @NotNull GameMode mode) {
     return (Player)
         Proxy.newProxyInstance(
             Player.class.getClassLoader(),
@@ -28,9 +22,6 @@ class MapPlayersImplTest {
             (proxy, method, args) ->
                 switch (method.getName()) {
                   case "getUniqueId" -> uuid;
-                  case "getGameMode" -> mode;
-                  case "hasPotionEffect", "hasPermission" -> false;
-                  case "getMetadata" -> List.of();
                   default -> throw new UnsupportedOperationException(method.getName());
                 });
   }
@@ -38,7 +29,7 @@ class MapPlayersImplTest {
   @Test
   @DisplayName("a player stays hidden while any plugin hides them, until it shows them or stops")
   void hiddenWhileAnyPluginHides() {
-    final @NotNull MapPlayersImpl players = new MapPlayersImpl();
+    final @NotNull MapPlayersImpl players = new MapPlayersImpl(_ -> false);
     final @NotNull Plugin vanish = TestPlugins.named("Vanish");
     final @NotNull Plugin arena = TestPlugins.named("Arena");
     final @NotNull Player alex = player(UUID.randomUUID());
@@ -51,12 +42,5 @@ class MapPlayersImplTest {
 
     players.forget(arena);
     assertFalse(players.hidden(alex));
-  }
-
-  @Test
-  @DisplayName("spectators are not hidden, unlike invisible players")
-  void spectatorsAreListed() {
-    final @NotNull MapPlayersImpl players = new MapPlayersImpl();
-    assertFalse(players.hidden(player(UUID.randomUUID(), GameMode.SPECTATOR)));
   }
 }

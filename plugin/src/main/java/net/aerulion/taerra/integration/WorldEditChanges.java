@@ -17,9 +17,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.aerulion.taerra.model.ChunkCoordinate;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.rendering.queue.WorldChanges;
+import net.minecraft.core.BlockPos;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
@@ -98,18 +99,18 @@ public final class WorldEditChanges {
       this.columns.clear();
     }
     taken.forEach((world, spans) -> {
-      final @NotNull List<Block> blocks = new ArrayList<>(spans.size() * 2);
+      final @NotNull List<BlockPos> blocks = new ArrayList<>(spans.size() * 2);
       for (final Long2LongMap.@NotNull Entry entry : spans.long2LongEntrySet()) {
         final int x = ChunkCoordinate.keyX(entry.getLongKey());
         final int z = ChunkCoordinate.keyZ(entry.getLongKey());
         final int lowest = (int) (entry.getLongValue() >> 32);
         final int highest = (int) entry.getLongValue();
-        blocks.add(world.getBlockAt(x, highest, z));
+        blocks.add(new BlockPos(x, highest, z));
         if (lowest != highest) {
-          blocks.add(world.getBlockAt(x, lowest, z));
+          blocks.add(new BlockPos(x, lowest, z));
         }
       }
-      this.changes.blocksChanged(blocks);
+      this.changes.blocksChanged(PaperWorlds.level(world), blocks);
     });
   }
 }

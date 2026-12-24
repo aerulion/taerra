@@ -2,6 +2,7 @@ package net.aerulion.taerra.listener.world;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.rendering.queue.WorldChanges;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -120,12 +121,12 @@ public final class WorldChangeListener implements Listener {
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onEntityExplode(final @NotNull EntityExplodeEvent event) {
-    this.changes.blocksChanged(event.blockList());
+    markBlocks(event.blockList());
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onBlockExplode(final @NotNull BlockExplodeEvent event) {
-    this.changes.blocksChanged(event.blockList());
+    markBlocks(event.blockList());
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -155,15 +156,16 @@ public final class WorldChangeListener implements Listener {
 
   @EventHandler(priority = EventPriority.MONITOR)
   public void onChunkPopulate(final @NotNull ChunkPopulateEvent event) {
-    this.changes.chunkGenerated(event.getWorld(), event.getChunk().getX(), event.getChunk().getZ());
+    this.changes.chunkGenerated(
+        PaperWorlds.level(event.getWorld()), event.getChunk().getX(), event.getChunk().getZ());
   }
 
   private void markBlock(final @NotNull Block block) {
-    this.changes.blocksChanged(List.of(block));
+    markBlocks(List.of(block));
   }
 
   private void markBlockStates(final @NotNull List<? extends BlockState> states) {
-    this.changes.blocksChanged(states.stream().map(BlockState::getBlock).toList());
+    markBlocks(states.stream().map(BlockState::getBlock).toList());
   }
 
   private void markMovedBlocks(
@@ -173,6 +175,13 @@ public final class WorldChangeListener implements Listener {
       touched.add(block);
       touched.add(block.getRelative(direction));
     }
-    this.changes.blocksChanged(touched);
+    markBlocks(touched);
+  }
+
+  private void markBlocks(final @NotNull List<Block> blocks) {
+    if (!blocks.isEmpty()) {
+      this.changes.blocksChanged(
+          PaperWorlds.level(blocks.getFirst().getWorld()), PaperWorlds.positions(blocks));
+    }
   }
 }

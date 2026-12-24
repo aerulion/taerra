@@ -4,7 +4,7 @@ import java.util.concurrent.TimeUnit;
 import net.aerulion.taerra.chat.Messages;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.config.WebSettings;
-import net.aerulion.taerra.web.auth.ModHandshake;
+import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -46,7 +46,8 @@ public final class JoinHint implements Listener {
   }
 
   private void show(final @NotNull Player player) {
-    if (this.config.enabledWorlds().isEmpty() || ModHandshake.uses(player)) {
+    if (this.config.enabledWorlds().isEmpty()
+        || this.config.platform().hasMod(PaperWorlds.player(player))) {
       return;
     }
     final long now = System.currentTimeMillis();
@@ -54,7 +55,7 @@ public final class JoinHint implements Listener {
     if (!due(
         data.getOrDefault(this.lastShown, PersistentDataType.LONG, 0L),
         now,
-        this.plugin.getConfig().getInt("join-hint.interval-days", 7))) {
+        this.config.platform().config().getInt("join-hint.interval-days", 7))) {
       return;
     }
     data.set(this.lastShown, PersistentDataType.LONG, now);

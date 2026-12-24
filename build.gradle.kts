@@ -39,9 +39,9 @@ spotless {
     }
     format("webMap") {
         target(
-            "plugin/src/main/resources/web/js/**/*.js",
-            "plugin/src/test/js/**/*.mjs",
-            "plugin/eslint.config.js",
+            "core/src/main/resources/web/js/**/*.js",
+            "core/src/test/js/**/*.mjs",
+            "core/eslint.config.js",
         )
         prettier(libs.versions.prettier.get())
             .config(
@@ -55,7 +55,7 @@ spotless {
             )
     }
     json {
-        target("plugin/src/main/resources/web/**/*.json", "mod/src/main/resources/**/*.json")
+        target("core/src/main/resources/web/**/*.json", "mod/src/main/resources/**/*.json")
         jackson().version(libs.versions.jackson.get()).feature("INDENT_OUTPUT", true)
         endWithNewline()
     }

@@ -1,33 +1,48 @@
 package net.aerulion.taerra.marker;
 
 import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.MarkerLayer;
-import org.bukkit.NamespacedKey;
+import net.aerulion.taerra.api.marker.MarkerRegistry;
+import net.aerulion.taerra.api.marker.PlayerMarkerLayer;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public final class MarkerRegistryImpl implements MarkerRegistryInternal {
+public final class MarkerRegistryImpl implements MarkerRegistry, Listener {
 
-  private final @NotNull Map<String, MarkerLayer> layers = new LinkedHashMap<>();
-  private final @NotNull Map<String, PlayerMarkerLayerImpl> playerLayers = new LinkedHashMap<>();
-  private final @NotNull Set<Map.Entry<NamespacedKey, String>> changedLayers =
-      ConcurrentHashMap.newKeySet();
-  private final @NotNull Set<UUID> changedPlayers = ConcurrentHashMap.newKeySet();
+  private final @NotNull Plugin plugin;
+  private final @NotNull MapLayers layers;
+  private final @NotNull Map<Object, Plugin> owners = new WeakHashMap<>();
 
-  public MarkerRegistryImpl() {
+  public MarkerRegistryImpl(final @NotNull Plugin plugin, final @NotNull MapLayers layers) {
     super();
+    this.plugin = plugin;
+    this.layers = layers;
+  }
+
+  private synchronized @NotNull Plugin owner(final @NotNull Object layer) {
+    return this.owners.getOrDefault(layer, this.plugin);
+  }
+
+  private void claim(
+      final @NotNull Object layer,
+      final @NotNull String id,
+      final @NotNull Plugin owner,
+      final boolean created) {
+    if (created) {
+      this.owners.put(layer, owner);
+    } else if (!owner(layer).equals(owner)) {
+      throw new IllegalArgumentException(
+          "The layer " + id + " belongs to " + owner(layer).getName());
+    }
   }
 
   @Override
@@ -36,74 +51,51 @@ public final class MarkerRegistryImpl implements MarkerRegistryInternal {
       final @NotNull String id,
       final @NotNull String label,
       final boolean shownByDefault) {
-    if (this.playerLayers.containsKey(id)) {
-      throw new IllegalArgumentException("The layer " + id + " is a player layer");
-    }
-    final @NotNull MarkerLayer layer =
-        this.layers.computeIfAbsent(
-            id,
-            key ->
-                new MarkerLayerImpl(
-                    owner,
-                    key,
-                    label,
-                    shownByDefault,
-                    world -> this.changedLayers.add(Map.entry(world, key))));
-    if (!layer.owner().equals(owner)) {
-      throw new IllegalArgumentException(
-          "The layer " + id + " belongs to " + layer.owner().getName());
-    }
-    return layer;
+    final boolean created = this.layers.existingLayer(id) == null;
+    final @NotNull MapLayer layer = this.layers.layer(id, label, shownByDefault);
+    claim(layer, id, owner, created);
+    return new Layer(owner, layer);
   }
 
   @Override
-  public synchronized @NotNull PlayerMarkerLayerImpl playerLayer(
+  public synchronized @NotNull PlayerMarkerLayer playerLayer(
       final @NotNull Plugin owner,
       final @NotNull String id,
       final @NotNull String label,
       final boolean shownByDefault,
       final @NotNull Function<UUID, ? extends Collection<? extends Marker>> markers) {
-    if (this.layers.containsKey(id)) {
-      throw new IllegalArgumentException("The layer " + id + " is not a player layer");
-    }
-    final @NotNull PlayerMarkerLayerImpl layer =
-        this.playerLayers.computeIfAbsent(
+    final boolean created =
+        this.layers.playerLayers().stream().noneMatch(layer -> layer.id().equals(id));
+    final @NotNull PlayerLayer layer =
+        this.layers.playerLayer(
             id,
-            key ->
-                new PlayerMarkerLayerImpl(
-                    owner, key, label, shownByDefault, markers, this.changedPlayers::add));
-    if (!layer.owner().equals(owner)) {
-      throw new IllegalArgumentException(
-          "The layer " + id + " belongs to " + layer.owner().getName());
-    }
-    return layer;
+            label,
+            shownByDefault,
+            player -> {
+              final @Nullable Collection<? extends Marker> provided = markers.apply(player);
+              return provided == null ? null : provided.stream().map(PaperMarkers::core).toList();
+            },
+            owner::getLogger);
+    claim(layer, id, owner, created);
+    return new PersonalLayer(owner, layer);
   }
 
   @Override
-  public synchronized @NotNull Collection<PlayerMarkerLayerImpl> playerLayers() {
-    return List.copyOf(this.playerLayers.values());
+  public @Nullable MarkerLayer existingLayer(final @NotNull String id) {
+    final @Nullable MapLayer layer = this.layers.existingLayer(id);
+    return layer == null ? null : new Layer(owner(layer), layer);
   }
 
   @Override
-  public synchronized @Nullable MarkerLayer existingLayer(final @NotNull String id) {
-    return this.layers.get(id);
-  }
-
-  @Override
-  public synchronized @NotNull Collection<MarkerLayer> layers() {
-    return List.copyOf(this.layers.values());
+  public @NotNull Collection<MarkerLayer> layers() {
+    return this.layers.layers().stream()
+        .<MarkerLayer>map(layer -> new Layer(owner(layer), layer))
+        .toList();
   }
 
   @Override
   public void removeLayer(final @NotNull String id) {
-    final @Nullable MarkerLayer removed;
-    synchronized (this) {
-      removed = this.layers.remove(id);
-      this.playerLayers.remove(id);
-    }
-    if (removed != null) {
-      removed.clear();
-    }
+    this.layers.removeLayer(id);
   }
 
   @EventHandler
@@ -112,32 +104,87 @@ public final class MarkerRegistryImpl implements MarkerRegistryInternal {
   }
 
   void removeLayers(final @NotNull Plugin owner) {
-    for (final @NotNull MarkerLayer layer : layers()) {
-      if (layer.owner().equals(owner)) {
-        removeLayer(layer.id());
-      }
+    this.layers.layers().stream()
+        .filter(layer -> owner(layer).equals(owner))
+        .forEach(layer -> removeLayer(layer.id()));
+    this.layers.playerLayers().stream()
+        .filter(layer -> owner(layer).equals(owner))
+        .forEach(layer -> removeLayer(layer.id()));
+  }
+
+  private record Layer(@NotNull Plugin owner, @NotNull MapLayer layer) implements MarkerLayer {
+
+    private static @Nullable Marker api(final @Nullable MapMarker marker) {
+      return marker == null ? null : PaperMarkers.api(marker);
     }
-    for (final @NotNull PlayerMarkerLayerImpl layer : playerLayers()) {
-      if (layer.owner().equals(owner)) {
-        removeLayer(layer.id());
-      }
+
+    @Override
+    public @NotNull String id() {
+      return this.layer.id();
+    }
+
+    @Override
+    public @NotNull String label() {
+      return this.layer.label();
+    }
+
+    @Override
+    public boolean shownByDefault() {
+      return this.layer.shownByDefault();
+    }
+
+    @Override
+    public void set(final @NotNull Marker marker) {
+      this.layer.set(PaperMarkers.core(marker));
+    }
+
+    @Override
+    public @Nullable Marker remove(final @NotNull String id) {
+      return api(this.layer.remove(id));
+    }
+
+    @Override
+    public @Nullable Marker get(final @NotNull String id) {
+      return api(this.layer.get(id));
+    }
+
+    @Override
+    public @NotNull Collection<Marker> markers() {
+      return this.layer.markers().stream().map(PaperMarkers::api).toList();
+    }
+
+    @Override
+    public void setAll(final @NotNull Collection<? extends Marker> markers) {
+      this.layer.setAll(markers.stream().map(PaperMarkers::core).toList());
+    }
+
+    @Override
+    public void clear() {
+      this.layer.clear();
     }
   }
 
-  @Override
-  public @NotNull Map<NamespacedKey, Set<String>> drainChangedLayers() {
-    final @NotNull Set<Map.Entry<NamespacedKey, String>> drained = Set.copyOf(this.changedLayers);
-    this.changedLayers.removeAll(drained);
-    return drained.stream()
-        .collect(
-            Collectors.groupingBy(
-                Map.Entry::getKey, Collectors.mapping(Map.Entry::getValue, Collectors.toSet())));
-  }
+  private record PersonalLayer(@NotNull Plugin owner, @NotNull PlayerLayer layer)
+      implements PlayerMarkerLayer {
 
-  @Override
-  public @NotNull Set<UUID> drainChangedPlayers() {
-    final @NotNull Set<UUID> drained = Set.copyOf(this.changedPlayers);
-    this.changedPlayers.removeAll(drained);
-    return drained;
+    @Override
+    public @NotNull String id() {
+      return this.layer.id();
+    }
+
+    @Override
+    public @NotNull String label() {
+      return this.layer.label();
+    }
+
+    @Override
+    public boolean shownByDefault() {
+      return this.layer.shownByDefault();
+    }
+
+    @Override
+    public void refresh(final @NotNull UUID player) {
+      this.layer.refresh(player);
+    }
   }
 }

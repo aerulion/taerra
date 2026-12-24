@@ -413,7 +413,7 @@
         width: 88%;
         aspect-ratio: 1;
         background: #fff;
-        mask: url("../plugin/src/main/resources/web/images/icon.svg") center / contain no-repeat;
+        mask: url("../core/src/main/resources/web/images/icon.svg") center / contain no-repeat;
     }
 
     .mark:not(.copper) {
@@ -439,7 +439,7 @@
 <script type="module">
     const params = new URLSearchParams(location.search);
     const TILES = params.get('tiles');
-    const LOGO = '../plugin/src/main/resources/web/images/icon.svg';
+    const LOGO = '../core/src/main/resources/web/images/icon.svg';
     const T = 256;
 
     // Where each picture looks. Iso tiles are <world>/<rotation>/<level>/<x>/<y>.png, top-down ones

@@ -1,6 +1,6 @@
 # Block data generator
 
-Generates `plugin/src/main/resources/block_data.json` and `colormaps.json` next to it directly from vanilla Minecraft
+Generates `core/src/main/resources/block_data.json` and `colormaps.json` next to it directly from vanilla Minecraft
 assets. No files are placed by hand.
 
 Assets come from the [Corpium/minecraft-assets](https://github.com/Corpium/minecraft-assets) repository, which
@@ -97,7 +97,7 @@ directories this tool reads, about 30 MB, and re-fetch incrementally.
 
 ```bash
 python -m mcdata.generate --version 26.4 \
-  --output ../../plugin/src/main/resources/block_data.json \
+  --output ../../core/src/main/resources/block_data.json \
   --full-threshold 0.25 \
   --bandwidth 0.055 \
   --alpha-threshold 16

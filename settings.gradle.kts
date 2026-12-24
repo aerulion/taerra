@@ -13,7 +13,7 @@ plugins {
 
 rootProject.name = "Taerra"
 
-include("api", "plugin", "mod")
+include("api", "core", "plugin", "mod")
 
 fun git(vararg arguments: String): String? {
     val output = providers.exec {

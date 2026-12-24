@@ -37,15 +37,24 @@ val bundled =
         }
     }
 
+val coreTestSupport =
+    configurations.create("coreTestSupport") {
+        isCanBeConsumed = false
+        attributes {
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named("taerra-test-support"))
+        }
+    }
+
 dependencies {
     paperweight.paperDevBundle(libs.versions.paper.get())
     implementation(project(":api"))
     bundled(project(":api"))
+    implementation(project(":core"))
+    bundled(project(":core"))
     compileOnly(libs.jetbrains.annotations)
+    coreTestSupport(project(":core"))
+    testImplementation(files(coreTestSupport))
     testImplementation(libs.junit.launcher)
-    testImplementation(libs.testcontainers.mariadb)
-    testImplementation(libs.testcontainers.mysql)
-    testImplementation(libs.testcontainers.junit)
     runtimeLibraries.forEach { implementation(it) }
 
     compileOnly(libs.worldguard.core) { isTransitive = false }
@@ -73,36 +82,6 @@ val writeLibraries =
         )
     }
 
-val webInstall =
-    tasks.register<Exec>("webInstall") {
-        description = "Installs the tools that lint and test the web map"
-        inputs
-            .files("package.json", "package-lock.json")
-            .withPathSensitivity(PathSensitivity.RELATIVE)
-        outputs.dir("node_modules")
-        commandLine("npm", "ci", "--no-audit", "--no-fund")
-    }
-
-val webCheck =
-    tasks.register<Exec>("webCheck") {
-        group = "verification"
-        description = "Lints the web map and runs its tests"
-        dependsOn(webInstall)
-        inputs
-            .files(
-                fileTree("src/main/resources/web/js"),
-                fileTree("src/test/js"),
-                fileTree("src/test/resources/contracts"),
-                "eslint.config.js",
-                "package.json",
-            )
-            .withPathSensitivity(PathSensitivity.RELATIVE)
-        val passed = layout.buildDirectory.file("web-check/passed")
-        outputs.file(passed)
-        commandLine("npm", "run", "check")
-        doLast { passed.get().asFile.writeText("") }
-    }
-
 tasks {
     processResources {
         from(writeLibraries)
@@ -110,15 +89,6 @@ tasks {
 
     jar {
         from(bundled)
-    }
-
-    check { dependsOn(webCheck) }
-
-    test {
-        inputs
-            .dir(rootProject.layout.projectDirectory.dir("mod/src/main/java"))
-            .withPropertyName("modSources")
-            .withPathSensitivity(PathSensitivity.RELATIVE)
     }
 
     runDevBundleServer {

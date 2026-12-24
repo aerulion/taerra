@@ -6,8 +6,8 @@ in_stream() {
     site/* | .github/actions/build-site/* | .github/workflows/site.yml | branding/ingame/* | branding/images/youtube/*)
       [ "$1" = 'site' ] ;;
     branding/* | .github/*) return 1 ;;
-    plugin/src/main/resources/web/fonts/QuinqueFive-Regular.woff2 | plugin/src/main/resources/web/favicon.ico \
-      | plugin/src/main/resources/web/images/*)
+    core/src/main/resources/web/fonts/QuinqueFive-Regular.woff2 | core/src/main/resources/web/favicon.ico \
+      | core/src/main/resources/web/images/*)
       [ "$1" != 'mod' ] ;;
     mod/*) [ "$1" = 'mod' ] ;;
     gradle/* | build-logic/* | settings.gradle.kts | build.gradle.kts | gradle.properties | gradlew | gradlew.bat)

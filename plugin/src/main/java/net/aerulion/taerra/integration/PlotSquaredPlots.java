@@ -17,7 +17,7 @@ import net.aerulion.taerra.api.marker.Marker;
 import net.aerulion.taerra.api.marker.MarkerLayer;
 import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
-import net.aerulion.taerra.model.WorldKeys;
+import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.World;
@@ -53,7 +53,7 @@ public final class PlotSquaredPlots {
     final @NotNull List<Marker> markers = new ArrayList<>();
     for (final @NotNull PlotArea area : PlotSquared.get().getPlotAreaManager().getAllPlotAreas()) {
       final @Nullable World world = Bukkit.getWorld(area.getWorldName());
-      if (world == null || !config.worldEnabled(WorldKeys.id(world))) {
+      if (world == null || !config.worldEnabled(PaperWorlds.id(world))) {
         continue;
       }
       for (final @NotNull Plot plot : area.getPlots()) {

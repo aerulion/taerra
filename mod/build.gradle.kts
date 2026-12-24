@@ -27,7 +27,7 @@ dependencies {
 
 tasks.test {
     inputs
-        .dir(rootProject.layout.projectDirectory.dir("plugin/src/test/resources/contracts"))
+        .dir(rootProject.layout.projectDirectory.dir("core/src/test/resources/contracts"))
         .withPropertyName("contracts")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

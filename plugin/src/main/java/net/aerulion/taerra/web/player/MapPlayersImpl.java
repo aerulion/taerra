@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import net.aerulion.taerra.api.player.MapPlayers;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,7 +17,13 @@ import org.jetbrains.annotations.Nullable;
 
 public final class MapPlayersImpl implements MapPlayers, Listener {
 
+  private final @NotNull Predicate<Player> unlisted;
   private final @NotNull Map<UUID, Set<String>> hiddenBy = new ConcurrentHashMap<>();
+
+  public MapPlayersImpl(final @NotNull Predicate<Player> unlisted) {
+    super();
+    this.unlisted = unlisted;
+  }
 
   @Override
   public void hide(final @NotNull Plugin plugin, final @NotNull UUID player) {
@@ -36,8 +43,7 @@ public final class MapPlayersImpl implements MapPlayers, Listener {
 
   @Override
   public boolean hidden(final @NotNull Player player) {
-    return this.hiddenBy.containsKey(player.getUniqueId())
-        || !PlayerMapPayloadSerializer.shouldIncludePlayer(player);
+    return this.hiddenBy.containsKey(player.getUniqueId()) || this.unlisted.test(player);
   }
 
   @EventHandler
