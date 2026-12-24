@@ -23,9 +23,12 @@ export interface Stat {
     label: string;
 }
 
+export type Platform = 'paper' | 'fabric' | 'singleplayer';
+
 export interface Feature {
     title: string;
     text: string;
+    on?: Platform[];
 }
 
 export interface Group {
@@ -134,7 +137,7 @@ const en = {
             {
                 part: 'mod',
                 title: 'Fabric server',
-                text: 'The same map and the same web map, run by the mod. Only the layers from other plugins and the API are left to Paper.',
+                text: 'The same map and the same web map, run by the mod. Only what ties into other plugins, and the API, is for Paper alone.',
                 facts: [
                     'The mod and Fabric API, in the server’s mods/',
                     'Choose your worlds and render them once',
@@ -215,6 +218,8 @@ const en = {
 
     features: {
         label: 'Features',
+        platforms: {paper: 'Paper', fabric: 'Fabric', singleplayer: 'Singleplayer'},
+        availability: 'Available on',
         groups: [
             {
                 kicker: 'Live',
@@ -256,15 +261,15 @@ const en = {
                     },
                     {
                         title: 'Waypoints, areas and lines',
-                        text: 'In named groups and colors, private ones too, each with an optional description and an icon: built in, uploaded or drawn by your staff or added by plugins. Players with permission draw, move and recolor them on the map: areas chunk by chunk or point by point, lines straight or smooth.'
+                        text: 'In named groups and colors, private ones too, each with an optional description and an icon: built in, or uploaded or drawn by your staff. Players with permission draw, move and recolor them on the map: areas chunk by chunk or point by point, lines straight or smooth.'
                     },
                     {
                         title: 'Waypoints of your own',
-                        text: 'Every logged-in player keeps up to 100 waypoints, areas and lines only they see, in the browser and in game, and a Last Death waypoint marks where they died. Other plugins can show players their own markers too, like their homes.'
+                        text: 'Every logged-in player keeps up to 100 waypoints, areas and lines only they see, in the browser and in game, and a Last Death waypoint marks where they died.'
                     },
                     {
                         title: 'Privacy built in',
-                        text: 'Spectators are listed without their world and position, vanished and invisible players stay off the map, and players who hide from server lists show as an anonymous dot. Player heads come from your server, so viewing the map never reveals a visitor to Mojang.'
+                        text: 'Spectators are listed without their world and position, invisible players stay off the map, and players who hide from server lists show as an anonymous dot. Player heads come from your server, so viewing the map never reveals a visitor to Mojang.'
                     },
                     {
                         title: 'Private worlds and layers',
@@ -302,23 +307,50 @@ const en = {
             },
             {
                 kicker: 'Plays well with others',
-                title: 'Fits the Paper plugins you already have',
+                title: 'Fits what you already have',
                 features: [
-                    {title: 'WorldGuard', text: 'Regions as a layer, private to staff unless you share it.'},
-                    {title: 'Towny', text: 'Towns as a layer, each with its mayor, nation and residents.'},
-                    {title: 'GriefPrevention', text: 'Claims as a layer, private to staff unless you share it.'},
-                    {title: 'PlotSquared', text: 'Claimed plots as a layer, each with its owners and members.'},
+                    {
+                        title: 'WorldGuard',
+                        text: 'Regions as a layer, private to staff unless you share it.',
+                        on: ['paper']
+                    },
+                    {
+                        title: 'Towny',
+                        text: 'Towns as a layer, each with its mayor, nation and residents.',
+                        on: ['paper']
+                    },
+                    {
+                        title: 'GriefPrevention',
+                        text: 'Claims as a layer, private to staff unless you share it.',
+                        on: ['paper']
+                    },
+                    {
+                        title: 'PlotSquared',
+                        text: 'Claimed plots as a layer, each with its owners and members.',
+                        on: ['paper']
+                    },
                     {
                         title: 'World borders',
-                        text: "The vanilla world border and ChunkyBorder's borders as a layer. The vanilla one is on Fabric servers too."
+                        text: "The vanilla world border as a layer, and on Paper ChunkyBorder's borders too."
                     },
                     {
                         title: 'Chunky',
-                        text: 'Stays out of the way while Chunky generates, then says when a full render is worth it.'
+                        text: 'Stays out of the way while Chunky generates, then says when a full render is worth it.',
+                        on: ['paper']
                     },
                     {
                         title: 'dynmap',
-                        text: 'Bring your markers over as waypoints with one command, their icons as the closest built-in ones. Works on Fabric servers too.'
+                        text: 'Bring your markers over as waypoints with one command, their icons as the closest built-in ones.'
+                    },
+                    {
+                        title: 'Vanish plugins',
+                        text: 'Vanished players stay off the map. Only staff you allow still see them.',
+                        on: ['paper']
+                    },
+                    {
+                        title: 'An API for your plugins',
+                        text: 'Plugins add their own layers, markers and icons, show each player markers of their own, like their homes, and react to what happens on the map.',
+                        on: ['paper']
                     }
                 ]
             }

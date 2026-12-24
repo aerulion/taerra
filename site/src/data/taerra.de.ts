@@ -70,7 +70,7 @@ export const de: Copy = {
             {
                 part: 'mod',
                 title: 'Fabric-Server',
-                text: 'Dieselbe Karte und dieselbe Webkarte, betrieben von der Mod. Nur die Ebenen anderer Plugins und die API gibt es allein auf Paper.',
+                text: 'Dieselbe Karte und dieselbe Webkarte, betrieben von der Mod. Nur was mit anderen Plugins zusammenarbeitet, und die API, gibt es allein auf Paper.',
                 facts: [
                     'Die Mod und Fabric API, in mods/ auf dem Server',
                     'Welten wählen und einmal rendern',
@@ -151,6 +151,8 @@ export const de: Copy = {
 
     features: {
         label: 'Funktionen',
+        platforms: {paper: 'Paper', fabric: 'Fabric', singleplayer: 'Einzelspieler'},
+        availability: 'Verfügbar auf',
         groups: [
             {
                 kicker: 'Live',
@@ -192,15 +194,15 @@ export const de: Copy = {
                     },
                     {
                         title: 'Wegpunkte, Flächen und Linien',
-                        text: 'In benannten Gruppen und Farben, auch privaten, jeweils mit optionaler Beschreibung und einem Symbol: eingebaut, von deinem Team hochgeladen oder gezeichnet oder von Plugins. Wer die Berechtigung hat, zeichnet, verschiebt und färbt sie auf der Karte: Flächen Chunk für Chunk oder Punkt für Punkt, Linien gerade oder geglättet.'
+                        text: 'In benannten Gruppen und Farben, auch privaten, jeweils mit optionaler Beschreibung und einem Symbol: eingebaut oder von deinem Team hochgeladen oder gezeichnet. Wer die Berechtigung hat, zeichnet, verschiebt und färbt sie auf der Karte: Flächen Chunk für Chunk oder Punkt für Punkt, Linien gerade oder geglättet.'
                     },
                     {
                         title: 'Eigene Wegpunkte',
-                        text: 'Angemeldet hast du bis zu 100 Wegpunkte, Flächen und Linien, die nur du siehst, im Browser und im Spiel, und ein Wegpunkt „Letzter Tod“ markiert, wo du gestorben bist. Andere Plugins können dir so auch eigene Marker zeigen, etwa deine Homes.'
+                        text: 'Angemeldet hast du bis zu 100 Wegpunkte, Flächen und Linien, die nur du siehst, im Browser und im Spiel, und ein Wegpunkt „Letzter Tod“ markiert, wo du gestorben bist.'
                     },
                     {
                         title: 'Datenschutz eingebaut',
-                        text: 'Zuschauer stehen ohne Welt und Position in der Liste, wer unsichtbar oder per Vanish versteckt ist, bleibt von der Karte fern, und wer sich in Serverlisten verbirgt, erscheint als anonymer Punkt. Die Köpfe kommen von deinem Server, deshalb verrät die Karte niemanden an Mojang.'
+                        text: 'Zuschauer stehen ohne Welt und Position in der Liste, wer unsichtbar ist, bleibt von der Karte fern, und wer sich in Serverlisten verbirgt, erscheint als anonymer Punkt. Die Köpfe kommen von deinem Server, deshalb verrät die Karte niemanden an Mojang.'
                     },
                     {
                         title: 'Private Welten und Ebenen',
@@ -238,32 +240,50 @@ export const de: Copy = {
             },
             {
                 kicker: 'Verträgt sich mit anderen',
-                title: 'Passt zu den Paper-Plugins, die du schon hast',
+                title: 'Passt zu dem, was du schon hast',
                 features: [
                     {
                         title: 'WorldGuard',
-                        text: 'Regionen als Ebene, nur für dein Team, solange du sie nicht freigibst.'
+                        text: 'Regionen als Ebene, nur für dein Team, solange du sie nicht freigibst.',
+                        on: ['paper']
                     },
-                    {title: 'Towny', text: 'Städte als Ebene, jede mit Bürgermeister:in, Nation und Einwohner:innen.'},
+                    {
+                        title: 'Towny',
+                        text: 'Städte als Ebene, jede mit Bürgermeister:in, Nation und Einwohner:innen.',
+                        on: ['paper']
+                    },
                     {
                         title: 'GriefPrevention',
-                        text: 'Claims als Ebene, nur für dein Team, solange du sie nicht freigibst.'
+                        text: 'Claims als Ebene, nur für dein Team, solange du sie nicht freigibst.',
+                        on: ['paper']
                     },
                     {
                         title: 'PlotSquared',
-                        text: 'Vergebene Plots als Ebene, jeder mit Besitzer:innen und Mitgliedern.'
+                        text: 'Vergebene Plots als Ebene, jeder mit Besitzer:innen und Mitgliedern.',
+                        on: ['paper']
                     },
                     {
                         title: 'Weltbarrieren',
-                        text: 'Die Weltbarriere aus Vanilla und die Grenzen von ChunkyBorder als Ebene. Die aus Vanilla gibt es auch auf Fabric-Servern.'
+                        text: 'Die Weltbarriere aus Vanilla als Ebene, auf Paper auch die Grenzen von ChunkyBorder.'
                     },
                     {
                         title: 'Chunky',
-                        text: 'Hält sich zurück, während Chunky generiert, und sagt dann, wann sich das Rendern der ganzen Welt lohnt.'
+                        text: 'Hält sich zurück, während Chunky generiert, und sagt dann, wann sich das Rendern der ganzen Welt lohnt.',
+                        on: ['paper']
                     },
                     {
                         title: 'dynmap',
-                        text: 'Übernimm deine Marker mit einem Befehl als Wegpunkte, samt den passenden eingebauten Symbolen. Geht auch auf Fabric-Servern.'
+                        text: 'Übernimm deine Marker mit einem Befehl als Wegpunkte, samt den passenden eingebauten Symbolen.'
+                    },
+                    {
+                        title: 'Vanish-Plugins',
+                        text: 'Wer per Vanish versteckt ist, bleibt von der Karte fern. Sehen können sie nur die, denen du es erlaubst.',
+                        on: ['paper']
+                    },
+                    {
+                        title: 'Eine API für deine Plugins',
+                        text: 'Plugins bringen eigene Ebenen, Marker und Symbole mit, zeigen allen ihre eigenen Marker, etwa ihre Homes, und reagieren auf das, was auf der Karte passiert.',
+                        on: ['paper']
                     }
                 ]
             }
