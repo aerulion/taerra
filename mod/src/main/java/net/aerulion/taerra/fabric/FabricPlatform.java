@@ -43,11 +43,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.FullChunkStatus;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.LevelResource;
@@ -251,7 +252,12 @@ final class FabricPlatform implements Platform {
   @Override
   public @NotNull CompletableFuture<?> loadChunk(
       final @NotNull ServerLevel level, final int chunkX, final int chunkZ) {
-    return level.getChunkSource().getChunkFuture(chunkX, chunkZ, ChunkStatus.FULL, true);
+    final @NotNull ServerChunkCache chunks = level.getChunkSource();
+    return chunks.getChunkNow(chunkX, chunkZ) != null
+        ? CompletableFuture.completedFuture(null)
+        : chunks
+            .addTicketAndLoadWithRadius(TicketType.PLAYER_SPAWN, new ChunkPos(chunkX, chunkZ), 0)
+            .thenRunAsync(() -> {}, this::runSync);
   }
 
   @Override
