@@ -81,7 +81,7 @@ final class FirstRenders {
     if (level != null
         && RegionDirectoryResolver.resolveExistingRegionDirectory(level) != null
         && this.renders.full(level) instanceof final RenderService.@NotNull Started started) {
-      started.scan().thenRun(() -> done(world));
+      started.scan().whenComplete((_, _) -> done(world));
     } else {
       done(world);
     }

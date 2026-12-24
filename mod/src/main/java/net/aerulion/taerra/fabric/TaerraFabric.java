@@ -71,7 +71,7 @@ public final class TaerraFabric implements ModInitializer {
       session = started;
       started.addCommands();
       platform.logger().info("Enabled in " + (System.currentTimeMillis() - startedAt) + "ms");
-    } catch (final Exception e) {
+    } catch (final Exception | LinkageError e) {
       platform.logger().log(Level.SEVERE, "Failed to enable: " + Throwables.describe(e), e);
       platform.close();
     }

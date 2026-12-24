@@ -159,7 +159,7 @@ final class FabricPlatform implements Platform {
       if (task.due()) {
         try {
           task.run();
-        } catch (final RuntimeException e) {
+        } catch (final RuntimeException | LinkageError e) {
           logger().log(Level.WARNING, "A task failed: " + Throwables.describe(e), e);
         }
         if (task.once()) {

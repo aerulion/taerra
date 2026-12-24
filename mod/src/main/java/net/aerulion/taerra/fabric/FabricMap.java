@@ -76,19 +76,19 @@ record FabricMap(
                             .chunkGenerated(
                                 level, ChunkCoordinate.keyX(chunk), ChunkCoordinate.keyZ(chunk))));
       }
-    } catch (final RuntimeException e) {
+      return new FabricMap(
+          platform,
+          map,
+          new BlockChanges(map.worldChanges()),
+          new MapHint(config, map.webSettings()),
+          loaded("worldedit")
+              ? WorldEditChanges.start(
+                  platform, map.worldChanges(), FabricAdapter.get()::toNativeWorld)
+              : null);
+    } catch (final RuntimeException | LinkageError e) {
       map.stop();
       throw e;
     }
-    return new FabricMap(
-        platform,
-        map,
-        new BlockChanges(map.worldChanges()),
-        new MapHint(config, map.webSettings()),
-        loaded("worldedit")
-            ? WorldEditChanges.start(
-                platform, map.worldChanges(), FabricAdapter.get()::toNativeWorld)
-            : null);
   }
 
   private static boolean loaded(final @NotNull String mod) {
