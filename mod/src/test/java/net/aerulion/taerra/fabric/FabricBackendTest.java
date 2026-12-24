@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -78,6 +79,7 @@ class FabricBackendTest {
   @ValueSource(strings = {"127.0.0.1", "::1", "::"})
   @DisplayName("a port another program holds on any localhost address makes way for a free one")
   void port(final @NotNull String holder) throws IOException {
+    assumeTrue(FabricPlatform.binds(holder, 0), holder + " is not available here");
     try (final @NotNull ServerSocket taken =
             new ServerSocket(0, 1, InetAddress.getByName(holder))) {
       final int open = FabricPlatform.openPort("127.0.0.1", taken.getLocalPort());

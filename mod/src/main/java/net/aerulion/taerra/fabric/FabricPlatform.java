@@ -142,7 +142,7 @@ final class FabricPlatform implements Platform {
         && LOCALHOST_IPV6.stream().allMatch(address -> binds(address, port) || !binds(address, 0));
   }
 
-  private static boolean binds(final @NotNull String host, final int port) {
+  static boolean binds(final @NotNull String host, final int port) {
     try (final @NotNull Socket socket = new Socket()) {
       socket.setReuseAddress(true);
       socket.bind(new InetSocketAddress(InetAddress.getByName(host), port));
