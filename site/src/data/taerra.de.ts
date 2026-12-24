@@ -231,7 +231,7 @@ export const de: Copy = {
         kicker: 'Die Mod',
         title: 'Dieselbe Karte im Spiel',
         lede: 'Eine Taste, und die Karte ist da: von deiner eigenen Welt im Einzelspieler oder von jedem Server mit TAERRA, auf Paper oder Fabric. Dort verbindet sich die Mod von selbst, schon angemeldet.',
-        note: 'Für Fabric, mit Fabric API. Um auf einem Server zu spielen, ist sie optional: Die Webkarte geht auch ohne.',
+        note: 'Für Fabric, mit Fabric API. Auf einem Fabric-Server betreibt dieselbe Jar die Karte für alle. Um auf einem Server zu spielen, ist sie optional: Die Webkarte geht auch ohne.',
         download: 'Mod holen',
         rows: {
             map: {

@@ -94,7 +94,7 @@ The map, the web map and the mod are the same on every setup. This is what they 
 
 ![The mod](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-mod.png?v=02fa42ef)
 
-The Fabric mod puts the map into your game. In singleplayer it draws your own world. Join a server running TAERRA, and it connects by itself, already logged in, so no `/taerra login` is needed in game:
+The Fabric mod does two jobs. On a Fabric server or in singleplayer, it runs the map, like the plugin does on Paper. And it puts the map into your game: your own world in singleplayer, or any server running TAERRA, on Paper or Fabric. There it connects by itself, already logged in, so no `/taerra login` is needed in game:
 
 - a **full world map** on M that does everything the web map does: both views and all four rotations, layers, players and follow mode, waypoints, search on K, teleporting, chunk selection, and render progress. Right-click any spot to navigate there, set a waypoint, or copy its coordinates or a link
 - a **minimap** you can size, zoom, place on either side, and turn with the player, with the lines you pick below it: coordinates, Nether coordinates, chunk, facing, biome, weather, time, day, light level, real time, and FPS
@@ -102,7 +102,7 @@ The Fabric mod puts the map into your game. In singleplayer it draws your own wo
 - **navigation** to a waypoint, a player, or any spot on the map, started in game or from the web map while you play: a beacon beam where it is, and an arrow with the distance at the top of the screen, through the Nether too
 - the **server's settings page** for staff with `taerra.config`, the same as on the web map, from the mod's settings
 
-On a server running TAERRA it renders nothing itself: it draws the images the server already made. In singleplayer, the map renders in the background while you play. It needs Fabric API. Mod Menu is optional, for the settings screen.
+When you join a server running TAERRA, your game renders nothing: it draws the images the server already made. In singleplayer, the map renders in the background while you play. It needs Fabric API. Mod Menu is optional, for the settings screen.
 
 ![Getting started](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-getting-started.png?v=1d46c996)
 

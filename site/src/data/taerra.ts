@@ -293,7 +293,7 @@ const en = {
         kicker: 'The mod',
         title: 'The same map, in game',
         lede: 'One key, and the map is there: of your own world in singleplayer, or of any server that runs TAERRA, on Paper or Fabric. There the mod connects by itself, already logged in.',
-        note: 'For Fabric, with Fabric API. To join a server it is optional: the web map works without it.',
+        note: 'For Fabric, with Fabric API. On a Fabric server, the same jar runs the map for everyone. To join a server it is optional: the web map works without it.',
         download: 'Get the mod',
         rows: {
             map: {
