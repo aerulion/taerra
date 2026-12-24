@@ -143,6 +143,10 @@ public final class TaerraWebServerImpl implements TaerraWebServer {
           Javalin.create(config -> {
             config.jetty.modifyServletContextHandler(handler -> {
               handler.setClassLoader(TaerraWebServerImpl.class.getClassLoader());
+              if (this.platform.singleplayer()) {
+                handler.addFilter(
+                    new LocalFilter(this.web), "/*", EnumSet.of(DispatcherType.REQUEST));
+              }
               handler.addFilter(
                   new StaticFileFilter(TaerraWebServerImpl.class.getClassLoader()),
                   "/*",
@@ -150,8 +154,10 @@ public final class TaerraWebServerImpl implements TaerraWebServer {
             });
             config.jetty.modifyWebSocketServletFactory(
                 factory -> factory.setMaxOutgoingFrames(MAX_QUEUED_FRAMES));
-            config.bundledPlugins.enableCors(
-                cors -> cors.addRule(CorsPluginConfig.CorsRule::anyHost));
+            if (!this.platform.singleplayer()) {
+              config.bundledPlugins.enableCors(
+                  cors -> cors.addRule(CorsPluginConfig.CorsRule::anyHost));
+            }
 
             config.routes.before("/api/*", Requests::rejectCrossSite);
             this.routes.forEach(group -> group.register(config.routes));

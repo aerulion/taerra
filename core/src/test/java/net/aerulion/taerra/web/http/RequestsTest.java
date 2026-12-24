@@ -9,7 +9,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
 import java.util.Map;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -83,5 +86,28 @@ class RequestsTest {
         Requests.sameOrigin(
             Map.of("Origin", "https://evil.example.net", "Host", "localhost:8123")::get,
             "https://map.example.net"));
+  }
+
+  private static boolean local(final @NotNull String host, final @Nullable String origin) {
+    final @NotNull Map<String, String> headers = new HashMap<>(Map.of("Host", host));
+    headers.put("Origin", origin);
+    return Requests.local(headers::get, "https://map.example.com");
+  }
+
+  @Test
+  @DisplayName("a singleplayer map answers this computer and no other website")
+  void localOnly() {
+    assertTrue(local("localhost:8100", null));
+    assertTrue(local("localhost:8100", "http://localhost:8100"));
+    assertTrue(local("127.0.0.1:8100", null));
+    assertTrue(local("[::1]:8100", null));
+    assertTrue(local("map.example.com", "https://map.example.com"));
+    assertTrue(local("127.0.0.1:8100", "https://map.example.com"));
+    assertFalse(local("localhost:8100", "https://evil.example"));
+    assertFalse(local("localhost:8100", "http://localhost:3000"));
+    assertFalse(local("localhost:8100", "null"));
+    assertFalse(local("evil.example:8100", null));
+    assertFalse(local("evil.example:8100", "http://evil.example:8100"));
+    assertFalse(local("127.0.0.1.evil.example:8100", null));
   }
 }

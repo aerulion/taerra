@@ -5,6 +5,7 @@ import io.javalin.http.HandlerType;
 import java.net.URI;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.web.auth.Viewer;
 import net.aerulion.taerra.web.auth.WebSessions;
@@ -15,6 +16,9 @@ public final class Requests {
 
   private static final @NotNull Set<HandlerType> SAFE_METHODS =
       Set.of(HandlerType.GET, HandlerType.HEAD, HandlerType.OPTIONS);
+
+  private static final @NotNull Pattern NO_DOMAIN =
+      Pattern.compile("(?i)(localhost|\\d{1,3}(\\.\\d{1,3}){3}|\\[[\\da-f:.]+])(:\\d+)?");
 
   private final @NotNull WebSessions sessions;
   private final @NotNull TaerraConfig config;
@@ -46,6 +50,18 @@ public final class Requests {
         && (from.equals(header.apply("Host"))
             || from.equals(header.apply("X-Forwarded-Host"))
             || from.equals(authority(publicUrl)));
+  }
+
+  static boolean local(
+      final @NotNull Function<String, String> header, final @NotNull String publicUrl) {
+    final @Nullable String host = header.apply("Host");
+    final @Nullable String origin = header.apply("Origin");
+    final @Nullable String from = origin == null ? host : authority(origin);
+    final @Nullable String own = authority(publicUrl);
+    return host != null
+        && from != null
+        && (host.equals(own) || NO_DOMAIN.matcher(host).matches())
+        && (from.equals(host) || from.equals(own));
   }
 
   private static @Nullable String authority(final @NotNull String url) {

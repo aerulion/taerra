@@ -35,6 +35,10 @@ public interface Platform {
 
   void saveConfig();
 
+  default boolean singleplayer() {
+    return false;
+  }
+
   default int webPort(final int configured) {
     return configured;
   }

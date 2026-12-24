@@ -183,7 +183,8 @@ final class FabricPlatform implements Platform {
     return this.fresh;
   }
 
-  boolean singleplayer() {
+  @Override
+  public boolean singleplayer() {
     return this.server.isSingleplayer();
   }
 
