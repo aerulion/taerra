@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariPoolMXBean;
 import de.chojo.sadu.datasource.DataSourceCreator;
 import de.chojo.sadu.mapper.RowMapperRegistry;
 import de.chojo.sadu.mariadb.databases.MariaDb;
+import de.chojo.sadu.mariadb.jdbc.MariaDbJdbc;
 import de.chojo.sadu.mariadb.mapper.MariaDbMapper;
 import de.chojo.sadu.queries.api.call.Call;
 import de.chojo.sadu.queries.api.configuration.QueryConfiguration;
@@ -93,6 +94,7 @@ final class SqlTileStore implements TileStore {
                       .database(settings.name())
                       .user(settings.user())
                       .password(settings.password())
+                      .sslMode(MariaDbJdbc.SslMode.DISABLE)
                       .connectTimeout((int) CONNECT_MILLIS))
               .create()
               .withPoolName("taerra-tiles")

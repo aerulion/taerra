@@ -69,7 +69,8 @@ abstract class SqlTileStoreContract extends TileStorageContract {
                     + ":"
                     + database().getMappedPort(3306)
                     + "/"
-                    + database().getDatabaseName(),
+                    + database().getDatabaseName()
+                    + "?sslMode=disable",
                 database().getUsername(),
                 database().getPassword());
         final Statement statement = connection.createStatement()) {
