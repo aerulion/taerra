@@ -104,8 +104,10 @@ jobs:
             local part="$1" build="$2"
             local TAG="${part}-${build}"
             case "${part}" in
-              plugin) prefix='plugin-' loader='paper' jar='^taerra-paper-build-[0-9]+-[0-9a-f]+\.jar$' label='Paper' ;;
-              mod) prefix='mod-' loader='fabric' jar='^taerra-fabric-build-[0-9]+-[0-9a-f]+\.jar$' label='Fabric' ;;
+              plugin) prefix='plugin-' loader='paper' jar='^taerra-paper-build-[0-9]+-[0-9a-f]+\.jar$' label='Paper'
+                environment='dedicated_server_only' ;;
+              mod) prefix='mod-' loader='fabric' jar='^taerra-fabric-build-[0-9]+-[0-9a-f]+\.jar$' label='Fabric'
+                environment='client_or_server_prefers_both' ;;
             esac
 
             git checkout --quiet --detach "${TAG}"
@@ -148,7 +150,7 @@ jobs:
 
               jq -n --arg name "${name}" --arg version "${version}" --arg changelog "${changelog}" \
                 --argjson dependencies "${dependencies}" --arg minecraft "${minecraft}" --arg channel "${CHANNEL}" \
-                --arg loader "${loader}" --arg project "${id}" '{
+                --arg loader "${loader}" --arg project "${id}" --arg environment "${environment}" '{
                   name: $name,
                   version_number: $version,
                   changelog: $changelog,
@@ -156,6 +158,7 @@ jobs:
                   game_versions: [$minecraft],
                   version_type: $channel,
                   loaders: [$loader],
+                  environment: $environment,
                   featured: ($channel == "release"),
                   project_id: $project,
                   file_parts: ["file"],
