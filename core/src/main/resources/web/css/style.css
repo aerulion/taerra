@@ -353,12 +353,14 @@
     }
 
     .badge {
+        flex: none;
         min-width: 28px;
         padding: 3px var(--space-2);
         background: var(--stone-900);
         color: var(--stone-100);
         font: 600 var(--text-s)/1 var(--font-mono);
         text-align: center;
+        white-space: nowrap;
     }
 
     .tag {
@@ -2980,6 +2982,7 @@
         top: 0;
         left: 0;
         z-index: 1100;
+        max-height: calc(100% - 2 * var(--space-3));
     }
 
     .context-menu__title {
@@ -3015,13 +3018,18 @@
 
     .selection {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-4);
         width: max-content;
+        max-height: calc(100% - 2 * var(--gap));
         padding: var(--gap);
+        overflow-y: auto;
+        scrollbar-width: thin;
     }
 
     .selection__brush {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--space-2);
     }
 
@@ -3087,6 +3095,12 @@
     @media (max-width: 1000px) {
         .selection__message--keys {
             grid-template-columns: max-content 1fr;
+        }
+    }
+
+    @media (max-height: 520px) {
+        .selection__message--keys {
+            display: none;
         }
     }
 
@@ -3650,6 +3664,14 @@
     }
 
     @media (max-width: 560px) {
+        .dialog__tools:has(> select) > [type="search"] {
+            flex-basis: 100%;
+        }
+
+        .dialog__tools > select {
+            flex: 1 1 0;
+        }
+
         .manager__row {
             grid-template-columns: auto auto minmax(0, 1fr) auto;
         }
@@ -4627,11 +4649,24 @@
         .toolbar {
             top: calc(2 * var(--gap) + var(--control));
         }
+
+        .selection {
+            max-height: calc(100% - 3 * var(--gap) - var(--control));
+        }
     }
 
     @media (max-width: 400px) {
         .topbar {
             gap: var(--space-3);
+        }
+
+        .selection .btn--small:not(.btn--icon) {
+            padding-inline: var(--space-1);
+        }
+
+        .selection__message--keys {
+            column-gap: var(--space-2);
+            padding-inline: var(--space-3);
         }
     }
 }
