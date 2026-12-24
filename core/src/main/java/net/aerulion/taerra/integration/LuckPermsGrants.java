@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.permission.TaerraPermission;
 import net.aerulion.taerra.platform.Platform;
@@ -169,8 +170,9 @@ public final class LuckPermsGrants {
                 this.luckPerms.getContextManager().getStaticQueryOptions().toBuilder()
                     .option(OP, operator)
                     .build());
-    return WebGrants.nodes(this.config)
-        .filter(node -> has(data, operator, node))
+    return Stream.concat(
+            WebGrants.nodes(this.config).filter(node -> has(data, operator, node)),
+            operator ? Stream.of(WebGrants.OPERATOR) : Stream.empty())
         .collect(Collectors.toUnmodifiableSet());
   }
 }

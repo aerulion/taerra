@@ -22,6 +22,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
@@ -406,14 +407,11 @@ public final class WebSessions {
     }
   }
 
-  public synchronized void revoke(final @NotNull UUID uuid, final @NotNull String node) {
+  public synchronized void regrant(
+      final @NotNull UUID uuid, final @NotNull UnaryOperator<Set<String>> change) {
     final @Nullable Set<String> granted = this.grants.get(uuid);
-    if (granted != null && granted.contains(node)) {
-      grant(
-          uuid,
-          granted.stream()
-              .filter(other -> !other.equals(node))
-              .collect(Collectors.toUnmodifiableSet()));
+    if (granted != null) {
+      grant(uuid, change.apply(granted));
     }
   }
 
