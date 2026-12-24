@@ -62,7 +62,7 @@ import org.jetbrains.annotations.Nullable;
 final class FabricPlatform implements Platform {
 
   private static final @NotNull String CONFIG = "config.yml";
-  private static final @NotNull String LOOPBACK = "127.0.0.1";
+  private static final @NotNull String OWN_SETTINGS = "taerra-worlds.properties";
   private static final @NotNull List<String> LOCALHOST_IPV6 = List.of("::1", "::");
   private static final int NEARBY_PORTS = 9;
   private static final int SINGLEPLAYER_UPDATE_SECONDS = 30;
@@ -77,6 +77,7 @@ final class FabricPlatform implements Platform {
   private final @NotNull MinecraftServer server;
   private final @NotNull File dataFolder;
   private final @NotNull YamlFile config;
+  private final @NotNull OwnSettings own;
   private final boolean fresh;
   private final @NotNull List<TickTask> tasks = new CopyOnWriteArrayList<>();
   private final @NotNull ExecutorService workers =
@@ -100,8 +101,14 @@ final class FabricPlatform implements Platform {
     final @NotNull File file = new File(this.dataFolder, CONFIG);
     this.fresh = singleplayer() && !file.exists();
     this.config = YamlFile.load(file, shippedConfig());
+    this.own =
+        new OwnSettings(
+            FabricLoader.getInstance().getConfigDir().resolve(OWN_SETTINGS),
+            this.dataFolder.getParentFile().getName());
     if (this.fresh) {
       setUpSingleplayer();
+    } else if (singleplayer()) {
+      resetForeignSettings();
     }
   }
 
@@ -148,7 +155,7 @@ final class FabricPlatform implements Platform {
   private void setUpSingleplayer() {
     final @NotNull List<String> worlds = new ArrayList<>();
     this.server.getAllLevels().forEach(level -> worlds.add(WorldKeys.id(level)));
-    this.config.set("web.host", LOOPBACK);
+    this.config.set("web.host", OwnSettings.LOOPBACK);
     this.config.set(
         "rendering.render-threads", Math.max(1, Runtime.getRuntime().availableProcessors() / 4));
     this.config.set("rendering.update-interval", SINGLEPLAYER_UPDATE_SECONDS);
@@ -159,6 +166,17 @@ final class FabricPlatform implements Platform {
       logger().log(Level.WARNING, "Failed to plan the first render", e);
     }
     saveConfig();
+  }
+
+  private void resetForeignSettings() {
+    for (final @NotNull String setting : this.own.resetForeign(this.config)) {
+      logger()
+          .warning(
+              "Reset "
+                  + setting
+                  + ", which was not set in this Minecraft installation. Set it again with /taerra config "
+                  + setting);
+    }
   }
 
   boolean fresh() {
@@ -227,6 +245,9 @@ final class FabricPlatform implements Platform {
   public void saveConfig() {
     try {
       this.config.save(new File(this.dataFolder, CONFIG));
+      if (singleplayer()) {
+        this.own.remember(this.config);
+      }
     } catch (final IOException e) {
       logger().log(Level.SEVERE, "Failed to save " + CONFIG, e);
     }
@@ -238,7 +259,7 @@ final class FabricPlatform implements Platform {
       return configured;
     }
     if (configured != this.askedPort) {
-      this.openPort = openPort(this.config.getString("web.host", LOOPBACK), configured);
+      this.openPort = openPort(this.config.getString("web.host", OwnSettings.LOOPBACK), configured);
       this.askedPort = configured;
     }
     return this.openPort;
