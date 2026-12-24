@@ -38,4 +38,6 @@ public sealed interface RenderQueue permits RenderQueueImpl {
   int size();
 
   void save();
+
+  void close();
 }

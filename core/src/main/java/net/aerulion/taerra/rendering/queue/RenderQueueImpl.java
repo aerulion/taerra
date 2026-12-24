@@ -36,6 +36,7 @@ public final class RenderQueueImpl implements RenderQueue {
   private volatile int zoomInFlightCount;
   private long version;
   private long savedVersion = -1L;
+  private boolean closed;
 
   public RenderQueueImpl(final @NotNull RenderQueueStore store) {
     super();
@@ -188,8 +189,19 @@ public final class RenderQueueImpl implements RenderQueue {
   }
 
   @Override
+  public void close() {
+    synchronized (this.store) {
+      save();
+      this.closed = true;
+    }
+  }
+
+  @Override
   public void save() {
     synchronized (this.store) {
+      if (this.closed) {
+        return;
+      }
       final @NotNull Map<TileCoordinate, RenderPriority> allTasks;
       final long version;
       synchronized (this) {

@@ -369,7 +369,7 @@ public final class MapServer {
     step(
         "save the render queue",
         () -> {
-          this.renderQueue.save();
+          this.renderQueue.close();
           if (this.renderQueue.size() > 0) {
             this.platform
                 .logger()

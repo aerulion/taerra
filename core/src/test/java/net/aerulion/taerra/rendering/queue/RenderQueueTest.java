@@ -67,6 +67,17 @@ class RenderQueueTest {
     assertCountersConsistent();
   }
 
+  @Test
+  @DisplayName("a closed queue leaves the saved one alone")
+  void closedQueueKeepsTheSavedOne() {
+    this.tracker.enqueue(tile(0, 0), RenderPriority.FULL_RENDER_ZOOM_0);
+    this.tracker.close();
+    this.tracker.enqueue(tile(1, 0), RenderPriority.FULL_RENDER_ZOOM_0);
+    this.tracker.save();
+
+    assertEquals(1, open().size());
+  }
+
   private void assertCountersConsistent() {
     final @NotNull RenderQueueSnapshot snapshot = this.tracker.snapshot();
     final int queued =
@@ -79,12 +90,15 @@ class RenderQueueTest {
         queued + inFlight, this.tracker.size(), "counters disagree with tracked task count");
   }
 
+  private @NotNull RenderQueue open() {
+    return new RenderQueueImpl(
+        new RenderQueueStoreImpl(
+            this.temp.resolve("dirty-tiles.json"), Logger.getLogger("RenderQueueTest")));
+  }
+
   @BeforeEach
   void setUp() {
-    this.tracker =
-        new RenderQueueImpl(
-            new RenderQueueStoreImpl(
-                this.temp.resolve("dirty-tiles.json"), Logger.getLogger("RenderQueueTest")));
+    this.tracker = open();
   }
 
   @Test

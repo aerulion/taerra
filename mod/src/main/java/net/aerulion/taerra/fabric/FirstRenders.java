@@ -81,13 +81,13 @@ final class FirstRenders {
     if (level != null
         && RegionDirectoryResolver.resolveExistingRegionDirectory(level) != null
         && this.renders.full(level) instanceof final @NotNull RenderService.Started started) {
-      started.scan().whenComplete((_, _) -> done(world));
+      started.scan().whenComplete((_, _) -> this.platform.runSync(() -> done(world)));
     } else {
       done(world);
     }
   }
 
-  private synchronized void done(final @NotNull String world) {
+  private void done(final @NotNull String world) {
     this.waiting.remove(world);
     try {
       save(this.file, this.waiting);
