@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.zip.GZIPOutputStream;
 import org.eclipse.jetty.http.MimeTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +38,14 @@ final class StaticFileFilter extends HttpFilter {
     }
   }
 
+  private static byte @Nullable [] gzip(final byte @NotNull [] bytes) throws IOException {
+    final @NotNull ByteArrayOutputStream out = new ByteArrayOutputStream(bytes.length);
+    try (final @NotNull GZIPOutputStream gzip = new GZIPOutputStream(out)) {
+      gzip.write(bytes);
+    }
+    return out.size() < bytes.length * 0.9 ? out.toByteArray() : null;
+  }
+
   @Override
   protected void doFilter(
       final @NotNull HttpServletRequest request,
@@ -50,6 +60,7 @@ final class StaticFileFilter extends HttpFilter {
       return;
     }
     response.setHeader("Cache-Control", "no-cache");
+    response.setHeader("Vary", "Accept-Encoding");
     if (file.etag() != null) {
       response.setHeader("ETag", file.etag());
       if (file.etag().equals(request.getHeader("If-None-Match"))) {
@@ -58,9 +69,16 @@ final class StaticFileFilter extends HttpFilter {
       }
     }
     response.setContentType(file.type());
-    response.setContentLength(file.bytes().length);
+    final @Nullable String accepted = request.getHeader("Accept-Encoding");
+    final byte @Nullable [] gzip =
+        accepted != null && accepted.contains("gzip") ? file.gzip() : null;
+    if (gzip != null) {
+      response.setHeader("Content-Encoding", "gzip");
+    }
+    final byte @NotNull [] body = gzip == null ? file.bytes() : gzip;
+    response.setContentLength(body.length);
     if ("GET".equals(method)) {
-      response.getOutputStream().write(file.bytes());
+      response.getOutputStream().write(body);
     }
   }
 
@@ -86,12 +104,19 @@ final class StaticFileFilter extends HttpFilter {
             }
             final byte[] bytes = in.readAllBytes();
             return new StaticFile(
-                bytes, type.startsWith("text/") ? type + ";charset=utf-8" : type, hash(bytes));
+                bytes,
+                gzip(bytes),
+                type.startsWith("text/") ? type + ";charset=utf-8" : type,
+                hash(bytes));
           } catch (final IOException e) {
             return null;
           }
         });
   }
 
-  record StaticFile(byte @NotNull [] bytes, @NotNull String type, @Nullable String etag) {}
+  record StaticFile(
+      byte @NotNull [] bytes,
+      byte @Nullable [] gzip,
+      @NotNull String type,
+      @Nullable String etag) {}
 }
