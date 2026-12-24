@@ -38,6 +38,17 @@ class YamlFileTest {
   }
 
   @Test
+  @DisplayName("a file that can't be read is kept beside it before a save overwrites it")
+  void keepsBroken() throws IOException {
+    final Path file = this.folder.resolve("regions.yml");
+    Files.writeString(file, "regions: [ {");
+
+    YamlFile.load(file.toFile()).save(file.toFile());
+
+    assertEquals("regions: [ {", Files.readString(this.folder.resolve("regions.yml.broken")));
+  }
+
+  @Test
   @DisplayName("setting nothing removes a key, and a map reads back as a section")
   void setsAndRemoves() {
     final YamlFile file = new YamlFile();

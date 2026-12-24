@@ -6,6 +6,8 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +50,18 @@ public final class YamlFile extends YamlSection {
       return parse(Files.readString(file.toPath(), StandardCharsets.UTF_8));
     } catch (final IOException | YAMLException e) {
       LOGGER.log(Level.SEVERE, "Failed to read " + file, e);
+      keepBroken(file);
       return new YamlFile();
+    }
+  }
+
+  private static void keepBroken(final @NotNull File file) {
+    final @NotNull Path kept = file.toPath().resolveSibling(file.getName() + ".broken");
+    try {
+      Files.copy(file.toPath(), kept, StandardCopyOption.REPLACE_EXISTING);
+      LOGGER.severe("Kept its content in " + kept + ", since the next save overwrites it");
+    } catch (final IOException e) {
+      LOGGER.log(Level.SEVERE, "Failed to keep its content in " + kept, e);
     }
   }
 
