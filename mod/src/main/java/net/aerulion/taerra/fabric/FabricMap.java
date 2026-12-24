@@ -135,7 +135,8 @@ record FabricMap(
   }
 
   void greet(final @NotNull ServerPlayer player) {
-    if (this.platform.reaches(player, this.map.webSettings().host())) {
+    if (!this.map.webSettings().publicUrl().isEmpty()
+        || this.platform.reaches(player, this.map.webSettings().host())) {
       this.map.handshake().greet(player);
     }
   }
