@@ -582,10 +582,11 @@ public final class TileGeneratorServiceImpl implements TileGeneratorService {
       currentLevel.put(renderedTile.coordinate(), renderedTile.image());
     }
 
-    @NotNull List<TileCoordinate> highestLevel = List.of();
-    final int depth = zoom0Tiles.isEmpty() ? 0 : depth(zoom0Tiles.getFirst().coordinate());
+    @NotNull List<TileCoordinate> highestLevel = List.copyOf(currentLevel.keySet());
     for (int targetZoom = 1;
-        targetZoom < depth && !currentLevel.isEmpty() && !this.stopping.get();
+        !currentLevel.isEmpty()
+            && targetZoom < depth(zoom0Tiles.getFirst().coordinate())
+            && !this.stopping.get();
         targetZoom++) {
       final @NotNull Map<TileCoordinate, BufferedImage[]> groupedChildren = new HashMap<>();
       for (final Map.@NotNull Entry<TileCoordinate, BufferedImage> entry :

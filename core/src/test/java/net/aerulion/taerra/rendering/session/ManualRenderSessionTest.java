@@ -150,4 +150,15 @@ class ManualRenderSessionTest {
     tiles.forEach(session::completeTile);
     assertEquals(2, session.snapshot().completedTiles());
   }
+
+  @Test
+  @DisplayName("a tile finishing while the world is still scanned does not end the render")
+  void scanningSessionDoesNotFinish() {
+    final @NotNull ManualRenderSession session =
+        ManualRenderSession.scanning("full", "world", tile -> DEPTH);
+    session.completeTile(topDownAt(0));
+
+    assertFalse(session.finishIfDrained());
+    assertTrue(session.activate(1, 16, topDown(4), "planned"));
+  }
 }

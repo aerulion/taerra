@@ -87,6 +87,9 @@ public final class PyramidDepths {
         depth--;
       }
     }
+    if (!mayShrink) {
+      depth = Math.max(depth, this.depths.getOrDefault(layer, 0));
+    }
     this.depths.put(layer, depth);
     if (layer.view() == MapView.TOP_DOWN) {
       this.tilesAt.apply(layer.at(Math.min(top, Math.max(0, depth - AREA_LEVELS)), 0, 0)).stream()

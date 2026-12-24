@@ -33,6 +33,7 @@ public final class ManualRenderSession {
   private final @NotNull LongAdder totalPersistNanos;
   private final long startedAtNanos;
   private volatile boolean active;
+  private volatile boolean activated;
   private volatile String phase;
   private volatile int totalRegions;
   private volatile int scannedRegions;
@@ -208,6 +209,7 @@ public final class ManualRenderSession {
     this.topDownTiles = this.totalTiles;
     this.topDownZoom0Tiles = tiles.size();
     this.lastMessage = plannedMessage;
+    this.activated = true;
     return true;
   }
 
@@ -250,7 +252,8 @@ public final class ManualRenderSession {
   }
 
   public boolean isDrained() {
-    return this.completedTiles.get() >= this.totalTiles
+    return this.activated
+        && this.completedTiles.get() >= this.totalTiles
         && this.queuedTiles.isEmpty()
         && this.inFlightTiles.isEmpty();
   }

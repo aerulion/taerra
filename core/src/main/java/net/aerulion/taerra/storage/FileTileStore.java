@@ -137,7 +137,11 @@ final class FileTileStore implements TileStore {
       final @NotNull TileCoordinate coord, final @NotNull FogView layer, final @NotNull Kind kind)
       throws IOException {
     final @NotNull File file = file(coord, layer, kind);
-    return file.exists() ? Files.readAllBytes(file.toPath()) : null;
+    try {
+      return Files.readAllBytes(file.toPath());
+    } catch (final NoSuchFileException _) {
+      return null;
+    }
   }
 
   @Override

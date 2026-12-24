@@ -75,4 +75,20 @@ class PyramidDepthsTest {
     depths.extend(TileCoordinate.isometric("world", MapRotation.R0, 0, 500, 500));
     assertArrayEquals(new int[] {-1024, -512, 1535, 511}, depths.area("world"));
   }
+
+  @Test
+  @DisplayName("a level that is only partly built does not lower the depth during a render")
+  void partlyBuiltLevel() {
+    final @NotNull Set<TileCoordinate> tiles = new HashSet<>();
+    for (int x = 0; x < 8; x++) {
+      tiles.add(TileCoordinate.topDown("world", 0, x, 0));
+    }
+    final @NotNull PyramidDepths depths =
+        new PyramidDepths(
+            level -> tiles.stream().filter(tile -> tile.zoom() == level.zoom()).toList());
+    assertEquals(2, depths.measure(LAYER, false).depth());
+
+    tiles.add(TileCoordinate.topDown("world", 1, 0, 0));
+    assertEquals(2, depths.measure(LAYER, false).depth());
+  }
 }
