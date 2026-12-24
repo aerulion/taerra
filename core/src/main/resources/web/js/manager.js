@@ -3,7 +3,7 @@ import {language, numbers, t} from './i18n.js';
 import {mapManager} from './map.js';
 import {markerBadge, markerManager, PERSONAL_LAYER} from './markers.js';
 import {playerManager} from './players.js';
-import {armed, element, iconButton} from './ui.js';
+import {armed, element, iconButton, replaceRows} from './ui.js';
 import {waypointUrl} from './waypoints.js';
 
 const $ = (id) => document.getElementById(id);
@@ -166,7 +166,10 @@ class WaypointManager {
     render() {
         const visible = this.visible();
         $('manager-count').textContent = `${numbers.format(this.waypoints.length)} / ${numbers.format(MAX)}`;
-        $('manager-list').replaceChildren(...visible.map((waypoint) => this.row(waypoint)));
+        replaceRows(
+            $('manager-list'),
+            visible.map((waypoint) => this.row(waypoint))
+        );
         const empty = this.waypoints.length === 0;
         $('manager-empty').hidden = visible.length > 0;
         $('manager-empty').textContent = t(empty ? 'manager.none' : 'manager.noMatch');
@@ -191,6 +194,7 @@ class WaypointManager {
         check.type = 'checkbox';
         check.className = 'checkbox';
         check.checked = this.selected.has(name);
+        check.dataset.key = `${name}:select`;
         check.setAttribute('aria-label', t('manager.select', {name: waypoint.name}));
         check.addEventListener('change', () => {
             check.checked ? this.selected.add(name) : this.selected.delete(name);
@@ -206,6 +210,7 @@ class WaypointManager {
         }
         const text = element('button', 'row__text manager__text');
         text.type = 'button';
+        text.dataset.key = name;
         text.title = t('manager.showOnMap');
         const where =
             waypoint.type === 'point'
@@ -227,6 +232,7 @@ class WaypointManager {
         const actions = element('span', 'manager__actions');
         const action = (name, label, run) => {
             const button = iconButton(name, t(label), (button) => void run(button));
+            button.dataset.key = `${key(waypoint.name)}:${name === 'hide' ? 'show' : name}`;
             button.setAttribute('aria-label', `${t(label)}: ${waypoint.name}`);
             button.classList.toggle('icon-btn--danger', name === 'delete');
             actions.append(button);
@@ -279,6 +285,7 @@ class WaypointManager {
 
     showOnMap(waypoint) {
         this.dialog.close();
+        playerManager.unfollow();
         this.app.selectWorld(waypoint.world);
         const [x, y, z] = center(waypoint);
         mapManager.centerOnBlock(
@@ -380,7 +387,7 @@ class WaypointManager {
         document.body.append(link);
         link.click();
         link.remove();
-        setTimeout(() => URL.revokeObjectURL(link.href), 0);
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
         this.show(t('manager.exported', {count: numbers.format(waypoints.length)}));
     }
 

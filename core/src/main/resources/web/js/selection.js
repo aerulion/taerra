@@ -853,7 +853,7 @@ class ChunkSelection {
         const missing = this.missing;
         this.missing = false;
         const layer = this.world ? build() : null;
-        const incomplete = this.missing;
+        const incomplete = this.missing && mapManager.loadingPicks;
         this.missing = missing || incomplete;
         layer?.addTo(mapManager.getMap());
         this.drawn.set(name, {key: incomplete ? null : key, layer});

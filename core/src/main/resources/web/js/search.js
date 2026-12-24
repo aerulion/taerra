@@ -1,6 +1,6 @@
 import {MAC, t} from './i18n.js';
 import {mapManager} from './map.js';
-import {markerBadge, markerManager} from './markers.js';
+import {localize, markerBadge, markerManager} from './markers.js';
 import {element} from './ui.js';
 import {avatar, located, playerManager} from './players.js';
 
@@ -110,7 +110,7 @@ class SearchPalette {
             worlds.map(async (world) => {
                 try {
                     const response = await fetch(`api/markers/${encodeURIComponent(world.name)}`);
-                    return response.ok ? (await response.json()).map((layer) => ({world, layer})) : [];
+                    return response.ok ? (await response.json()).map((layer) => ({world, layer: localize(layer)})) : [];
                 } catch {
                     return [];
                 }

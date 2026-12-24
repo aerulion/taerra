@@ -205,6 +205,9 @@ class SettingsDialog {
             $('settings-body').replaceChildren(element('p', 'empty', t('settings.unavailable')));
             return;
         }
+        if (!this.dialog.open) {
+            return;
+        }
         this.accept(next);
         this.base = structuredClone(next.values);
         this.draft = structuredClone(next.values);
@@ -1266,6 +1269,9 @@ class SettingsDialog {
             response && (response.status === 200 || response.status === 409)
                 ? await response.json().catch(() => null)
                 : null;
+        if (!this.draft) {
+            return;
+        }
         if (response?.status === 200 && body) {
             const before = this.base;
             this.base = {...this.base, ...structuredClone(changes)};

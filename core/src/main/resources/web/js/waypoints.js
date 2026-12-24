@@ -5,7 +5,7 @@ import {ColorPicker, DEFAULT_COLOR, HEX} from './colors.js';
 import {GEM, iconChooser, iconStore, MARKER} from './icons.js';
 import {markerManager, PERSONAL_LAYER, personalIcon, privateIcon} from './markers.js';
 import {playerManager} from './players.js';
-import {armed, disarm, element} from './ui.js';
+import {armed, disarm, element, once} from './ui.js';
 
 export {DEFAULT_COLOR};
 
@@ -89,9 +89,10 @@ class WaypointEditor {
         }
         $('waypoint-delete').addEventListener('click', () => this.remove());
         $('waypoint-form').addEventListener('input', () => this.showError(null));
+        const save = once(() => this.save());
         $('waypoint-form').addEventListener('submit', (event) => {
             event.preventDefault();
-            void this.save();
+            void save();
         });
     }
 
@@ -205,6 +206,8 @@ class WaypointEditor {
         $('waypoint-icon-field').hidden = Boolean(points);
         const current = personal || (!previous && accountManager.canKeepPersonal()) ? PERSONAL : group;
         this.renderGroups([], current);
+        const target = this.target;
+        const shown = this.selectedGroup();
         this.dialog.showModal();
         $('waypoint-name').focus();
         if (!accountManager.canEditMarkers()) {
@@ -212,8 +215,13 @@ class WaypointEditor {
         }
         try {
             const response = await fetch('api/waypoints/groups');
-            if (response.ok && this.dialog.open) {
-                this.renderGroups(await response.json(), current);
+            const groups = response.ok ? await response.json() : [];
+            if (groups.length > 0 && this.dialog.open && this.target === target) {
+                const chosen = this.selectedGroup();
+                const name = $('waypoint-group-name').value;
+                this.renderGroups(groups, chosen === shown ? current : chosen);
+                $('waypoint-group-name').value = name;
+                $('waypoint-new-group').hidden = this.selectedGroup() !== NEW_GROUP;
             }
         } catch (error) {
             console.error('Failed to load the waypoint groups:', error);

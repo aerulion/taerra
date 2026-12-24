@@ -2,7 +2,7 @@ import {ColorPicker} from './colors.js';
 import {MAC, t} from './i18n.js';
 import {monochrome} from './pixels.js';
 import {badgeFrame, NOT_NAME, tintFilter} from './icons.js';
-import {armed, disarm, element} from './ui.js';
+import {armed, disarm, element, once} from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -154,9 +154,10 @@ class IconEditor {
             disarm($('icon-editor-cancel'));
             this.save = null;
         });
+        const submit = once(() => this.submit());
         $('icon-editor-form').addEventListener('submit', (event) => {
             event.preventDefault();
-            void this.submit();
+            void submit();
         });
     }
 

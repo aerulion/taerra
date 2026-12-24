@@ -2,7 +2,8 @@ import {numbers, t} from './i18n.js';
 import {mapManager} from './map.js';
 import {ColorPicker} from './colors.js';
 import {chunkCount} from './markers.js';
-import {armed, disarm, element, iconButton} from './ui.js';
+import {armed, disarm, element, iconButton, once, replaceRows} from './ui.js';
+import {playerManager} from './players.js';
 import {regionManager} from './regions.js';
 import {accountManager} from './account.js';
 
@@ -40,9 +41,10 @@ class RegionEditor {
         }
         $('region-delete').addEventListener('click', () => void this.remove());
         $('region-form').addEventListener('input', () => this.showError(null));
+        const save = once(() => this.save());
         $('region-form').addEventListener('submit', (event) => {
             event.preventDefault();
-            void this.save();
+            void save();
         });
         this.dialog.addEventListener('close', () => {
             if (!this.saved && this.target) {
@@ -152,9 +154,18 @@ class RegionList {
             .filter((region) => !filter || fold(regionName(region)).includes(filter))
             .sort((a, b) => regionName(a).localeCompare(regionName(b)) || a.id.localeCompare(b.id));
         $('regions-count').textContent = numbers.format(regionManager.regions.length);
-        $('regions-list').replaceChildren(...regions.map((region) => this.row(region)));
+        replaceRows(
+            $('regions-list'),
+            regions.map((region) => this.row(region))
+        );
         $('regions-empty').hidden = regions.length > 0;
         $('regions-empty').textContent = t(regionManager.regions.length === 0 ? 'regions.none' : 'manager.noMatch');
+    }
+
+    center(region) {
+        const [x, z] = region.label;
+        playerManager.unfollow();
+        mapManager.centerOnBlock(x, z);
     }
 
     row(region) {
@@ -163,24 +174,24 @@ class RegionList {
         icon.style.setProperty('--marker', region.color);
         const text = element('button', 'row__text manager__text');
         text.type = 'button';
+        text.dataset.key = region.id;
         text.title = t('manager.showOnMap');
         text.append(element('span', 'row__name', regionName(region)), element('span', 'row__meta', meta(region)));
         text.addEventListener('click', () => {
             this.dialog.close();
-            const [x, z] = region.label;
-            mapManager.centerOnBlock(x, z);
+            this.center(region);
         });
         const actions = element('span', 'manager__actions');
         const action = (name, label, run) => {
             const button = iconButton(name, t(label), (button) => void run(button));
             button.setAttribute('aria-label', `${t(label)}: ${regionName(region)}`);
+            button.dataset.key = `${region.id}:${name}`;
             button.classList.toggle('icon-btn--danger', name === 'delete');
             actions.append(button);
         };
         action('edit', 'waypoint.editShort', () => {
             this.dialog.close();
-            const [x, z] = region.label;
-            mapManager.centerOnBlock(x, z);
+            this.center(region);
             this.actions.edit(region);
         });
         const confirmed = (confirmKey, path, method) => async (button) => {

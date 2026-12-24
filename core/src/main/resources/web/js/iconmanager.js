@@ -2,7 +2,7 @@ import {accountManager} from './account.js';
 import {language, numbers, plurals, t} from './i18n.js';
 import {iconEditor} from './iconeditor.js';
 import {fold, iconStore, NOT_NAME} from './icons.js';
-import {armed, element, iconButton} from './ui.js';
+import {armed, element, iconButton, replaceRows} from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -109,11 +109,10 @@ class IconManager {
         $('icons-count').textContent = `${numbers.format(uploads.length)} / ${numbers.format(MAX)}`;
         $('icons-upload').disabled = uploads.length >= MAX;
         $('icons-draw').disabled = uploads.length >= MAX;
-        const focused = document.activeElement?.dataset?.key;
-        $('icons-list').replaceChildren(...shown.map((icon) => this.row(icon)));
-        if (focused) {
-            this.dialog.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
-        }
+        replaceRows(
+            $('icons-list'),
+            shown.map((icon) => this.row(icon))
+        );
         $('icons-empty').hidden = shown.length > 0;
         $('icons-empty').textContent = t(uploads.length === 0 ? 'icons.none' : 'icons.noMatch');
     }

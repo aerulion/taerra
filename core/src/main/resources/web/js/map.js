@@ -125,7 +125,8 @@ class MapManager {
     static DEFAULT_MAX_ZOOM = 4;
     static ROTATIONS = 4;
     static ISO_REFERENCE_Y = 64;
-    static PICK_CACHE_LIMIT = 48;
+    static PICK_LIMITS = {iso: 48, top: 512};
+    static VERSION_LIMIT = 4096;
 
     constructor() {
         this.map = null;
@@ -532,7 +533,7 @@ class MapManager {
 
         const anchor = this.map ? this.latLngToBlock(this.map.getCenter()) : null;
         this.rotation = next;
-        this.pickCache.clear();
+        this.forgetPicks();
         this.rebuildTileLayer();
         if (anchor) {
             this.centerOnBlock(anchor.x, anchor.z, undefined, anchor.y);
@@ -551,7 +552,7 @@ class MapManager {
 
     setWorld(world) {
         this.currentWorld = world.name;
-        this.pickCache.clear();
+        this.forgetPicks();
         this.newEpoch();
         this.map.getContainer().dataset.environment = world.environment ?? '';
         this.depth = world.depth ?? this.depth;
@@ -568,6 +569,7 @@ class MapManager {
     setLayered(layered) {
         if (layered !== this.layered) {
             this.layered = layered;
+            this.forgetPicks();
             this.rebuildTileLayer();
         }
     }
@@ -622,6 +624,7 @@ class MapManager {
         tile.height = height;
         const context = tile.getContext('2d', {willReadFrequently: ids.length > 0});
         context.drawImage(base.image, 0, 0);
+        base.image.close();
         if (ids.length === 0) {
             return;
         }
@@ -633,6 +636,7 @@ class MapManager {
             }
             scratch.clearRect(0, 0, width, height);
             scratch.drawImage(piece.image, 0, 0);
+            piece.image.close();
             MapManager.blendPiece(out.data, scratch.getImageData(0, 0, width, height).data, ids[index][0] === 'b');
         });
         context.putImageData(out, 0, 0);
@@ -659,8 +663,12 @@ class MapManager {
 
     swapTileImage(element, url) {
         const next = new Image();
+        element.next = next;
         const swap = () => {
-            element.src = url;
+            if (element.next === next) {
+                element.next = null;
+                element.src = url;
+            }
         };
 
         next.src = url;
@@ -688,6 +696,9 @@ class MapManager {
             return;
         }
 
+        if (this.tileVersions.size > MapManager.VERSION_LIMIT) {
+            this.newEpoch();
+        }
         const version = Date.now();
         const loaded = this.tileLayer._tiles;
         for (const entry of tiles) {
@@ -705,6 +716,9 @@ class MapManager {
             }
 
             const [zoom, x, z, view, rotation] = entry;
+            if ((view ?? 'top_down') === 'top_down' && zoom === this.maxZoom) {
+                this.forgetPick(this.topPickKey(x, z));
+            }
             if ((view ?? 'top_down') !== activeView) {
                 continue;
             }
@@ -712,7 +726,7 @@ class MapManager {
                 continue;
             }
             if (this.isIsometric() && zoom === this.isometric.maxZoom) {
-                this.pickCache.delete(this.pickKey(x, z));
+                this.forgetPick(this.pickKey(x, z));
             }
 
             const tile = loaded[`${x}:${z}:${zoom}`];
@@ -729,7 +743,7 @@ class MapManager {
             return;
         }
 
-        this.pickCache.clear();
+        this.forgetPicks();
         this.newEpoch();
 
         for (const key of Object.keys(this.tileLayer._tiles)) {
@@ -750,6 +764,20 @@ class MapManager {
         return `iso:${this.currentWorld}:${this.rotation}:${tileX}:${tileY}`;
     }
 
+    topPickKey(tileX, tileZ) {
+        return `top:${this.currentWorld}:${tileX}:${tileZ}`;
+    }
+
+    forgetPick(key) {
+        this.pickCache.delete(key);
+        this.pickPending.delete(key);
+    }
+
+    forgetPicks() {
+        this.pickCache.clear();
+        this.pickPending.clear();
+    }
+
     cachedPick(key, url) {
         const buffer = this.pickCache.get(key);
         if (buffer === undefined) {
@@ -763,7 +791,7 @@ class MapManager {
         const tileX = Math.floor(x / size);
         const tileZ = Math.floor(z / size);
         return {
-            key: `top:${this.currentWorld}:${tileX}:${tileZ}`,
+            key: this.topPickKey(tileX, tileZ),
             url: `api/tiles/${encodeURIComponent(this.currentWorld)}/${tileX}/${tileZ}.pick`,
             height: (buffer) =>
                 buffer ? MapManager.pickCell(buffer, x - tileX * size, z - tileZ * size)?.height : undefined
@@ -780,10 +808,16 @@ class MapManager {
     }
 
     rememberPick(key, buffer) {
-        if (this.pickCache.size >= MapManager.PICK_CACHE_LIMIT) {
-            this.pickCache.delete(this.pickCache.keys().next().value);
+        const kind = key.slice(0, 3);
+        const held = [...this.pickCache.keys()].filter((other) => other.startsWith(kind));
+        if (held.length >= MapManager.PICK_LIMITS[kind]) {
+            this.pickCache.delete(held[0]);
         }
         this.pickCache.set(key, buffer);
+    }
+
+    get loadingPicks() {
+        return this.pickPending.size > 0;
     }
 
     requestPick(key, url) {
@@ -792,6 +826,9 @@ class MapManager {
             pending = this.fetchPick(url)
                 .catch(() => null)
                 .then((buffer) => {
+                    if (this.pickPending.get(key) !== pending) {
+                        return buffer;
+                    }
                     this.pickPending.delete(key);
                     this.rememberPick(key, buffer);
                     if (this.lastPointer) {
