@@ -3,7 +3,11 @@ interface Props {
     text: string;
 }
 
-const parts = Astro.props.text.split(/\[([^\]]+)\]/);
+const parts = Astro.props.text.split(/(\[[^\]]+\]|`[^`]+`)/);
 ---
 
-{parts.map((part, i) => (i % 2 ? <kbd>{part}</kbd> : part))}
+{parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    const inner = part.slice(1, -1);
+    return part.startsWith('[') ? <kbd>{inner}</kbd> : <code>{inner}</code>;
+})}

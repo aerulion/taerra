@@ -29,7 +29,7 @@ If something breaks or looks wrong, or you have an idea, please report it on [Gi
 | **A singleplayer world** | The Fabric version and Fabric API, in your game's `mods/` | Nothing, it starts with your world | In game, and in a browser on the same computer |
 | **A server with TAERRA you play on** | Nothing, or the Fabric version and Fabric API, in your game's `mods/` | Nothing, it connects and logs in by itself | In every browser, and in game with the mod |
 
-Players never need the mod to join a server or to open its map in the browser. What ties into other plugins, and the API for plugin developers, is for Paper servers only.
+Players never need the mod to join a server or to open its map in the browser.
 
 ### A map worth looking at
 
@@ -70,17 +70,21 @@ Players never need the mod to join a server or to open its map in the browser. W
 
 ### Plays well with others
 
-What is marked *Paper* works on Paper servers only, the rest on Fabric servers and in singleplayer too.
+The map, the web map and the mod are the same on every setup. This is what they work with, and where.
 
-- **WorldGuard** *(Paper)*: regions as a layer, private to staff unless you share it.
-- **Towny** *(Paper)*: towns as a layer, each with its mayor, nation and residents.
-- **GriefPrevention** *(Paper)*: claims as a layer, private to staff unless you share it.
-- **PlotSquared** *(Paper)*: claimed plots as a layer, each with its owners and members.
-- **World borders:** the vanilla world border and ChunkyBorder's borders as a layer.
-- **Chunky:** while Chunky pre-generates a world, TAERRA stays out of its way, then tells you when a full render is worth starting.
-- **dynmap:** bring your existing markers over as waypoints with `/taerra import dynmap`, each marker set becoming a waypoint group and each icon the closest built-in one.
-- **Vanish** *(Paper and Fabric servers)*: players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them.
-- **An API for your plugins** *(Paper)*: plugins add their own layers, markers and icons, show each player markers of their own, and react to what happens on the map.
+| | Paper server | Fabric server | Singleplayer |
+|---|:-:|:-:|:-:|
+| **World borders**<br>The vanilla world border and ChunkyBorder's borders as a layer. | ✓ | ✓ | ✓ |
+| **Chunky**<br>While Chunky pre-generates a world, TAERRA stays out of its way, then tells you when a full render is worth starting. | ✓ | ✓ | ✓ |
+| **WorldEdit**<br>Every edit shows up on the map, biome changes included. | ✓ | ✓ | ✓ |
+| **dynmap**<br>Bring your existing markers over as waypoints with `/taerra import dynmap`, each marker set becoming a waypoint group and each icon the closest built-in one. | ✓ | ✓ | ✓ |
+| **LuckPerms**<br>Permission changes reach the map right away, even for players who are offline. | ✓ | ✓ | – |
+| **Vanish**<br>Players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them. | ✓ | ✓ | – |
+| **WorldGuard**<br>Regions as a layer, private to staff unless you share it. | ✓ | – | – |
+| **Towny**<br>Towns as a layer, each with its mayor, nation and residents. | ✓ | – | – |
+| **GriefPrevention**<br>Claims as a layer, private to staff unless you share it. | ✓ | – | – |
+| **PlotSquared**<br>Claimed plots as a layer, each with its owners and members. | ✓ | – | – |
+| **An API for your plugins**<br>Plugins add their own layers, markers and icons, show each player markers of their own, and react to what happens on the map. | ✓ | – | – |
 
 ![Speed](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-speed.png?v=b9d65983)
 

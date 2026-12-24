@@ -1,4 +1,5 @@
 ---
+import Keys from './Keys.astro';
 import {Image} from 'astro:assets';
 import Download from '../icons/download.svg';
 import backdrop from '../assets/backdrop.png';
@@ -22,7 +23,7 @@ import {
 } from '../data/downloads';
 
 const lang = Astro.currentLocale ?? 'en';
-const {downloads: t, start} = copy(lang);
+const {downloads: t} = copy(lang);
 const logos = {plugin: paper, mod: fabric};
 const newest = new Set(parts.map(latest).flatMap((build) => (build ? [anchor(build)] : [])));
 const filters = [
@@ -54,7 +55,7 @@ const [creditBefore, creditLink, creditAfter] = t.credit;
             <div class="latest">
                 {parts.map((part, i) => {
                     const build = latest(part);
-                    const {audience, title, text} = t.parts[part];
+                    const {audience, title, text, needs} = t.parts[part];
                     return (
                         <article
                             id={`latest-${part}`}
@@ -82,8 +83,10 @@ const [creditBefore, creditLink, creditAfter] = t.credit;
                                     <img class="logo" src={logos[part].src} alt="" width="42" height="42" />
                                     {title}
                                 </h2>
-                                <p class="text">{text}</p>
-                                <p class="needs">{start.requirements[part].needs}</p>
+                                <p class="text">
+                                    <Keys {text} />
+                                </p>
+                                <p class="needs">{needs}</p>
                                 {build ? (
                                     <>
                                         <div class="get">
@@ -120,8 +123,8 @@ const [creditBefore, creditLink, creditAfter] = t.credit;
                 })}
             </div>
             <dl class="updates">
-                <dt class="pixel">{start.requirements.updates.part}</dt>
-                <dd>{start.requirements.updates.needs}</dd>
+                <dt class="pixel">{t.updates.title}</dt>
+                <dd>{t.updates.text}</dd>
             </dl>
         </div>
         <div class="edge"></div>
@@ -840,11 +843,6 @@ const [creditBefore, creditLink, creditAfter] = t.credit;
     .changes p {
         color: var(--stone-200);
         font-size: 16px;
-    }
-
-    .changes code {
-        padding: 1px 5px;
-        background: var(--stone-800);
     }
 
     .entry .get {

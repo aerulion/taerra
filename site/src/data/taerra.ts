@@ -1,3 +1,4 @@
+import {setups, type Setup} from './setups';
 import {de} from './taerra.de';
 
 export const links = {
@@ -23,12 +24,13 @@ export interface Stat {
     label: string;
 }
 
-export type Platform = 'paper' | 'fabric' | 'singleplayer';
-
 export interface Feature {
     title: string;
     text: string;
-    on?: Platform[];
+}
+
+export interface Integration extends Feature {
+    on: readonly Setup[];
 }
 
 export interface Group {
@@ -43,17 +45,11 @@ export interface Step {
     command?: string;
 }
 
-export interface Path {
-    title: string;
-    text: string;
-    steps: Step[];
-}
-
-export interface Setup {
+export interface SetupGuide {
     part: 'plugin' | 'mod';
-    title: string;
     text: string;
-    facts: string[];
+    facts: Feature[];
+    steps: Step[];
 }
 
 export interface Command {
@@ -66,6 +62,34 @@ export interface Permission {
     standard: string;
     text: string;
 }
+
+const serverSteps: Step[] = [
+    {
+        title: 'Choose your worlds',
+        text: 'None are on the map until you enable them.',
+        command: '/taerra config world minecraft:overworld enable'
+    },
+    {
+        title: 'Render',
+        text: 'Draw the whole world once. From then on, changes are drawn by themselves.',
+        command: '/taerra render full minecraft:overworld'
+    },
+    {
+        title: 'Open the map',
+        text: 'TAERRA serves it itself, no web server needed.',
+        command: 'http://<your-server>:8100'
+    },
+    {
+        title: 'Make it public',
+        text: 'Put the map behind a reverse proxy with HTTPS, on its own domain or under a path like `/map/`, and tell TAERRA its address. Login links and link previews use it.',
+        command: '/taerra config web.public-url https://map.example.com'
+    },
+    {
+        title: 'Name it',
+        text: 'Your server’s name in the map’s header, page title and link previews.',
+        command: '/taerra config web.name "My Server"'
+    }
+];
 
 const en = {
     meta: {
@@ -80,9 +104,9 @@ const en = {
         sections: 'Sections',
         language: 'Language',
         nav: [
-            {label: 'Setups', href: '#setups'},
             {label: 'Features', href: '#features'},
             {label: 'Mod', href: '#mod'},
+            {label: 'Integrations', href: '#integrations'},
             {label: 'Get started', href: '#start'},
             {label: 'Commands', href: '#reference'}
         ],
@@ -95,12 +119,13 @@ const en = {
     },
 
     hero: {
-        kicker: 'Paper + Fabric',
+        kicker: 'Minecraft map',
         title: ['Your world, ', 'live', ' in 3D'] as Marked,
         tagline: 'One map, on your server or in singleplayer: in the browser, and in game.',
         lede: 'TAERRA turns your Minecraft worlds into a live map: block by block, with sunlight and shadows, seen from above or at an angle from all four sides. Anyone can open it in the browser, and the mod brings the same map into the game, with a minimap on top.',
         download: 'Get TAERRA',
         demo: 'See it live',
+        setups: 'Runs on',
         note: 'Free in singleplayer and on every server, commercial ones included.',
         alt: 'A whole Minecraft world rendered by TAERRA as one isometric block of terrain',
         rotate: 'Turn it',
@@ -118,55 +143,7 @@ const en = {
         note: 'Plays from YouTube, which sets its own cookies once started.'
     },
 
-    setups: {
-        kicker: 'Setups',
-        title: 'Runs where you play',
-        lede: 'A server for your friends, a big public one, or a world all to yourself: there is a TAERRA for it. The plugin is for Paper servers, the mod for everything Fabric.',
-        labels: ['Install', 'Set up', 'Open'],
-        items: [
-            {
-                part: 'plugin',
-                title: 'Paper server',
-                text: 'The map with everything: WorldGuard regions, Towny towns and other plugins’ data as layers, and an API for plugins of your own.',
-                facts: [
-                    'The plugin, in the server’s plugins/',
-                    'Choose your worlds and render them once',
-                    'In every browser, no mod needed, and in game with the mod'
-                ]
-            },
-            {
-                part: 'mod',
-                title: 'Fabric server',
-                text: 'The same map and the same web map, run by the mod. Only what ties into other plugins, and the API, is for Paper alone.',
-                facts: [
-                    'The mod and Fabric API, in the server’s mods/',
-                    'Choose your worlds and render them once',
-                    'In every browser, no mod needed, and in game with the mod'
-                ]
-            },
-            {
-                part: 'mod',
-                title: 'Singleplayer',
-                text: 'Your own world, no server needed. The map draws what you have explored so far, then keeps up as you build and travel.',
-                facts: [
-                    'The mod and Fabric API, in your game’s mods/',
-                    'Nothing, it starts with your world',
-                    'In game, and in a browser on the same computer'
-                ]
-            },
-            {
-                part: 'mod',
-                title: 'Playing on a server',
-                text: 'You join a server that runs TAERRA, on Paper or Fabric. The browser is all you need, and the mod adds the map and a minimap to your game.',
-                facts: [
-                    'Optional: the mod and Fabric API, in your game’s mods/',
-                    'Nothing, it connects and logs in by itself',
-                    'In game, and in every browser'
-                ]
-            }
-        ] satisfies Setup[],
-        links: {plugin: 'Get the plugin', mod: 'Get the mod'}
-    },
+    setups: {paper: 'Paper server', fabric: 'Fabric server', singleplayer: 'Singleplayer'},
 
     speed: {
         kicker: 'Speed',
@@ -186,7 +163,7 @@ const en = {
             {
                 value: '50',
                 unit: '%',
-                label: 'of a server’s CPU cores render by default, always leaving at least two to the game. In singleplayer it is a quarter.'
+                label: 'of the CPU cores render by default on a server, and a quarter in singleplayer. The rest stays with the game.'
             }
         ] satisfies Stat[],
         footnote: 'Measured on an Intel Core Ultra 7 265 with 64 GB of RAM.'
@@ -218,8 +195,6 @@ const en = {
 
     features: {
         label: 'Features',
-        platforms: {paper: 'Paper', fabric: 'Fabric', singleplayer: 'Singleplayer'},
-        availability: 'Available on',
         groups: [
             {
                 kicker: 'Live',
@@ -252,13 +227,9 @@ const en = {
                 ]
             },
             {
-                kicker: 'For servers',
-                title: 'Made to run on yours',
+                kicker: 'On the map',
+                title: 'Find it, mark it, share it',
                 features: [
-                    {
-                        title: 'Logins without passwords',
-                        text: 'Type the short code the map shows after /taerra login, and the browser logs itself in for 30 days or as long as the server sets, then hands the login to your phone as a QR code. Codes work once, and players see every login in game.'
-                    },
                     {
                         title: 'Waypoints, areas and lines',
                         text: 'In named groups and colors, private ones too, each with an optional description and an icon: built in, or uploaded or drawn by your staff. Players with permission draw, move and recolor them on the map: areas chunk by chunk or point by point, lines straight or smooth.'
@@ -268,88 +239,50 @@ const en = {
                         text: 'Every logged-in player keeps up to 100 waypoints, areas and lines only they see, in the browser and in game, and a Last Death waypoint marks where they died.'
                     },
                     {
-                        title: 'Privacy built in',
-                        text: 'Spectators are listed without their world and position, invisible players stay off the map, and players who hide from server lists show as an anonymous dot. Player heads come from your server, so viewing the map never reveals a visitor to Mojang.'
-                    },
-                    {
-                        title: 'Private worlds and layers',
-                        text: 'Hide a world or a layer from everyone except logged-in players with the right permission, or only where the players in a world are, and choose who may teleport, draw markers or render from the map. Staff can also see the loaded chunks, colored by load level.'
+                        title: 'Search everything',
+                        text: 'Press [/] to find players, markers, worlds and coordinates across every world. The mod has the same search on a key of its own.'
                     },
                     {
                         title: 'Right-click anywhere',
                         text: 'Copy coordinates, or a link that opens the map right there. Logged-in players with permission teleport to the spot in one click.'
                     },
                     {
-                        title: 'One jar, set up live',
-                        text: 'No database required, no CDN, no web server to set up. Staff change worlds, their order, names and limits, private layers, the server name and the renderer on a settings page in the browser or in game, together and without a restart, or with /taerra config.'
+                        title: 'Export as images',
+                        text: 'One command turns the map into images, ready for a wiki page or a poster.'
                     },
                     {
-                        title: 'Search everything',
-                        text: 'Press [/] to find players, markers, worlds and coordinates across every world. The mod has the same search on a key of its own.'
+                        title: 'Installs like an app',
+                        text: 'On phones and desktops, as soon as the map is served over HTTPS.'
+                    }
+                ]
+            },
+            {
+                kicker: 'In your hands',
+                title: 'You decide who sees what',
+                features: [
+                    {
+                        title: 'Logins without passwords',
+                        text: 'Type the short code the map shows after `/taerra login`, and the browser logs itself in for 30 days or as long as the server sets, then hands the login to your phone as a QR code. Codes work once, and players see every login in game.'
+                    },
+                    {
+                        title: 'Private worlds and layers',
+                        text: 'Hide a world or a layer from everyone except logged-in players with the right permission, or only where the players in a world are, and choose who may teleport, draw markers or render from the map. Staff can also see the loaded chunks, colored by load level.'
+                    },
+                    {
+                        title: 'Privacy built in',
+                        text: 'Spectators are listed without their world and position, invisible players stay off the map, and players who hide from server lists show as an anonymous dot. Player heads come from your server, so viewing the map never reveals a visitor to Mojang.'
                     },
                     {
                         title: 'Show only what is ready',
                         text: 'Limit the map to a circle, square or rectangle, so it ends where your playable area does, and draw named regions chunk by chunk. Cover one in fog while staff build there, or in a thin veil that only hints at what lies beneath, and let every player clear the fog for themselves by walking in.'
                     },
                     {
-                        title: 'Installs like an app',
-                        text: 'On phones and desktops, as soon as the map is served over HTTPS.'
+                        title: 'One jar, set up live',
+                        text: 'No database required, no CDN, no web server to set up. Staff change worlds, their order, names and limits, private layers, the server name and the renderer on a settings page in the browser or in game, together and without a restart, or with `/taerra config`.'
                     },
                     {
                         title: 'English and German',
                         text: 'The web map, the mod and every message in game speak both.'
-                    },
-                    {
-                        title: 'Export as images',
-                        text: 'One command turns the map into images, ready for a wiki page or a poster.'
-                    }
-                ]
-            },
-            {
-                kicker: 'Plays well with others',
-                title: 'Fits what you already have',
-                features: [
-                    {
-                        title: 'WorldGuard',
-                        text: 'Regions as a layer, private to staff unless you share it.',
-                        on: ['paper']
-                    },
-                    {
-                        title: 'Towny',
-                        text: 'Towns as a layer, each with its mayor, nation and residents.',
-                        on: ['paper']
-                    },
-                    {
-                        title: 'GriefPrevention',
-                        text: 'Claims as a layer, private to staff unless you share it.',
-                        on: ['paper']
-                    },
-                    {
-                        title: 'PlotSquared',
-                        text: 'Claimed plots as a layer, each with its owners and members.',
-                        on: ['paper']
-                    },
-                    {
-                        title: 'World borders',
-                        text: "The vanilla world border and ChunkyBorder's borders as a layer."
-                    },
-                    {
-                        title: 'Chunky',
-                        text: 'Stays out of the way while Chunky generates, then says when a full render is worth it.'
-                    },
-                    {
-                        title: 'dynmap',
-                        text: 'Bring your markers over as waypoints with one command, their icons as the closest built-in ones.'
-                    },
-                    {
-                        title: 'Vanish',
-                        text: 'Players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them.',
-                        on: ['paper', 'fabric']
-                    },
-                    {
-                        title: 'An API for your plugins',
-                        text: 'Plugins add their own layers, markers and icons, show each player markers of their own, like their homes, and react to what happens on the map.',
-                        on: ['paper']
                     }
                 ]
             }
@@ -357,10 +290,10 @@ const en = {
     },
 
     mod: {
-        kicker: 'Fabric mod',
+        kicker: 'The mod',
         title: 'The same map, in game',
-        lede: 'The Fabric mod puts the map into your game. In singleplayer it draws your own world. Join a server running TAERRA and it connects by itself, already logged in, so no /taerra login is needed in game.',
-        note: 'Needs Fabric API. For singleplayer, and optional on servers running TAERRA. Mod Menu is optional too.',
+        lede: 'One key, and the map is there: of your own world in singleplayer, or of any server that runs TAERRA, on Paper or Fabric. There the mod connects by itself, already logged in.',
+        note: 'For Fabric, with Fabric API. To join a server it is optional: the web map works without it.',
         download: 'Get the mod',
         rows: {
             map: {
@@ -390,7 +323,7 @@ const en = {
             },
             layers: {
                 title: 'Layers and staff tools',
-                text: 'World borders, and on Paper servers WorldGuard regions, are layers you switch on. With permission, select chunks to render them again, draw regions and fog them, and watch a render’s progress right on the map. Staff change the server’s settings on a screen of their own.',
+                text: 'Switch layers on and off, from waypoints and world borders to the regions of your server. With permission, select chunks to render them again, draw regions and fog them, and watch a render’s progress right on the map. Staff change the server’s settings on a screen of their own.',
                 alt: 'A close isometric view of a coast with WorldGuard regions outlined in green, a hidden area in caution stripes and 112 chunks selected for rendering again'
             }
         },
@@ -429,53 +362,140 @@ const en = {
         }
     },
 
-    start: {
-        kicker: 'Getting started',
-        title: 'From jar to live map',
-        paths: [
+    compatibility: {
+        kicker: 'Integrations',
+        title: 'Fits what you already have',
+        lede: 'The map, the web map and the mod are the same on every setup. This is what they work with, and where.',
+        yes: 'Works',
+        no: 'Not available',
+        rows: [
             {
-                title: 'On a server',
-                text: 'Paper or Fabric, the steps are the same after the first.',
-                steps: [
-                    {
-                        title: 'Install',
-                        text: 'On Paper, put the plugin jar in plugins/. On Fabric, put the mod jar and Fabric API in mods/. Then start the server. Paper downloads the plugin’s libraries on the first start, so it needs internet access once.'
-                    },
-                    {
-                        title: 'Choose your worlds',
-                        text: 'None are on the map until you enable them.',
-                        command: '/taerra config world minecraft:overworld enable'
-                    },
-                    {
-                        title: 'Render',
-                        text: 'Draw the whole world once. From then on, changes are drawn by themselves.',
-                        command: '/taerra render full minecraft:overworld'
-                    },
-                    {
-                        title: 'Open the map',
-                        text: 'TAERRA serves it itself, no web server needed.',
-                        command: 'http://<your-server>:8100'
-                    },
-                    {
-                        title: 'Make it public',
-                        text: 'Put the map behind a reverse proxy with HTTPS, on its own domain or under a path like /map/, and tell TAERRA its address. Login links and link previews use it.',
-                        command: '/taerra config web.public-url https://map.example.com'
-                    },
-                    {
-                        title: 'Name it',
-                        text: 'Your server’s name in the map’s header, page title and link previews.',
-                        command: '/taerra config web.name "My Server"'
-                    }
-                ]
+                title: 'World borders',
+                text: 'The vanilla world border and ChunkyBorder’s borders as a layer.',
+                on: setups
             },
             {
-                title: 'In singleplayer',
-                text: 'Nothing to configure: every world is on the map by itself.',
+                title: 'Chunky',
+                text: 'TAERRA stays out of the way while Chunky generates, then says when a full render is worth it.',
+                on: setups
+            },
+            {
+                title: 'WorldEdit',
+                text: 'Every edit shows up on the map, biome changes included.',
+                on: setups
+            },
+            {
+                title: 'dynmap',
+                text: 'Bring your markers over as waypoints with one command, their icons as the closest built-in ones.',
+                on: setups
+            },
+            {
+                title: 'LuckPerms',
+                text: 'Permission changes reach the map right away, even for players who are offline.',
+                on: ['paper', 'fabric']
+            },
+            {
+                title: 'Vanish',
+                text: 'Players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them.',
+                on: ['paper', 'fabric']
+            },
+            {
+                title: 'WorldGuard',
+                text: 'Regions as a layer, private to staff unless you share it.',
+                on: ['paper']
+            },
+            {
+                title: 'Towny',
+                text: 'Towns as a layer, each with its mayor, nation and residents.',
+                on: ['paper']
+            },
+            {
+                title: 'GriefPrevention',
+                text: 'Claims as a layer, private to staff unless you share it.',
+                on: ['paper']
+            },
+            {
+                title: 'PlotSquared',
+                text: 'Claimed plots as a layer, each with its owners and members.',
+                on: ['paper']
+            },
+            {
+                title: 'An API for your plugins',
+                text: 'Plugins add their own layers, markers and icons, show each player markers of their own, like their homes, and react to what happens on the map.',
+                on: ['paper']
+            }
+        ] satisfies Integration[]
+    },
+
+    start: {
+        kicker: 'Getting started',
+        title: 'Runs where you play',
+        lede: 'A server for your friends, a big public one, or a world all to yourself. Pick yours, and this is all it takes.',
+        choose: 'Where TAERRA should run',
+        setups: {
+            paper: {
+                part: 'plugin',
+                text: 'The plugin runs the map for everyone on your server.',
+                facts: [
+                    {
+                        title: 'You need',
+                        text: 'A server with Paper 26.4.1 and Java 25. Spigot and Folia are not supported.'
+                    },
+                    {
+                        title: 'Who sees the map',
+                        text: 'Everyone with a browser, no mod needed. Players with the mod have it in game too.'
+                    },
+                    {title: 'Permissions', text: 'They work with LuckPerms or any other permissions plugin.'}
+                ],
                 steps: [
                     {
                         title: 'Install',
-                        text: 'Put the mod jar and Fabric API in your game’s mods/ folder.'
+                        text: 'Put the plugin jar in `plugins/` and start the server. It downloads its libraries on the first start, so it needs internet access once.'
                     },
+                    ...serverSteps
+                ]
+            },
+            fabric: {
+                part: 'mod',
+                text: 'The mod runs the map for everyone on your server.',
+                facts: [
+                    {
+                        title: 'You need',
+                        text: 'A server with Fabric Loader, Fabric API, Minecraft 26.4.1 and Java 25. Made for vanilla blocks: blocks from other mods are not supported yet.'
+                    },
+                    {
+                        title: 'Who sees the map',
+                        text: 'Everyone with a browser, no mod needed. Players with the mod have it in game too.'
+                    },
+                    {
+                        title: 'Permissions',
+                        text: 'They work with LuckPerms, or any mod that uses Fabric’s permission API, where `taerra.waypoint.edit` is `taerra:waypoint.edit`.'
+                    }
+                ],
+                steps: [
+                    {title: 'Install', text: 'Put the mod jar and Fabric API in `mods/` and start the server.'},
+                    ...serverSteps
+                ]
+            },
+            singleplayer: {
+                part: 'mod',
+                text: 'The mod maps your own world while you play. No server, nothing to configure.',
+                facts: [
+                    {
+                        title: 'You need',
+                        text: 'Fabric Loader, Fabric API and Minecraft 26.4.1. Made for vanilla blocks: blocks from other mods are not supported yet.'
+                    },
+                    {
+                        title: 'Who sees the map',
+                        text: 'You, in game and in a browser on the same computer. Friends who join over LAN don’t get it.'
+                    },
+                    {
+                        title: 'Permissions',
+                        text: 'Your world is yours: you have them all. Only teleporting and seeing through fog need cheats.'
+                    }
+                ],
+                steps: [
+                    {title: 'Install', text: 'Put the mod jar and Fabric API in your game’s `mods/` folder.'},
                     {
                         title: 'Open your world',
                         text: 'TAERRA draws everything explored so far, then your changes every 30 seconds. In a brand-new world, the first of the map shows up after about half a minute.'
@@ -487,23 +507,14 @@ const en = {
                     }
                 ]
             }
-        ] satisfies Path[],
-        requirements: {
-            plugin: {
-                part: 'Plugin',
-                needs: 'A server with Paper 26.4.1 and Java 25. Spigot and Folia are not supported.'
-            },
-            mod: {
-                part: 'Mod',
-                needs: 'Fabric Loader, Fabric API and Minecraft 26.4.1, in your game or on a server with Java 25. Made for vanilla blocks: blocks from other mods are not supported yet.'
-            },
-            updates: {
-                part: 'Updates',
-                needs: 'On a server, update the server first. A mod newer than the server’s TAERRA asks players to have the server updated. Plugin and mod share one build counter, so their numbers skip and don’t have to match.'
-            }
+        } satisfies Record<Setup, SetupGuide>,
+        get: {plugin: 'Get the plugin', mod: 'Get the mod'},
+        visitor: {
+            title: 'Playing on someone else’s server?',
+            text: 'If it runs TAERRA, its map opens in your browser. With the mod in your own game it is on [M] too, already logged in, whether the server runs Paper or Fabric.'
         },
         more: [
-            'Every setting can be changed in game with /taerra config, or on the settings page of the map. Every build and what changed in it is on the ',
+            'Every setting can be changed in game with `/taerra config`, or on the settings page of the map. Every build and what changed in it is on the ',
             'download page',
             '.'
         ] as Marked
@@ -512,21 +523,7 @@ const en = {
     reference: {
         kicker: 'Reference',
         title: 'Commands and permissions',
-        lede: 'Everything runs through /taerra, on every setup. Every private world, layer and world’s players get a permission of their own.',
-        notes: [
-            {
-                title: 'Paper server',
-                text: 'The permissions work with LuckPerms or any other permissions plugin. With LuckPerms, changes reach the map right away, even for players who are offline.'
-            },
-            {
-                title: 'Fabric server',
-                text: 'With LuckPerms they have the same names as on Paper, and changes reach the map right away too. Other permissions mods work through Fabric’s permission API, where taerra.waypoint.edit is taerra:waypoint.edit. Without one, the defaults below apply.'
-            },
-            {
-                title: 'Singleplayer',
-                text: 'Your own world is yours: you have them all. Only teleporting and seeing through fog need cheats.'
-            }
-        ] satisfies Feature[],
+        lede: 'Everything runs through `/taerra`, on every setup. The defaults apply until your permissions plugin or mod says otherwise, and in singleplayer you have them all. Every private world, layer and world’s players get a permission of their own.',
         commands: {
             title: 'Commands',
             head: ['Command', 'What it does'],
@@ -687,22 +684,28 @@ const en = {
         },
         kicker: 'Downloads',
         title: 'Get TAERRA',
-        lede: 'Running a Paper server? You need the plugin. For a Fabric server or singleplayer, get the mod. It also brings the map of any server that runs TAERRA into your game.',
+        lede: 'The plugin runs the map on a Paper server. The mod runs it on a Fabric server or in singleplayer, and brings the map of any server with TAERRA into your game.',
         parts: {
             plugin: {
                 label: 'Plugin',
                 loader: 'Paper',
                 audience: 'For Paper servers',
                 title: 'Paper Plugin',
-                text: 'Renders the map on your server and serves it to every browser. Put the jar in plugins/.'
+                text: 'Renders the map on your server and serves it to every browser. Put the jar in `plugins/`.',
+                needs: 'A server with Paper 26.4.1 and Java 25. Spigot and Folia are not supported.'
             },
             mod: {
                 label: 'Mod',
                 loader: 'Fabric',
                 audience: 'For your game and Fabric servers',
                 title: 'Fabric Mod',
-                text: 'The map in your game, with a minimap and waypoints in the world, in singleplayer and on servers that run TAERRA. On a Fabric server, it runs the map for everyone. Put the jar in mods/.'
+                text: 'The map in your game, with a minimap and waypoints in the world, in singleplayer and on servers that run TAERRA. On a Fabric server, it runs the map for everyone. Put the jar in `mods/`.',
+                needs: 'Fabric Loader, Fabric API and Minecraft 26.4.1, in your game or on a server with Java 25. Made for vanilla blocks: blocks from other mods are not supported yet.'
             }
+        },
+        updates: {
+            title: 'Updates',
+            text: 'On a server, update the server first. A mod newer than the server’s TAERRA asks players to have the server updated. Plugin and mod share one build counter, so their numbers skip and don’t have to match.'
         },
         latest: 'Latest build',
         build: 'Build',

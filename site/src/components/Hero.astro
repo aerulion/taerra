@@ -8,9 +8,11 @@ import world1 from '../assets/world-1.png';
 import world2 from '../assets/world-2.png';
 import world3 from '../assets/world-3.png';
 import {getRelativeLocaleUrl} from 'astro:i18n';
+import SetupIcon from './SetupIcon.astro';
+import {setups} from '../data/setups';
 import {copy, links} from '../data/taerra';
 
-const {hero} = copy(Astro.currentLocale);
+const {hero, setups: names} = copy(Astro.currentLocale);
 const [before, live, after] = hero.title;
 const worlds = [world0, world1, world2, world3];
 const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
@@ -38,6 +40,16 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
                     {hero.demo}
                 </a>
             </div>
+            <ul class="setups" aria-label={hero.setups}>
+                {setups.map((setup) => (
+                    <li>
+                        <a href={`#setup-${setup}`}>
+                            <SetupIcon {setup} size={24} />
+                            {names[setup]}
+                        </a>
+                    </li>
+                ))}
+            </ul>
             <p class="note">{hero.note}</p>
         </div>
         <figure
@@ -252,6 +264,10 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
         animation-delay: 0.4s;
     }
 
+    .copy > :nth-child(7) {
+        animation-delay: 0.48s;
+    }
+
     .backdrop,
     .shade {
         position: absolute;
@@ -302,6 +318,28 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
 
     .lede {
         font-size: 18px;
+    }
+
+    .setups {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .setups a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .setups a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
     }
 
     .note {

@@ -1,0 +1,23 @@
+---
+import paper from '../assets/platforms/paper.svg';
+import fabric from '../assets/platforms/fabric.png';
+import singleplayer from '../assets/platforms/singleplayer.svg';
+import type {Setup} from '../data/setups';
+
+interface Props {
+    setup: Setup;
+    size: number;
+}
+
+const {setup, size} = Astro.props;
+const logos = {paper, fabric, singleplayer};
+---
+
+<img src={logos[setup].src} alt="" width={size} height={size} />
+
+<style>
+    img {
+        flex: none;
+        object-fit: contain;
+    }
+</style>

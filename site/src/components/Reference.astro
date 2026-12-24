@@ -1,10 +1,10 @@
 ---
 import Copyable from './Copyable.astro';
+import Keys from './Keys.astro';
 import {copy} from '../data/taerra';
 
 const {reference} = copy(Astro.currentLocale);
 const {commands, permissions} = reference;
-const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i % 2 === 1}));
 ---
 
 <section id="reference" class="section reference" aria-labelledby="reference-title">
@@ -14,16 +14,10 @@ const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i
             <h2 id="reference-title" class="title">
                 {reference.title}
             </h2>
-            <p class="lede">{reference.lede}</p>
+            <p class="lede">
+                <Keys text={reference.lede} />
+            </p>
         </div>
-        <dl class="notes" data-reveal>
-            {reference.notes.map(({title, text}) => (
-                <div>
-                    <dt>{title}</dt>
-                    <dd>{text}</dd>
-                </div>
-            ))}
-        </dl>
         <div class="tables">
             <div class="table" data-reveal>
                 <table>
@@ -67,7 +61,9 @@ const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i
                                     <span class="visually-hidden">{permissions.head[1]}: </span>
                                     {standard}
                                 </td>
-                                <td>{parts(text).map(({part, code}) => (code ? <code>{part}</code> : part))}</td>
+                                <td>
+                                    <Keys {text} />
+                                </td>
                             </tr>
                         ))}
                     </tbody>
@@ -80,30 +76,6 @@ const parts = (text: string) => text.split('`').map((part, i) => ({part, code: i
 <style>
     .reference {
         border-top: 1px solid var(--stone-700);
-    }
-
-    .notes {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 24px 40px;
-        margin-bottom: 56px;
-    }
-
-    .notes dt {
-        margin-bottom: 6px;
-        font-size: 20px;
-        font-weight: 800;
-    }
-
-    .notes dd {
-        color: var(--stone-100);
-        font-size: 16px;
-    }
-
-    @media (max-width: 800px) {
-        .notes {
-            grid-template-columns: minmax(0, 1fr);
-        }
     }
 
     .tables {

@@ -1,16 +1,13 @@
 ---
 import Keys from './Keys.astro';
-import {copy, type Feature, type Platform} from '../data/taerra';
+import type {Feature} from '../data/taerra';
 
 interface Props {
     features: Feature[];
     heading?: 'h3' | 'h4';
-    labelled?: boolean;
 }
 
-const {features, heading: Heading = 'h3', labelled = false} = Astro.props;
-const {platforms, availability} = copy(Astro.currentLocale).features;
-const everywhere = Object.keys(platforms) as Platform[];
+const {features, heading: Heading = 'h3'} = Astro.props;
 ---
 
 <ul class="cards" style={`--columns: ${features.length % 3 ? 4 : 3}`}>
@@ -20,13 +17,6 @@ const everywhere = Object.keys(platforms) as Platform[];
             <p>
                 <Keys text={feature.text} />
             </p>
-            {labelled && (
-                <ul class="platforms" aria-label={availability}>
-                    {(feature.on ?? everywhere).map((platform) => (
-                        <li>{platforms[platform]}</li>
-                    ))}
-                </ul>
-            )}
         </li>
     ))}
 </ul>
@@ -40,10 +30,10 @@ const everywhere = Object.keys(platforms) as Platform[];
         list-style: none;
     }
 
-    .cards > li {
+    li {
         position: relative;
         display: grid;
-        grid-template-rows: auto 1fr auto;
+        align-content: start;
         gap: 10px;
         padding: 28px 24px 24px;
         background: var(--stone-900);
@@ -54,7 +44,7 @@ const everywhere = Object.keys(platforms) as Platform[];
             box-shadow 0.4s var(--ease-out);
     }
 
-    .cards > li::before {
+    li::before {
         content: '';
         position: absolute;
         top: 0;
@@ -65,14 +55,14 @@ const everywhere = Object.keys(platforms) as Platform[];
         transition: width 0.4s var(--ease-out);
     }
 
-    .cards > li:hover {
+    li:hover {
         translate: 0 -4px;
         box-shadow:
             inset 0 2px rgb(255 255 255 / 0.1),
             0 16px 32px rgb(0 0 0 / 0.6);
     }
 
-    .cards > li:hover::before {
+    li:hover::before {
         width: 48px;
     }
 
@@ -86,22 +76,6 @@ const everywhere = Object.keys(platforms) as Platform[];
     li p {
         color: var(--stone-100);
         font-size: 16px;
-    }
-
-    .platforms {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 6px 0 0;
-        list-style: none;
-    }
-
-    .platforms li {
-        padding: 2px 8px;
-        background: var(--stone-700);
-        color: var(--stone-100);
-        font-size: 13px;
-        font-weight: 600;
     }
 
     @media (max-width: 960px) {

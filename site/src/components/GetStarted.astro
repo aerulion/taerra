@@ -2,9 +2,11 @@
 import {getRelativeLocaleUrl} from 'astro:i18n';
 import Copyable from './Copyable.astro';
 import Keys from './Keys.astro';
+import SetupIcon from './SetupIcon.astro';
+import {setups} from '../data/setups';
 import {copy} from '../data/taerra';
 
-const {start} = copy(Astro.currentLocale);
+const {start, setups: names} = copy(Astro.currentLocale);
 const [before, link, after] = start.more;
 const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
 ---
@@ -16,155 +18,292 @@ const download = getRelativeLocaleUrl(Astro.currentLocale ?? 'en', 'download/');
             <h2 id="start-title" class="title">
                 {start.title}
             </h2>
+            <p class="lede">{start.lede}</p>
         </div>
-        {start.paths.map(({title, text, steps}) => (
-            <div class="path">
-                <div class="path-heading" data-reveal>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                </div>
-                <ol class="steps">
-                    {steps.map((step, i) => (
-                        <li data-reveal style={`--stagger: ${i % 3}`}>
-                            <span class="number pixel" aria-hidden="true">
-                                {i + 1}
-                            </span>
-                            <h4>
-                                <Keys text={step.title} />
-                            </h4>
-                            <p>{step.text}</p>
-                            {step.command && (
-                                <div class="command">
-                                    <Copyable text={step.command} />
-                                </div>
-                            )}
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        ))}
-        <dl class="requirements">
-            {Object.values(start.requirements).map(({part, needs}) => (
-                <div>
-                    <dt class="pixel">{part}</dt>
-                    <dd>{needs}</dd>
-                </div>
+        <fieldset class="picker">
+            <legend class="visually-hidden">{start.choose}</legend>
+            {setups.map((setup, i) => (
+                <label id={`setup-${setup}`}>
+                    <input class="visually-hidden" type="radio" name="setup" value={setup} checked={!i} />
+                    <SetupIcon {setup} size={32} />
+                    <span>{names[setup]}</span>
+                </label>
             ))}
+        </fieldset>
+        {setups.map((setup) => {
+            const {part, text, facts, steps} = start.setups[setup];
+            return (
+                <div class="panel" data-setup={setup}>
+                    <div class="about">
+                        <h3 class="visually-hidden">{names[setup]}</h3>
+                        <p class="summary">{text}</p>
+                        <dl>
+                            {facts.map((fact) => (
+                                <div>
+                                    <dt>{fact.title}</dt>
+                                    <dd>
+                                        <Keys text={fact.text} />
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <a class="btn btn--primary" href={`${download}#latest-${part}`}>
+                            {start.get[part]}
+                        </a>
+                    </div>
+                    <ol class="steps">
+                        {steps.map((step, i) => (
+                            <li>
+                                <span class="number pixel" aria-hidden="true">
+                                    {i + 1}
+                                </span>
+                                <div class="step">
+                                    <h4>
+                                        <Keys text={step.title} />
+                                    </h4>
+                                    <p>
+                                        <Keys text={step.text} />
+                                    </p>
+                                    {step.command && (
+                                        <div class="command">
+                                            <Copyable text={step.command} />
+                                        </div>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            );
+        })}
+        <dl class="visitor">
+            <dt>{start.visitor.title}</dt>
+            <dd>
+                <Keys text={start.visitor.text} />
+            </dd>
         </dl>
         <p class="more">
-            {before}
+            <Keys text={before} />
             <a href={download}>{link}</a>
             {after}
         </p>
     </div>
 </section>
 
+<script>
+    const pick = (hash: string) => {
+        const label = document.getElementById(hash.slice(1));
+        if (label instanceof HTMLLabelElement && label.control instanceof HTMLInputElement) {
+            label.control.checked = true;
+        }
+    };
+    pick(location.hash);
+    addEventListener('hashchange', () => pick(location.hash));
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="#setup-"]')) {
+        link.addEventListener('click', () => pick(link.hash));
+    }
+</script>
+
 <style>
     .start {
         border-top: 1px solid var(--stone-700);
     }
 
-    .path + .path {
-        margin-top: 56px;
-    }
-
-    .path-heading {
+    .picker {
         display: grid;
-        gap: 6px;
-        margin-bottom: 24px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
     }
 
-    .path-heading p {
+    .picker label {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 24px;
+        background: var(--stone-900);
+        border: 2px solid var(--black);
         color: var(--stone-100);
-    }
-
-    h3 {
-        font-size: 30px;
+        font-size: 20px;
         font-weight: 800;
         line-height: 1.2;
+        scroll-margin-top: 360px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .picker label::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: var(--accent-hi);
+        scale: 0 1;
+        transition: scale 0.4s var(--ease-out);
+    }
+
+    .picker label:hover {
+        background: var(--stone-800);
+    }
+
+    .picker label:has(:checked) {
+        background: var(--stone-700);
+        color: var(--white);
+    }
+
+    .picker label:has(:checked)::before {
+        scale: 1;
+    }
+
+    .picker label:has(:focus-visible) {
+        outline: 2px solid var(--accent-hi);
+        outline-offset: 2px;
+    }
+
+    .container:has(input[value='paper']:checked) .panel:not([data-setup='paper']),
+    .container:has(input[value='fabric']:checked) .panel:not([data-setup='fabric']),
+    .container:has(input[value='singleplayer']:checked) .panel:not([data-setup='singleplayer']) {
+        display: none;
+    }
+
+    .panel {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: clamp(32px, 5vw, 64px);
+        margin-top: 8px;
+        padding: clamp(24px, 3vw, 40px);
+        background: var(--stone-900);
+        border: 2px solid var(--black);
+        box-shadow: var(--slab-shadow);
+        animation: rise 0.5s var(--ease-out);
+    }
+
+    .about {
+        display: grid;
+        align-content: start;
+        justify-items: start;
+        gap: 28px;
+    }
+
+    .summary {
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.4;
+        text-wrap: pretty;
+    }
+
+    .about dl {
+        display: grid;
+        gap: 20px;
+    }
+
+    .about dt {
+        font-weight: 700;
+    }
+
+    .about dd {
+        color: var(--stone-100);
+        font-size: 16px;
+        text-wrap: pretty;
     }
 
     .steps {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
+        align-content: start;
         padding: 0;
         list-style: none;
     }
 
-    li {
+    .steps li {
         display: grid;
-        grid-template-rows: auto auto 1fr auto;
-        gap: 12px;
-        padding: 24px;
-        background: var(--stone-900);
-        border: 2px solid var(--black);
-        box-shadow: var(--slab-shadow);
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 16px;
+        padding-block: 20px;
+        border-top: 1px solid var(--stone-700);
+    }
+
+    .steps li:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .steps li:last-child {
+        padding-bottom: 0;
     }
 
     .number {
+        padding-top: 2px;
         color: var(--accent-hi);
-        font-size: 30px;
+        font-size: 20px;
+    }
+
+    .step {
+        display: grid;
+        gap: 6px;
     }
 
     h4 {
-        font-size: 22px;
+        font-size: 20px;
         font-weight: 800;
+        line-height: 1.3;
     }
 
-    li p {
+    .step p {
         color: var(--stone-100);
         font-size: 16px;
+        text-wrap: pretty;
     }
 
     .command {
+        margin-top: 6px;
         padding: 6px 6px 6px 12px;
         background: var(--black);
         color: var(--stone-100);
         box-shadow: inset 0 2px rgb(0 0 0 / 0.6);
     }
 
-    .requirements {
-        display: grid;
-        gap: 12px;
+    .visitor {
         margin-top: 40px;
     }
 
-    .requirements div {
-        display: grid;
-        grid-template-columns: 96px minmax(0, 1fr);
-        align-items: baseline;
-        gap: 8px 20px;
+    .visitor dt {
+        font-size: 20px;
+        font-weight: 800;
     }
 
-    dt {
-        color: var(--accent-hi);
-        font-size: 10px;
-    }
-
-    dd {
+    .visitor dd {
+        max-width: 72ch;
         color: var(--stone-100);
     }
 
-    @media (max-width: 960px) {
-        .steps {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 600px) {
-        .steps {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .requirements div {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
     .more {
+        max-width: 72ch;
         margin-top: 24px;
         color: var(--stone-200);
         font-size: 16px;
+    }
+
+    @media (max-width: 860px) {
+        .panel {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 720px) {
+        .picker label {
+            flex-direction: column;
+            gap: 8px;
+            padding: 16px 6px 12px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .steps li {
+            grid-template-columns: 24px minmax(0, 1fr);
+            gap: 12px;
+        }
     }
 </style>

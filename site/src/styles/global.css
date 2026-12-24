@@ -113,9 +113,9 @@ kbd {
     margin: -4px 1px;
     padding: 4px 7px 7px;
     background: var(--stone-100);
-    border: var(--edge);
+    border: 2px solid var(--stone-600);
     color: var(--stone-900);
-    font: 600 0.82em/1 var(--font-mono);
+    font: 600 14px/1 var(--font-mono);
     text-align: center;
     vertical-align: 0.08em;
     box-shadow:
@@ -127,6 +127,11 @@ code {
     font-family: var(--font-mono);
     font-size: 0.85em;
     font-variant-ligatures: none;
+}
+
+:is(p, li, dd) > code {
+    padding: 1px 5px;
+    background: var(--stone-700);
 }
 
 .container {
