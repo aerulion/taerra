@@ -33,11 +33,14 @@ public final class MapSessionImpl implements MapSession {
     this.settings = settings;
   }
 
-  private static @NotNull String baseUrl(final @NotNull JsonObject handshake) {
+  static @NotNull String baseUrl(final @NotNull JsonObject handshake) {
     final String url = handshake.has("url") ? handshake.get("url").getAsString() : "";
     if (!url.isBlank()) {
-      final @NotNull String scheme = String.valueOf(URI.create(url).getScheme());
-      if (!scheme.equals("http") && !scheme.equals("https")) {
+      final @NotNull URI address = URI.create(url);
+      final @NotNull String scheme = String.valueOf(address.getScheme());
+      if ((!scheme.equals("http") && !scheme.equals("https"))
+          || address.getRawQuery() != null
+          || address.getRawFragment() != null) {
         throw new IllegalArgumentException("not an http(s) address: " + url);
       }
       return url;
