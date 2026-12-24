@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -61,6 +63,8 @@ final class FabricPlatform implements Platform {
 
   private static final @NotNull String CONFIG = "config.yml";
   private static final @NotNull String LOOPBACK = "127.0.0.1";
+  private static final @NotNull List<String> LOCALHOST_IPV6 = List.of("::1", "::");
+  private static final int NEARBY_PORTS = 9;
   private static final int SINGLEPLAYER_UPDATE_SECONDS = 30;
   private static final long TICK_MILLIS = 50L;
   private static final long CLOSE_SECONDS = 5L;
@@ -114,15 +118,31 @@ final class FabricPlatform implements Platform {
   }
 
   static int openPort(final @NotNull String host, final int wanted) {
-    for (final int port : new int[] {wanted, 0}) {
-      try (final @NotNull ServerSocket socket =
-              new ServerSocket(port, 1, InetAddress.getByName(host))) {
-        return socket.getLocalPort();
-      } catch (final IOException e) {
-        continue;
+    for (int port = wanted; port <= Math.min(wanted + NEARBY_PORTS, 65535); port++) {
+      if (free(host, port)) {
+        return port;
       }
     }
-    return wanted;
+    try (final @NotNull ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName(host))) {
+      return socket.getLocalPort();
+    } catch (final IOException e) {
+      return wanted;
+    }
+  }
+
+  private static boolean free(final @NotNull String host, final int port) {
+    return binds(host, port)
+        && LOCALHOST_IPV6.stream().allMatch(address -> binds(address, port) || !binds(address, 0));
+  }
+
+  private static boolean binds(final @NotNull String host, final int port) {
+    try (final @NotNull Socket socket = new Socket()) {
+      socket.setReuseAddress(true);
+      socket.bind(new InetSocketAddress(InetAddress.getByName(host), port));
+      return true;
+    } catch (final IOException e) {
+      return false;
+    }
   }
 
   private void setUpSingleplayer() {

@@ -23,6 +23,8 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class FabricBackendTest {
 
@@ -72,11 +74,12 @@ class FabricBackendTest {
             FabricPermissions.identifier(TaerraConfig.worldPermission("minecraft:the_end"))));
   }
 
-  @Test
-  @DisplayName("a taken port makes way for a free one")
-  void port() throws IOException {
+  @ParameterizedTest
+  @ValueSource(strings = {"127.0.0.1", "::1", "::"})
+  @DisplayName("a port another program holds on any localhost address makes way for a free one")
+  void port(final @NotNull String holder) throws IOException {
     try (final @NotNull ServerSocket taken =
-            new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            new ServerSocket(0, 1, InetAddress.getByName(holder))) {
       final int open = FabricPlatform.openPort("127.0.0.1", taken.getLocalPort());
       assertNotEquals(taken.getLocalPort(), open);
       assertTrue(open > 0);
