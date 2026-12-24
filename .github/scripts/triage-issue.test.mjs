@@ -42,6 +42,16 @@ test('a map on a Fabric server is compared with the newest mod', () => {
     assert.equal(of(400).comment, null);
 });
 
+test('a bug on a Fabric server belongs to the mod, however often it is edited', () => {
+    const body = pluginBug(debug.replace('Paper 26.4.1-17-abcdef0 (MC: 26.4.1)', 'Fabric 26.4.1'), 'Rendering');
+    const newest = {plugin: 412, mod: 400};
+    assert.deepEqual(triage({body, labels: ['bug', 'plugin'], latest: newest}),
+        {add: ['mod'], remove: ['plugin'], comment: null});
+    assert.deepEqual(triage({body, labels: ['bug', 'mod'], latest: newest}), {add: [], remove: [], comment: null});
+    assert.match(triage({body, labels: ['bug', 'mod'], latest: {plugin: 412, mod: 405}}).comment,
+        /mod Build 400, the newest is Build 405/);
+});
+
 test('a plugin bug without the debug block needs info, and loses it once fixed', () => {
     const missing = triage({body: pluginBug('I use the latest'), labels: ['bug', 'plugin'], latest});
     assert.ok(missing.add.includes('needs info'));
@@ -64,6 +74,11 @@ test('a mod bug checks the mod build and the server it played on', () => {
     assert.deepEqual(result.add, ['outdated']);
     assert.match(result.comment, /mod Build 409/);
     assert.match(result.comment, /plugin Build 400/);
+});
+
+test('a singleplayer web map bug gets the web map label', () => {
+    const body = '### Debug info\n\nTAERRA debug\nMod: 410-9f8e7d6, protocol 6\n\n### Where\n\nWeb map in singleplayer';
+    assert.deepEqual(triage({body, labels: ['bug', 'mod'], latest}), {add: ['web map'], remove: [], comment: null});
 });
 
 test('a mod bug without the debug block needs info, a typed build is enough', () => {

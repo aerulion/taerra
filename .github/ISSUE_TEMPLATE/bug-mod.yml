@@ -1,5 +1,5 @@
-name: Mod bug
-description: Something in the Fabric mod's map screen or minimap doesn't work as it should
+name: Singleplayer or in-game map bug
+description: Something in singleplayer, or in the Fabric mod's map screen or minimap, doesn't work as it should
 labels: [ bug, mod, triage ]
 body:
   - type: markdown
@@ -30,6 +30,8 @@ body:
       label: Where
       options:
         - Map screen
+        - Rendering in singleplayer
+        - Web map in singleplayer
         - Minimap
         - Navigation
         - Login and connection
@@ -50,7 +52,7 @@ body:
     attributes:
       label: How to make it happen
       placeholder: |
-        1. Join the server
+        1. Open a world, or join a server
         2. Open the map with M
         3. ...
     validations:

@@ -3,6 +3,7 @@ export const STALE_DAYS = 14;
 
 const AREA_LABELS = {
     'Web map': 'web map',
+    'Web map in singleplayer': 'web map',
     'API': 'api'
 };
 
@@ -56,15 +57,23 @@ function outdated(what, reported, latest) {
 export function triage({body, labels, latest}) {
     const has = new Set(labels);
     const fields = sections(body);
+    const info = debugInfo(fields['Debug info']);
+    const fabric = Boolean(info?.Server?.startsWith('Fabric'));
+    const server = has.has('plugin') || (has.has('mod') && fabric);
     const add = new Set();
+    const remove = new Set();
     const notes = [];
     let missing = false;
     let old = false;
 
-    if (has.has('bug') && has.has('plugin')) {
-        const info = debugInfo(fields['Debug info']);
+    const area = AREA_LABELS[fields['Where']] ?? (info?.Browser ? 'web map' : null);
+    if (has.has('bug') && area) {
+        add.add(area);
+    }
+
+    if (has.has('bug') && server) {
         const plugin = build(info?.Plugin);
-        const part = info?.Server?.startsWith('Fabric') ? 'mod' : 'plugin';
+        const part = fabric ? 'mod' : 'plugin';
         if (!info) {
             missing = true;
             notes.push('Please add the debug info by editing this issue: run `/taerra debug` on the server and click '
@@ -74,18 +83,17 @@ export function triage({body, labels, latest}) {
             old = true;
             notes.push(outdated(part, plugin, latest[part]));
         }
+        if (fabric) {
+            add.add('mod');
+            remove.add('plugin');
+        }
         if (info?.Web?.startsWith('not running')) {
             notes.push('The web server is not running. The server log says why when it starts, in the line '
                 + '`Failed to start the web server`: most often another program already uses the port.');
         }
-        const area = AREA_LABELS[fields['Where']] ?? (info?.Browser ? 'web map' : null);
-        if (area) {
-            add.add(area);
-        }
     }
 
-    if (has.has('bug') && has.has('mod')) {
-        const info = debugInfo(fields['Debug info']);
+    if (has.has('bug') && has.has('mod') && !server) {
         const mod = build(info?.Mod ?? fields['Debug info']);
         if (mod === null) {
             missing = true;
@@ -111,7 +119,6 @@ export function triage({body, labels, latest}) {
         }
     }
 
-    const remove = new Set();
     (missing ? add : remove).add('needs info');
     (old ? add : remove).add('outdated');
     return {

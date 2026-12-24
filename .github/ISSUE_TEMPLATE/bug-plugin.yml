@@ -1,5 +1,5 @@
-name: Plugin bug
-description: Something on the server or the web map doesn't work as it should
+name: Server or web map bug
+description: Something on a Paper or Fabric server, or on the web map, doesn't work as it should
 labels: [ bug, plugin, triage ]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
       placeholder: |
         TAERRA debug
         Plugin: 412-a1b2c3d
-        Server: Paper ...
+        Server: Paper or Fabric ...
       render: text
     validations:
       required: true
@@ -36,7 +36,7 @@ body:
         - Waypoints
         - Login and devices
         - Commands
-        - Another plugin's layer or integration
+        - Another plugin's or mod's layer or integration
         - API
         - Something else
     validations:
