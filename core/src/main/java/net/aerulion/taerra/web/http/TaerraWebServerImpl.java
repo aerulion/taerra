@@ -217,8 +217,10 @@ public final class TaerraWebServerImpl implements TaerraWebServer {
 
   @Override
   public synchronized void restart() {
-    stop();
-    start();
+    if (this.app != null) {
+      stop();
+      start();
+    }
   }
 
   @Override
