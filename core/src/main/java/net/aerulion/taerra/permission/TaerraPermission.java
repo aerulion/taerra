@@ -1,5 +1,8 @@
 package net.aerulion.taerra.permission;
 
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.jetbrains.annotations.NotNull;
 
 public enum TaerraPermission {
@@ -106,6 +109,11 @@ public enum TaerraPermission {
   HIDE("hide", "Hides the player from the map.", Holders.NOBODY),
   ;
 
+  private static final @NotNull Map<String, Holders> HOLDERS =
+      Arrays.stream(values())
+          .collect(
+              Collectors.toUnmodifiableMap(TaerraPermission::node, TaerraPermission::grantedTo));
+
   private final @NotNull String node;
   private final @NotNull String description;
   private final @NotNull Holders grantedTo;
@@ -117,6 +125,10 @@ public enum TaerraPermission {
     this.node = "taerra." + name;
     this.description = description;
     this.grantedTo = grantedTo;
+  }
+
+  public static @NotNull Holders holders(final @NotNull String node) {
+    return HOLDERS.getOrDefault(node, Holders.OPERATORS);
   }
 
   public @NotNull String node() {

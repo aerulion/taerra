@@ -6,7 +6,9 @@ import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.LiveSettings;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.marker.MapMarker;
+import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.platform.Platform;
+import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +66,11 @@ public record MarkerIntegrations(
 
   @Override
   public @NotNull Collection<MapMarker> borders() {
-    return enabled("ChunkyBorder") ? ChunkyBorders.borders() : List.of();
+    return enabled("ChunkyBorder")
+        ? ChunkyBorders.borders(name -> {
+          final @Nullable World world = this.plugin.getServer().getWorld(name);
+          return world == null ? null : PaperWorlds.level(world);
+        })
+        : List.of();
   }
 }

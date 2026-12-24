@@ -61,9 +61,6 @@ dependencies {
     compileOnly(libs.worldguard.libs) { isTransitive = false }
     compileOnly(libs.worldedit.core) { isTransitive = false }
     compileOnly(libs.worldedit.bukkit) { isTransitive = false }
-    compileOnly(libs.chunky.common) { isTransitive = false }
-    compileOnly(libs.chunkyborder.common) { isTransitive = false }
-    compileOnly(libs.luckperms.api)
     compileOnly(libs.towny) { isTransitive = false }
     compileOnly(libs.griefprevention) { isTransitive = false }
     compileOnly(libs.plotsquared.core) { isTransitive = false }

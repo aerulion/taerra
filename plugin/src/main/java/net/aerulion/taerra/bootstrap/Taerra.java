@@ -1,5 +1,6 @@
 package net.aerulion.taerra.bootstrap;
 
+import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -30,6 +31,7 @@ import net.aerulion.taerra.util.Throwables;
 import net.aerulion.taerra.waypoint.WaypointsApiImpl;
 import net.aerulion.taerra.web.player.MapPlayersImpl;
 import net.aerulion.taerra.web.player.PlayerMapPayloadSerializer;
+import net.minecraft.server.level.ServerLevel;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -96,8 +98,10 @@ public final class Taerra extends JavaPlugin {
           new MapPlayersImpl(player ->
               !PlayerMapPayloadSerializer.shouldIncludePlayer(
                   platform, PaperWorlds.player(player)));
-      final @Nullable Predicate<World> chunkyGenerating =
-          plugins.isPluginEnabled("Chunky") ? ChunkyGeneration.start(this) : null;
+      final @NotNull Predicate<ServerLevel> generating =
+          plugins.isPluginEnabled("Chunky")
+              ? ChunkyGeneration.start(platform, level -> level.getWorld().getName())
+              : _ -> false;
 
       final @NotNull MapServer map =
           new MapServer(
@@ -108,19 +112,19 @@ public final class Taerra extends JavaPlugin {
                   this::integrations,
                   new MarkerIntegrations(this, markers, config),
                   player -> mapPlayers.hidden(player.getBukkitEntity()),
-                  chunkyGenerating == null
-                      ? _ -> false
-                      : level -> chunkyGenerating.test(level.getWorld()),
+                  generating,
                   getDataFolder().getParentFile(),
                   this::worldId));
       this.map = map;
       map.start();
 
       if (plugins.isPluginEnabled("LuckPerms")) {
-        LuckPermsGrants.start(this, config, map.sessions());
+        LuckPermsGrants.start(
+            this, config, map.sessions(), uuid -> getServer().getOfflinePlayer(uuid).isOp());
       }
       if (plugins.isPluginEnabled("WorldEdit")) {
-        WorldEditChanges.start(this, map.worldChanges());
+        WorldEditChanges.start(
+            platform, map.worldChanges(), world -> PaperWorlds.level(BukkitAdapter.adapt(world)));
       }
       final @NotNull MarkerIconsImpl icons = new MarkerIconsImpl(this, map.icons());
       new ModChannel(platform, map.handshake()).start(this);

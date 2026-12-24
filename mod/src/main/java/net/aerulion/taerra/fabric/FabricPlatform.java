@@ -26,6 +26,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import me.drex.vanish.api.VanishAPI;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.mod.session.HandshakePayload;
 import net.aerulion.taerra.model.ChunkCoordinate;
@@ -65,6 +66,11 @@ final class FabricPlatform implements Platform {
   private static final int SINGLEPLAYER_UPDATE_SECONDS = 30;
   private static final long TICK_MILLIS = 50L;
   private static final long CLOSE_SECONDS = 5L;
+  private static final boolean VANISH =
+      FabricLoader.getInstance()
+          .getModContainer("vanish")
+          .flatMap(mod -> mod.findPath("me/drex/vanish/api/VanishAPI.class"))
+          .isPresent();
 
   private final @NotNull MinecraftServer server;
   private final @NotNull File dataFolder;
@@ -294,7 +300,7 @@ final class FabricPlatform implements Platform {
 
   @Override
   public boolean vanished(final @NotNull ServerPlayer player) {
-    return false;
+    return VANISH && VanishAPI.isVanished(player);
   }
 
   @Override

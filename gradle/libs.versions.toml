@@ -29,6 +29,8 @@ minecraft = "26.4.1"
 fabric-loader = "0.20.1"
 fabric-api = "0.170.1+26.4.1"
 modmenu = "22.0.0-rc.3"
+vanish-fabric = "1.6.17+26.4-rc-1"
+worldedit-fabric = "7.4.7-beta-01"
 
 [libraries]
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -67,6 +69,8 @@ minecraft = { module = "com.mojang:minecraft", version.ref = "minecraft" }
 fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-loader" }
 fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
 modmenu = { module = "com.terraformersmc:modmenu", version.ref = "modmenu" }
+vanish-fabric = { module = "maven.modrinth:vanish", version.ref = "vanish-fabric" }
+worldedit-fabric = { module = "maven.modrinth:worldedit", version.ref = "worldedit-fabric" }
 google-java-format = { module = "com.google.googlejavaformat:google-java-format", version.ref = "google-java-format" }
 
 [plugins]

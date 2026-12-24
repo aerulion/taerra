@@ -4,14 +4,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.model.WorldKeys;
-import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.world.WorldBorders;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.popcraft.chunky.platform.util.Vector2;
@@ -21,7 +19,7 @@ import org.popcraft.chunky.shape.Shape;
 import org.popcraft.chunkyborder.BorderData;
 import org.popcraft.chunkyborder.ChunkyBorderProvider;
 
-final class ChunkyBorders {
+public final class ChunkyBorders {
 
   private static final double MAX_CURVE_ERROR = 0.5;
   private static final int MIN_ELLIPSE_SEGMENTS = 8;
@@ -30,12 +28,12 @@ final class ChunkyBorders {
     super();
   }
 
-  static @NotNull Collection<MapMarker> borders() {
+  public static @NotNull Collection<MapMarker> borders(
+      final @NotNull Function<String, @Nullable ServerLevel> levels) {
     final @NotNull List<MapMarker> borders = new ArrayList<>();
     for (final @NotNull BorderData data : ChunkyBorderProvider.get().getBorders().values()) {
-      final @Nullable World world = Bukkit.getWorld(data.getWorld());
-      final @Nullable MapMarker border =
-          world == null ? null : marker(PaperWorlds.level(world), data.getBorder());
+      final @Nullable ServerLevel level = levels.apply(data.getWorld());
+      final @Nullable MapMarker border = level == null ? null : marker(level, data.getBorder());
       if (border != null) {
         borders.add(border);
       }

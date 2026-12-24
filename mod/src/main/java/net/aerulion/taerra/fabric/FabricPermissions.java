@@ -1,25 +1,19 @@
 package net.aerulion.taerra.fabric;
 
-import java.util.Arrays;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.UUID;
 import net.aerulion.taerra.permission.TaerraPermission;
 import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.players.NameAndId;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 final class FabricPermissions {
-
-  private static final @NotNull Map<String, TaerraPermission.Holders> HOLDERS =
-      Arrays.stream(TaerraPermission.values())
-          .collect(
-              Collectors.toUnmodifiableMap(TaerraPermission::node, TaerraPermission::grantedTo));
 
   private static final @NotNull Set<String> CHEATS =
       Set.of(TaerraPermission.TELEPORT.node(), TaerraPermission.SEE_FOG.node());
@@ -28,12 +22,16 @@ final class FabricPermissions {
     super();
   }
 
-  private static TaerraPermission.@NotNull Holders holders(final @NotNull String node) {
-    return HOLDERS.getOrDefault(node, TaerraPermission.Holders.OPERATORS);
+  static boolean ownerHas(final @NotNull String node, final boolean cheats) {
+    return TaerraPermission.holders(node) != TaerraPermission.Holders.NOBODY
+        && (cheats || !CHEATS.contains(node));
   }
 
-  static boolean ownerHas(final @NotNull String node, final boolean cheats) {
-    return holders(node) != TaerraPermission.Holders.NOBODY && (cheats || !CHEATS.contains(node));
+  static boolean operator(final @NotNull MinecraftServer server, final @NotNull UUID player) {
+    return server
+        .getProfilePermissions(new NameAndId(player, ""))
+        .level()
+        .isEqualOrHigherThan(PermissionLevel.GAMEMASTERS);
   }
 
   static @Nullable Identifier identifier(final @NotNull String node) {
@@ -55,7 +53,7 @@ final class FabricPermissions {
     }
     final @Nullable Identifier id = identifier(node);
     return id != null
-        && switch (holders(node)) {
+        && switch (TaerraPermission.holders(node)) {
           case EVERYONE -> context.checkPermission(id, true);
           case OPERATORS -> context.checkPermission(id, PermissionLevel.GAMEMASTERS);
           case NOBODY -> context.checkPermission(id, false);

@@ -32,6 +32,10 @@ dependencies {
     compileOnly(libs.adventure.api)
     compileOnly(libs.adventure.plain)
     compileOnly(libs.jetbrains.annotations)
+    compileOnly(libs.worldedit.core) { isTransitive = false }
+    compileOnlyApi(libs.chunky.common) { isTransitive = false }
+    compileOnlyApi(libs.chunkyborder.common) { isTransitive = false }
+    compileOnlyApi(libs.luckperms.api)
     implementation(libs.caffeine)
     implementation(libs.jackson.databind)
     implementation(libs.javalin.core)

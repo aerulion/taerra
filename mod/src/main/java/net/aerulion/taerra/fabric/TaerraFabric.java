@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ClientboundPlayChannelEvents;
@@ -92,7 +93,9 @@ public final class TaerraFabric implements ModInitializer {
             hint -> hint.persistent(Codec.LONG).copyOnDeath());
     PayloadTypeRegistry.clientboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
     PayloadTypeRegistry.serverboundPlay().register(HandshakePayload.TYPE, HandshakePayload.CODEC);
-    ServerLifecycleEvents.SERVER_STARTED.register(TaerraFabric::start);
+    final @NotNull Identifier afterOtherMods = Identifier.fromNamespaceAndPath(MOD_ID, "late");
+    ServerLifecycleEvents.SERVER_STARTED.addPhaseOrdering(Event.DEFAULT_PHASE, afterOtherMods);
+    ServerLifecycleEvents.SERVER_STARTED.register(afterOtherMods, TaerraFabric::start);
     ServerLifecycleEvents.SERVER_STOPPING.register(_ -> stop());
     CommandRegistrationCallback.EVENT.register(
         (dispatcher, _, _) -> with(session -> session.register(dispatcher)));

@@ -4,14 +4,19 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.permission.TaerraPermission;
+import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.web.auth.WebGrants;
 import net.aerulion.taerra.web.auth.WebSessions;
 import net.luckperms.api.LuckPerms;
@@ -25,10 +30,6 @@ import net.luckperms.api.event.sync.SyncType;
 import net.luckperms.api.model.user.User;
 import net.luckperms.api.query.OptionKey;
 import net.luckperms.api.util.Tristate;
-import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.permissions.Permission;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,50 +38,56 @@ public final class LuckPermsGrants {
   private static final long REFRESH_TICKS = 20L;
   private static final @NotNull OptionKey<Boolean> OP = OptionKey.of("op", Boolean.class);
 
-  private final @NotNull Plugin plugin;
+  private final @NotNull Platform platform;
   private final @NotNull TaerraConfig config;
   private final @NotNull WebSessions sessions;
   private final @NotNull LuckPerms luckPerms;
+  private final @NotNull Predicate<UUID> operator;
   private final @NotNull Set<UUID> changed = ConcurrentHashMap.newKeySet();
+  private final @NotNull Queue<User> loaded = new ConcurrentLinkedQueue<>();
   private final @NotNull AtomicBoolean everyone = new AtomicBoolean(true);
 
   private LuckPermsGrants(
-      final @NotNull Plugin plugin,
       final @NotNull TaerraConfig config,
       final @NotNull WebSessions sessions,
-      final @NotNull LuckPerms luckPerms) {
+      final @NotNull LuckPerms luckPerms,
+      final @NotNull Predicate<UUID> operator) {
     super();
-    this.plugin = plugin;
+    this.platform = config.platform();
     this.config = config;
     this.sessions = sessions;
     this.luckPerms = luckPerms;
+    this.operator = operator;
   }
 
   public static void start(
-      final @NotNull Plugin plugin,
+      final @NotNull Object plugin,
       final @NotNull TaerraConfig config,
-      final @NotNull WebSessions sessions) {
+      final @NotNull WebSessions sessions,
+      final @NotNull Predicate<UUID> operator) {
     final @NotNull LuckPerms luckPerms = LuckPermsProvider.get();
     final @NotNull LuckPermsGrants grants =
-        new LuckPermsGrants(plugin, config, sessions, luckPerms);
+        new LuckPermsGrants(config, sessions, luckPerms, operator);
     final @NotNull EventBus events = luckPerms.getEventBus();
     events.subscribe(plugin, NodeMutateEvent.class, grants::onNodes);
     events.subscribe(plugin, PostSyncEvent.class, _ -> grants.everyone.set(true));
     events.subscribe(plugin, PostNetworkSyncEvent.class, grants::onNetworkSync);
-    Bukkit.getScheduler().runTaskTimer(plugin, grants::refresh, REFRESH_TICKS, REFRESH_TICKS);
+    config.platform().repeat(grants::refresh, REFRESH_TICKS, REFRESH_TICKS);
   }
 
   private static boolean has(
       final @NotNull CachedPermissionData data,
-      final @NotNull OfflinePlayer player,
+      final boolean operator,
       final @NotNull String node) {
     final @NotNull Tristate value = data.checkPermission(node);
     if (value != Tristate.UNDEFINED) {
       return value.asBoolean();
     }
-    final @Nullable Permission permission = Bukkit.getPluginManager().getPermission(node);
-    return (permission == null ? Permission.DEFAULT_PERMISSION : permission.getDefault())
-        .getValue(player.isOp());
+    return switch (TaerraPermission.holders(node)) {
+      case EVERYONE -> true;
+      case OPERATORS -> operator;
+      case NOBODY -> false;
+    };
   }
 
   private void onNodes(final @NotNull NodeMutateEvent event) {
@@ -103,7 +110,12 @@ public final class LuckPermsGrants {
     }
   }
 
+  private boolean online(final @NotNull UUID uuid) {
+    return this.platform.server().getPlayerList().getPlayer(uuid) != null;
+  }
+
   private void refresh() {
+    grantLoaded();
     if (this.changed.isEmpty() && !this.everyone.get()) {
       return;
     }
@@ -114,7 +126,7 @@ public final class LuckPermsGrants {
       due.addAll(accounts);
     }
     due.retainAll(accounts);
-    due.removeIf(uuid -> Bukkit.getPlayer(uuid) != null);
+    due.removeIf(this::online);
     if (due.isEmpty()) {
       return;
     }
@@ -123,30 +135,26 @@ public final class LuckPermsGrants {
     CompletableFuture.allOf(loads.toArray(CompletableFuture[]::new))
         .whenComplete((_, error) -> {
           if (error != null) {
-            this.plugin
-                .getLogger()
+            this.platform
+                .logger()
                 .log(Level.WARNING, "Failed to load permissions from LuckPerms", error);
           }
-          if (this.plugin.isEnabled()) {
-            Bukkit.getScheduler()
-                .runTask(
-                    this.plugin,
-                    () ->
-                        grant(
-                            loads.stream()
-                                .filter(load -> !load.isCompletedExceptionally())
-                                .map(CompletableFuture::join)
-                                .toList()));
-          }
+          loads.stream()
+              .filter(load -> !load.isCompletedExceptionally())
+              .map(CompletableFuture::join)
+              .forEach(this.loaded::add);
         });
   }
 
-  private void grant(final @NotNull List<User> users) {
+  private void grantLoaded() {
+    if (this.loaded.isEmpty()) {
+      return;
+    }
     final @NotNull Set<UUID> accounts = this.sessions.accounts();
     final @NotNull Map<UUID, Set<String>> granted = new HashMap<>();
-    for (final @NotNull User user : users) {
+    for (@Nullable User user = this.loaded.poll(); user != null; user = this.loaded.poll()) {
       final @NotNull UUID uuid = user.getUniqueId();
-      if (Bukkit.getPlayer(uuid) == null && accounts.contains(uuid)) {
+      if (!online(uuid) && accounts.contains(uuid)) {
         granted.put(uuid, grants(user));
       }
     }
@@ -154,15 +162,15 @@ public final class LuckPermsGrants {
   }
 
   private @NotNull Set<String> grants(final @NotNull User user) {
-    final @NotNull OfflinePlayer player = Bukkit.getOfflinePlayer(user.getUniqueId());
+    final boolean operator = this.operator.test(user.getUniqueId());
     final @NotNull CachedPermissionData data =
         user.getCachedData()
             .getPermissionData(
                 this.luckPerms.getContextManager().getStaticQueryOptions().toBuilder()
-                    .option(OP, player.isOp())
+                    .option(OP, operator)
                     .build());
     return WebGrants.nodes(this.config)
-        .filter(node -> has(data, player, node))
+        .filter(node -> has(data, operator, node))
         .collect(Collectors.toUnmodifiableSet());
   }
 }

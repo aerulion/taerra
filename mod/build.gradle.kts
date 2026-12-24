@@ -15,7 +15,10 @@ tasks.withType<AbstractArchiveTask>().configureEach {
     archiveVersion = project.extra["jarVersion"] as String
 }
 
-repositories { maven("https://maven.terraformersmc.com/releases/") }
+repositories {
+    maven("https://maven.terraformersmc.com/releases/")
+    maven("https://api.modrinth.com/maven") { mavenContent { includeGroup("maven.modrinth") } }
+}
 
 loom {
     accessWidenerPath = file("src/main/resources/taerra.classtweaker")
@@ -52,6 +55,8 @@ dependencies {
     implementation(libs.fabric.loader)
     implementation(libs.fabric.api)
     compileOnly(libs.modmenu)
+    compileOnly(libs.vanish.fabric)
+    compileOnly(libs.worldedit.fabric)
     localRuntime(libs.modmenu)
     implementation(project(":core"))
     bundledCore(project(":core"))

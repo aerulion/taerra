@@ -3,11 +3,12 @@ package net.aerulion.taerra.integration;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.event.extent.EditSessionEvent;
 import com.sk89q.worldedit.extent.AbstractDelegateExtent;
 import com.sk89q.worldedit.math.BlockVector3;
+import com.sk89q.worldedit.util.eventbus.EventBus;
 import com.sk89q.worldedit.util.eventbus.Subscribe;
+import com.sk89q.worldedit.world.World;
 import com.sk89q.worldedit.world.biome.BiomeType;
 import com.sk89q.worldedit.world.block.BlockStateHolder;
 import it.unimi.dsi.fastutil.longs.Long2LongMap;
@@ -16,28 +17,39 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.aerulion.taerra.model.ChunkCoordinate;
-import net.aerulion.taerra.platform.PaperWorlds;
+import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.rendering.queue.WorldChanges;
 import net.minecraft.core.BlockPos;
-import org.bukkit.World;
-import org.bukkit.plugin.Plugin;
+import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.NotNull;
 
 public final class WorldEditChanges {
 
-  private final @NotNull Plugin plugin;
+  private final @NotNull Platform platform;
   private final @NotNull WorldChanges changes;
-  private final @NotNull Map<World, Long2LongOpenHashMap> columns = new HashMap<>();
+  private final @NotNull Function<World, ServerLevel> levels;
+  private final @NotNull Map<ServerLevel, Long2LongOpenHashMap> columns = new HashMap<>();
 
-  private WorldEditChanges(final @NotNull Plugin plugin, final @NotNull WorldChanges changes) {
+  private WorldEditChanges(
+      final @NotNull Platform platform,
+      final @NotNull WorldChanges changes,
+      final @NotNull Function<World, ServerLevel> levels) {
     super();
-    this.plugin = plugin;
+    this.platform = platform;
     this.changes = changes;
+    this.levels = levels;
   }
 
-  public static void start(final @NotNull Plugin plugin, final @NotNull WorldChanges changes) {
-    WorldEdit.getInstance().getEventBus().register(new WorldEditChanges(plugin, changes));
+  public static Platform.@NotNull Task start(
+      final @NotNull Platform platform,
+      final @NotNull WorldChanges changes,
+      final @NotNull Function<World, ServerLevel> levels) {
+    final @NotNull EventBus events = WorldEdit.getInstance().getEventBus();
+    final @NotNull WorldEditChanges listener = new WorldEditChanges(platform, changes, levels);
+    events.register(listener);
+    return () -> events.unregister(listener);
   }
 
   private static long span(final int lowest, final int highest) {
@@ -54,7 +66,7 @@ public final class WorldEditChanges {
     if (event.getStage() != EditSession.Stage.BEFORE_CHANGE || event.getWorld() == null) {
       return;
     }
-    final @NotNull World world = BukkitAdapter.adapt(event.getWorld());
+    final @NotNull ServerLevel level = this.levels.apply(event.getWorld());
     event.setExtent(
         new AbstractDelegateExtent(event.getExtent()) {
           @Override
@@ -63,7 +75,7 @@ public final class WorldEditChanges {
               throws WorldEditException {
             final boolean changed = super.setBlock(position, block);
             if (changed) {
-              mark(world, position);
+              mark(level, position);
             }
             return changed;
           }
@@ -73,19 +85,20 @@ public final class WorldEditChanges {
               final @NotNull BlockVector3 position, final @NotNull BiomeType biome) {
             final boolean changed = super.setBiome(position, biome);
             if (changed) {
-              mark(world, position);
+              mark(level, position);
             }
             return changed;
           }
         });
   }
 
-  private synchronized void mark(final @NotNull World world, final @NotNull BlockVector3 position) {
+  private synchronized void mark(
+      final @NotNull ServerLevel level, final @NotNull BlockVector3 position) {
     if (this.columns.isEmpty()) {
-      this.plugin.getServer().getScheduler().runTask(this.plugin, this::flush);
+      this.platform.runSync(this::flush);
     }
     this.columns
-        .computeIfAbsent(world, _ -> new Long2LongOpenHashMap())
+        .computeIfAbsent(level, _ -> new Long2LongOpenHashMap())
         .mergeLong(
             ChunkCoordinate.key(position.x(), position.z()),
             span(position.y(), position.y()),
@@ -93,12 +106,12 @@ public final class WorldEditChanges {
   }
 
   private void flush() {
-    final @NotNull Map<World, Long2LongOpenHashMap> taken;
+    final @NotNull Map<ServerLevel, Long2LongOpenHashMap> taken;
     synchronized (this) {
       taken = new HashMap<>(this.columns);
       this.columns.clear();
     }
-    taken.forEach((world, spans) -> {
+    taken.forEach((level, spans) -> {
       final @NotNull List<BlockPos> blocks = new ArrayList<>(spans.size() * 2);
       for (final Long2LongMap.@NotNull Entry entry : spans.long2LongEntrySet()) {
         final int x = ChunkCoordinate.keyX(entry.getLongKey());
@@ -110,7 +123,7 @@ public final class WorldEditChanges {
           blocks.add(new BlockPos(x, lowest, z));
         }
       }
-      this.changes.blocksChanged(PaperWorlds.level(world), blocks);
+      this.changes.blocksChanged(level, blocks);
     });
   }
 }
