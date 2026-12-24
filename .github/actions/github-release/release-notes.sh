@@ -129,6 +129,7 @@ if [ "${audience}" = 'players' ]; then
 fi
 
 entries=''
+breaking=''
 credits=''
 count=0
 while IFS=$'\t' read -r sha name subject; do
@@ -152,6 +153,11 @@ while IFS=$'\t' read -r sha name subject; do
   fi
   section="$(section_of "${type}")"
   entries="${entries}${section}	${line}"$'\n'
+  broken="$(git log -1 --format=%b "${sha}" | sed -n '/^BREAKING CHANGE: /,/^$/p' | tr '\n' ' ' \
+    | sed -E 's/^BREAKING CHANGE: //; s/ +$//')"
+  if [ -n "${broken}" ]; then
+    breaking="${breaking}* ${broken}"$'\n'
+  fi
   if [[ " ${sections} " == *" ${section} "* ]]; then
     credits="${credits}${credit}"$'\n'
   fi
@@ -170,6 +176,9 @@ if [ "${count}" -eq 0 ]; then
   fi
 else
   printf '## What'"'"'s Changed\n'
+  if [ -n "${breaking}" ]; then
+    printf '\n### ⚠️ Breaking Changes\n%s' "${breaking}"
+  fi
   for section in ${sections}; do
     body="$(grep "^${section}	" <<< "${entries}" | cut -f2- || true)"
     if [ -n "${body}" ]; then
