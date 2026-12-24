@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import io.javalin.plugin.bundled.CorsPluginConfig;
+import io.javalin.util.JavalinBindException;
 import jakarta.servlet.DispatcherType;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -188,6 +189,15 @@ public final class TaerraWebServerImpl implements TaerraWebServer {
 
       this.platform.logger().info("Web server listening on " + host + ":" + port);
       this.platform.logger().info("Open the map at http://localhost:" + port);
+    } catch (final JavalinBindException e) {
+      this.platform
+          .logger()
+          .log(
+              Level.SEVERE,
+              "Failed to start the web server: "
+                  + e.getMessage()
+                  + " To use another port, run: taerra config web.port <port>",
+              e);
     } catch (final Exception e) {
       this.platform
           .logger()
