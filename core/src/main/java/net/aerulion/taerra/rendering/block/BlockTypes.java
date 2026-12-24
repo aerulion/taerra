@@ -27,12 +27,7 @@ public final class BlockTypes {
     BY_ID = blocks.toArray(Block[]::new);
     for (int id = 0; id < BY_ID.length; id++) {
       final @NotNull Block block = BY_ID[id];
-      final @NotNull String namespacedKey = name(block);
-      IDS_BY_KEY.put(namespacedKey, id);
-      final int separatorIndex = namespacedKey.indexOf(':');
-      if (separatorIndex >= 0 && separatorIndex < namespacedKey.length() - 1) {
-        IDS_BY_KEY.put(namespacedKey.substring(separatorIndex + 1), id);
-      }
+      IDS_BY_KEY.put(name(block), id);
       IDS.put(block, id);
     }
     AIR = IDS.getInt(Blocks.AIR);
