@@ -7,29 +7,19 @@ import org.jetbrains.annotations.Nullable;
 
 public final class LiveChunkSourceProvider implements ChunkSourceProvider {
 
-  private final @NotNull Map<Long, LiveChunk> snapshots;
-  private final int minHeight;
-  private final int maxHeight;
+  private final @NotNull Map<Long, ColumnSource> chunks;
   private final @NotNull ChunkSourceProvider fallback;
 
   public LiveChunkSourceProvider(
-      final @NotNull Map<Long, LiveChunk> snapshots,
-      final int minHeight,
-      final int maxHeight,
-      final @NotNull ChunkSourceProvider fallback) {
+      final @NotNull Map<Long, ColumnSource> chunks, final @NotNull ChunkSourceProvider fallback) {
     super();
-    this.snapshots = snapshots;
-    this.minHeight = minHeight;
-    this.maxHeight = maxHeight;
+    this.chunks = chunks;
     this.fallback = fallback;
   }
 
   @Override
   public @Nullable ColumnSource sourceForChunk(final int chunkX, final int chunkZ) {
-    final @Nullable LiveChunk snapshot = this.snapshots.get(ChunkCoordinate.key(chunkX, chunkZ));
-    if (snapshot == null) {
-      return this.fallback.sourceForChunk(chunkX, chunkZ);
-    }
-    return ParsedAnvilChunk.fromLive(snapshot, this.minHeight, this.maxHeight);
+    final @Nullable ColumnSource chunk = this.chunks.get(ChunkCoordinate.key(chunkX, chunkZ));
+    return chunk == null ? this.fallback.sourceForChunk(chunkX, chunkZ) : chunk;
   }
 }

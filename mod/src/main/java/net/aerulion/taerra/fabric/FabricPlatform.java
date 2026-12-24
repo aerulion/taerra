@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import me.drex.vanish.api.VanishAPI;
+import net.aerulion.taerra.fabric.mixin.ChunkMapAccessor;
 import net.aerulion.taerra.mod.session.HandshakePayload;
 import net.aerulion.taerra.model.ChunkCoordinate;
 import net.aerulion.taerra.model.WorldKeys;
@@ -247,6 +248,17 @@ final class FabricPlatform implements Platform {
   @Override
   public void runAsync(final @NotNull Runnable task) {
     this.workers.execute(task);
+  }
+
+  @Override
+  public @Nullable ChunkHolder chunkHolder(
+      final @NotNull ServerLevel level, final int chunkX, final int chunkZ) {
+    final @Nullable ChunkHolder holder = Platform.super.chunkHolder(level, chunkX, chunkZ);
+    return holder == null
+        ? ((ChunkMapAccessor) level.getChunkSource().chunkMap)
+            .taerra$pendingUnloads()
+            .get(ChunkPos.pack(chunkX, chunkZ))
+        : holder;
   }
 
   @Override

@@ -51,7 +51,7 @@ public final class ParsedAnvilChunk implements ColumnSource {
     return new ParsedAnvilChunk(minHeight, maxHeight, sections, biomes.fallback());
   }
 
-  static @NotNull ParsedAnvilChunk fromLive(
+  public static @NotNull ParsedAnvilChunk fromLive(
       final @NotNull LiveChunk chunk, final int minHeight, final int maxHeight) {
     final AnvilSection @NotNull [] sections = new AnvilSection[(maxHeight - minHeight) >> 4];
     for (int i = 0; i < sections.length && i < chunk.states().size(); i++) {

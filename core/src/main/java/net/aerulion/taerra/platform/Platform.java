@@ -14,8 +14,10 @@ import net.aerulion.taerra.yaml.YamlFile;
 import net.kyori.adventure.audience.Audience;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -62,6 +64,11 @@ public interface Platform {
 
   @NotNull
   CompletableFuture<?> loadChunk(@NotNull ServerLevel level, int chunkX, int chunkZ);
+
+  default @Nullable ChunkHolder chunkHolder(
+      final @NotNull ServerLevel level, final int chunkX, final int chunkZ) {
+    return level.getChunkSource().chunkMap.getUpdatingChunkIfPresent(ChunkPos.pack(chunkX, chunkZ));
+  }
 
   void registerWebPermissions(@NotNull Map<String, String> descriptions);
 

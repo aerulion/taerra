@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicLong;
 import net.aerulion.taerra.limit.WorldLimits;
 import net.aerulion.taerra.model.ChunkCoordinate;
@@ -30,9 +31,13 @@ import net.aerulion.taerra.rendering.source.ChunkSourceProvider;
 import net.aerulion.taerra.rendering.source.ColumnSource;
 import net.aerulion.taerra.rendering.source.LiveChunk;
 import net.aerulion.taerra.rendering.source.LiveChunkSourceProvider;
+import net.aerulion.taerra.rendering.source.ParsedAnvilChunk;
 import net.aerulion.taerra.rendering.source.RegionFileChunkSourceProvider;
 import net.aerulion.taerra.rendering.style.Fog;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -81,7 +86,7 @@ public final class ChunkColumnsCacheImpl implements ChunkColumnsCache {
     this.regions = regions;
   }
 
-  private static int takeSnapshots(
+  private int takeSnapshots(
       final @NotNull ServerLevel world,
       final @NotNull List<ChunkCoordinate> chunks,
       final int from,
@@ -92,13 +97,44 @@ public final class ChunkColumnsCacheImpl implements ChunkColumnsCache {
         && index - from < CHECKS_PER_TICK
         && (into.isEmpty() || System.nanoTime() - startedAt < SNAPSHOT_BUDGET_NANOS)) {
       final @NotNull ChunkCoordinate chunk = chunks.get(index);
-      final @Nullable LevelChunk loaded = world.getChunkSource().getChunkNow(chunk.x(), chunk.z());
+      final @Nullable LevelChunk loaded = inMemory(world, chunk);
       if (loaded != null) {
         into.put(chunk.toKey(), LiveChunk.capture(loaded));
       }
       index++;
     }
     return index;
+  }
+
+  private @Nullable LevelChunk inMemory(
+      final @NotNull ServerLevel world, final @NotNull ChunkCoordinate chunk) {
+    final @Nullable LevelChunk loaded = world.getChunkSource().getChunkNow(chunk.x(), chunk.z());
+    if (loaded != null) {
+      return loaded;
+    }
+    final @Nullable ChunkHolder leaving = this.platform.chunkHolder(world, chunk.x(), chunk.z());
+    return leaving != null && leaving.getLatestChunk() instanceof final @NotNull LevelChunk latest
+        ? latest
+        : null;
+  }
+
+  private static @Nullable ColumnSource saved(
+      final @NotNull ServerLevel world,
+      final @NotNull RegionFileChunkSourceProvider disk,
+      final @NotNull ChunkCoordinate chunk)
+      throws InterruptedException {
+    try {
+      final @Nullable CompoundTag tag =
+          world
+              .getChunkSource()
+              .chunkMap
+              .read(new ChunkPos(chunk.x(), chunk.z()))
+              .get()
+              .orElse(null);
+      return tag == null ? null : disk.parse(tag);
+    } catch (final ExecutionException | RuntimeException e) {
+      return null;
+    }
   }
 
   int variant(
@@ -313,18 +349,27 @@ public final class ChunkColumnsCacheImpl implements ChunkColumnsCache {
           final int from = next;
           final @NotNull Map<Long, LiveChunk> snapshots = new HashMap<>();
           next = this.platform.callSync(() -> takeSnapshots(world, changed, from, snapshots)).get();
-          final @NotNull LiveChunkSourceProvider live =
-              new LiveChunkSourceProvider(snapshots, world.getMinY(), world.getMaxY() + 1, disk);
+          final @NotNull Map<Long, ColumnSource> loaded = new HashMap<>();
+          snapshots.forEach((key, snapshot) ->
+              loaded.put(
+                  key, ParsedAnvilChunk.fromLive(snapshot, world.getMinY(), world.getMaxY() + 1)));
+          final @NotNull ChunkSourceProvider live = new LiveChunkSourceProvider(loaded, disk);
           for (final @NotNull ChunkCoordinate chunk : changed.subList(from, next)) {
-            if (snapshots.containsKey(chunk.toKey())) {
-              reground(world, disk, live, chunk.x(), chunk.z(), regrounded);
-              sampleAndStore(world, live, chunk.x(), chunk.z());
+            final @Nullable ColumnSource unloaded =
+                loaded.containsKey(chunk.toKey()) ? null : saved(world, disk, chunk);
+            final @NotNull ChunkSourceProvider current =
+                unloaded == null
+                    ? live
+                    : new LiveChunkSourceProvider(Map.of(chunk.toKey(), unloaded), live);
+            if (unloaded != null || loaded.containsKey(chunk.toKey())) {
+              reground(world, disk, current, chunk.x(), chunk.z(), regrounded);
+              sampleAndStore(world, current, chunk.x(), chunk.z());
+              refreshed++;
             } else {
               this.epoch.incrementAndGet();
               this.cache.invalidate(new ChunkKey(WorldKeys.id(world), chunk.x(), chunk.z()));
             }
           }
-          refreshed += snapshots.size();
         }
       } finally {
         for (final @NotNull ChunkCoordinate chunk : changed.subList(next, changed.size())) {

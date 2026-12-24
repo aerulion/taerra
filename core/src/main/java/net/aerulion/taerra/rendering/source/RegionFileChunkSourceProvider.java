@@ -79,7 +79,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
     }
   }
 
-  private @Nullable ParsedAnvilChunk readChunk(final int chunkX, final int chunkZ) {
+  private @Nullable ColumnSource readChunk(final int chunkX, final int chunkZ) {
     final @NotNull RegionCoordinate coordinate = RegionCoordinate.fromChunk(chunkX, chunkZ);
     @Nullable Exception failure = null;
     for (int attempt = 0; attempt < 2; attempt++) {
@@ -105,16 +105,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
           if (fields.getResult() instanceof final @NotNull CompoundTag tag
               && tag.getIntOr("xPos", chunkX) == chunkX
               && tag.getIntOr("zPos", chunkZ) == chunkZ) {
-            final int dataVersion = tag.getIntOr("DataVersion", 0);
-            final @Nullable ChunkFormat format =
-                ChunkFormat.of(dataVersion, this.currentDataVersion);
-            if (format == null) {
-              warnUnsupported(dataVersion);
-              return null;
-            }
-            return isFinished(format.status(tag))
-                ? ParsedAnvilChunk.fromNbt(tag, format, this.biomes, this.minHeight, this.maxHeight)
-                : null;
+            return parse(tag);
           }
         }
       } catch (final Exception e) {
@@ -127,6 +118,18 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
     }
     throw new IllegalStateException(
         "Failed to read chunk " + chunkX + ", " + chunkZ + " of " + this.worldId, failure);
+  }
+
+  public @Nullable ColumnSource parse(final @NotNull CompoundTag tag) {
+    final int dataVersion = tag.getIntOr("DataVersion", 0);
+    final @Nullable ChunkFormat format = ChunkFormat.of(dataVersion, this.currentDataVersion);
+    if (format == null) {
+      warnUnsupported(dataVersion);
+      return null;
+    }
+    return isFinished(format.status(tag))
+        ? ParsedAnvilChunk.fromNbt(tag, format, this.biomes, this.minHeight, this.maxHeight)
+        : null;
   }
 
   private void warnUnsupported(final int dataVersion) {
