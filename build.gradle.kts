@@ -34,7 +34,7 @@ val devDatabases =
 spotless {
     kotlinGradle {
         target("**/*.gradle.kts")
-        targetExclude("**/build/**", "site/**")
+        targetExclude("**/build/**", "**/node_modules/**", "site/**")
         ktfmt(libs.versions.ktfmt.get()).kotlinlangStyle()
     }
     format("webMap") {
