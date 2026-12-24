@@ -99,7 +99,7 @@ public final class PlotSquaredPlots {
       final @NotNull Collection<UUID> players) {
     final @NotNull String names =
         players.stream()
-            .map(player -> Bukkit.getOfflinePlayer(player).getName())
+            .map(PlayerNames::of)
             .filter(Objects::nonNull)
             .sorted(String.CASE_INSENSITIVE_ORDER)
             .collect(Collectors.joining(", "));

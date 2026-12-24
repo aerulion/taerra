@@ -67,7 +67,10 @@ public final class GriefPreventionClaims {
                   PaperWorlds.id(world) + "/" + claim.getID(),
                   PaperWorlds.id(world),
                   box,
-                  claim.isAdminClaim() ? "Administrator" : claim.getOwnerName())
+                  claim.isAdminClaim()
+                      ? "Administrator"
+                      : Objects.requireNonNullElseGet(
+                          PlayerNames.of(claim.getOwnerID()), claim::getOwnerName))
               .withRgb(claim.isAdminClaim() ? ADMIN : PLAYER)
               .withDetails(details(claim)));
     }
@@ -97,7 +100,7 @@ public final class GriefPreventionClaims {
 
   private static @Nullable String name(final @NotNull String trusted) {
     try {
-      return Bukkit.getOfflinePlayer(UUID.fromString(trusted)).getName();
+      return PlayerNames.of(UUID.fromString(trusted));
     } catch (final IllegalArgumentException _) {
       return null;
     }
