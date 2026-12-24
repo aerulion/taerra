@@ -331,21 +331,20 @@ const en = {
                     },
                     {
                         title: 'World borders',
-                        text: "The vanilla world border as a layer, and on Paper ChunkyBorder's borders too."
+                        text: "The vanilla world border and ChunkyBorder's borders as a layer."
                     },
                     {
                         title: 'Chunky',
-                        text: 'Stays out of the way while Chunky generates, then says when a full render is worth it.',
-                        on: ['paper']
+                        text: 'Stays out of the way while Chunky generates, then says when a full render is worth it.'
                     },
                     {
                         title: 'dynmap',
                         text: 'Bring your markers over as waypoints with one command, their icons as the closest built-in ones.'
                     },
                     {
-                        title: 'Vanish plugins',
-                        text: 'Vanished players stay off the map. Only staff you allow still see them.',
-                        on: ['paper']
+                        title: 'Vanish',
+                        text: 'Players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them.',
+                        on: ['paper', 'fabric']
                     },
                     {
                         title: 'An API for your plugins',
@@ -521,7 +520,7 @@ const en = {
             },
             {
                 title: 'Fabric server',
-                text: 'They go through Fabric’s permission API, with a colon after taerra: taerra.waypoint.edit is taerra:waypoint.edit there. Without a permissions mod, the defaults below apply.'
+                text: 'With LuckPerms they have the same names as on Paper, and changes reach the map right away too. Other permissions mods work through Fabric’s permission API, where taerra.waypoint.edit is taerra:waypoint.edit. Without one, the defaults below apply.'
             },
             {
                 title: 'Singleplayer',

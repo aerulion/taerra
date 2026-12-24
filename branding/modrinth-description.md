@@ -56,7 +56,7 @@ Players never need the mod to join a server or to open its map in the browser. W
 - **Teleport from the map.** Logged-in players with permission right-click the map to teleport there.
 - **Waypoints, areas, and lines** in named groups and colors, private ones too, each with an optional description. Players with permission draw, move, and recolor them right on the map, in the browser or in game, with areas traced from selected chunks or clicked point by point, and lines straight or smooth. Every waypoint is a pixel badge in its color with an arrow pointing at the spot, edged in gold if it's a personal one, and an icon on it: 39 built in, any 8 × 8 PNG your staff upload or draw pixel by pixel on the web map or in the mod, or on Paper, icons other plugins add. A layer can give its icon to every waypoint in it without one of its own. The mod shows waypoints as labels in the world itself, icons included.
 - **Waypoints of your own.** Every logged-in player can keep up to 100 waypoints, areas, and lines only they see, in the browser and in game. Without an icon of their own they show a gem, and their areas and lines are dashed, so they never pass for the server's. A list of them, on the web map and in the mod, sorts by name or distance, filters by world, hides single ones from the map, and exports any of them to a JSON file to share or back up, which imports again by adding to yours or replacing them. When you die, a Last Death waypoint marks the spot, replacing the one before. On Paper, other plugins can show players their own markers the same way, like their homes.
-- **Privacy built in.** Invisible players don't appear, and neither does anyone with `taerra.hide`. On Paper, that goes for players hidden by a vanish plugin too. Players in spectator mode are listed like players in an unknown world, without where they are. Staff with `taerra.see.hidden-players` still see them all, marked as hidden, and staff with `taerra.see.fog` see through the fog of every region. Players who turned off server listings in their client show as an anonymous gray dot. Player heads are served by your server, so viewing the map never reveals a visitor's address to Mojang.
+- **Privacy built in.** Invisible players don't appear, and neither does anyone with `taerra.hide`. That goes for players hidden by a vanish plugin too, or by the Vanish mod on Fabric. Players in spectator mode are listed like players in an unknown world, without where they are. Staff with `taerra.see.hidden-players` still see them all, marked as hidden, and staff with `taerra.see.fog` see through the fog of every region. Players who turned off server listings in their client show as an anonymous gray dot. Player heads are served by your server, so viewing the map never reveals a visitor's address to Mojang.
 - **One jar.** No database required, no CDN, and no separate admin panel: everything is configured in game, or on the settings page of the web map and the mod.
 - **A settings page** for staff with `taerra.config`, in the browser and in the mod: which worlds are on the map, their order and names, where each map ends, private worlds, layers and players, the built-in layers, the server name, the join hint, and how the renderer and its caches run. Every change applies right away, without a restart. Several staff can edit at once: the page shows who else has it open, and where, updates live as others save, and when two people changed the same setting, asks which to keep. Each setting shows who changed it last. The web server's port and address stay in game only, so the page can never cut itself off.
 - **Right-click any place** to copy its coordinates, or a link straight to it.
@@ -76,10 +76,10 @@ What is marked *Paper* works on Paper servers only, the rest on Fabric servers a
 - **Towny** *(Paper)*: towns as a layer, each with its mayor, nation and residents.
 - **GriefPrevention** *(Paper)*: claims as a layer, private to staff unless you share it.
 - **PlotSquared** *(Paper)*: claimed plots as a layer, each with its owners and members.
-- **World borders:** the vanilla world border as a layer, and on Paper ChunkyBorder's borders too.
-- **Chunky** *(Paper)*: while Chunky pre-generates a world, TAERRA stays out of its way, then tells you when a full render is worth starting.
+- **World borders:** the vanilla world border and ChunkyBorder's borders as a layer.
+- **Chunky:** while Chunky pre-generates a world, TAERRA stays out of its way, then tells you when a full render is worth starting.
 - **dynmap:** bring your existing markers over as waypoints with `/taerra import dynmap`, each marker set becoming a waypoint group and each icon the closest built-in one.
-- **Vanish plugins** *(Paper)*: vanished players stay off the map. Only staff you allow still see them.
+- **Vanish** *(Paper and Fabric servers)*: players hidden by a vanish plugin, or by the Vanish mod on Fabric, stay off the map. Only staff you allow still see them.
 - **An API for your plugins** *(Paper)*: plugins add their own layers, markers and icons, show each player markers of their own, and react to what happens on the map.
 
 ![Speed](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-speed.png?v=b9d65983)
@@ -173,9 +173,9 @@ Every setting can also be changed in game with `/taerra config`, or on the setti
 | `taerra.layer.<layer>` | op | Seeing a private layer, such as `taerra.layer.worldguard` |
 | `taerra.hide` | nobody | Being hidden from the map |
 
-The web map picks up permission changes while a player is online. With LuckPerms on Paper it picks them up right away for players who are offline too.
+The web map picks up permission changes while a player is online. With LuckPerms it picks them up right away for players who are offline too.
 
-On a Fabric server the permissions go through Fabric's permission API, with a colon after `taerra`: `taerra.waypoint.edit` is `taerra:waypoint.edit` there. Without a permissions mod, the defaults above apply. In singleplayer you have them all, and only teleporting and seeing through fog need cheats.
+On a Fabric server, LuckPerms uses the same names. Other permissions mods work through Fabric's permission API, where `taerra.waypoint.edit` is `taerra:waypoint.edit`. Without a permissions mod, the defaults above apply. In singleplayer you have them all, and only teleporting and seeing through fog need cheats.
 
 ![Requirements](https://raw.githubusercontent.com/aerulion/taerra/main/branding/images/modrinth/section-requirements.png?v=65cae706)
 

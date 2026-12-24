@@ -264,21 +264,20 @@ export const de: Copy = {
                     },
                     {
                         title: 'Weltbarrieren',
-                        text: 'Die Weltbarriere aus Vanilla als Ebene, auf Paper auch die Grenzen von ChunkyBorder.'
+                        text: 'Die Weltbarriere aus Vanilla und die Grenzen von ChunkyBorder als Ebene.'
                     },
                     {
                         title: 'Chunky',
-                        text: 'Hält sich zurück, während Chunky generiert, und sagt dann, wann sich das Rendern der ganzen Welt lohnt.',
-                        on: ['paper']
+                        text: 'Hält sich zurück, während Chunky generiert, und sagt dann, wann sich das Rendern der ganzen Welt lohnt.'
                     },
                     {
                         title: 'dynmap',
                         text: 'Übernimm deine Marker mit einem Befehl als Wegpunkte, samt den passenden eingebauten Symbolen.'
                     },
                     {
-                        title: 'Vanish-Plugins',
-                        text: 'Wer per Vanish versteckt ist, bleibt von der Karte fern. Sehen können sie nur die, denen du es erlaubst.',
-                        on: ['paper']
+                        title: 'Vanish',
+                        text: 'Wer per Vanish-Plugin versteckt ist, oder auf Fabric per Vanish-Mod, bleibt von der Karte fern. Sehen können sie nur die, denen du es erlaubst.',
+                        on: ['paper', 'fabric']
                     },
                     {
                         title: 'Eine API für deine Plugins',
@@ -454,7 +453,7 @@ export const de: Copy = {
             },
             {
                 title: 'Fabric-Server',
-                text: 'Sie laufen über Fabrics Berechtigungs-API, mit einem Doppelpunkt nach taerra: Aus taerra.waypoint.edit wird dort taerra:waypoint.edit. Ohne Berechtigungs-Mod gelten die Standards unten.'
+                text: 'Mit LuckPerms heißen sie wie auf Paper, und Änderungen kommen auch hier sofort auf der Karte an. Andere Berechtigungs-Mods laufen über Fabrics Berechtigungs-API, dort heißt taerra.waypoint.edit taerra:waypoint.edit. Ohne so eine Mod gelten die Standards unten.'
             },
             {
                 title: 'Einzelspieler',
