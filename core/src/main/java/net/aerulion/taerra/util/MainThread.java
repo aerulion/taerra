@@ -11,6 +11,14 @@ public final class MainThread {
     super();
   }
 
+  public static void run(final @NotNull Platform platform, final @NotNull Runnable task) {
+    if (platform.onMainThread()) {
+      task.run();
+    } else {
+      platform.runSync(task);
+    }
+  }
+
   public static <T> @NotNull CompletableFuture<T> supply(
       final @NotNull Platform platform, final @NotNull Supplier<T> task) {
     final @NotNull CompletableFuture<T> result = new CompletableFuture<>();

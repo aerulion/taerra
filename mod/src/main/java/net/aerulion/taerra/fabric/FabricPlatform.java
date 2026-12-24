@@ -27,16 +27,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import me.drex.vanish.api.VanishAPI;
-import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.mod.session.HandshakePayload;
 import net.aerulion.taerra.model.ChunkCoordinate;
 import net.aerulion.taerra.model.WorldKeys;
 import net.aerulion.taerra.platform.ChunkLoads;
-import net.aerulion.taerra.platform.MapEvents;
 import net.aerulion.taerra.platform.Platform;
-import net.aerulion.taerra.region.MapRegion;
 import net.aerulion.taerra.util.Throwables;
-import net.aerulion.taerra.web.auth.WebSessions;
 import net.aerulion.taerra.yaml.YamlFile;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -76,7 +72,6 @@ final class FabricPlatform implements Platform {
   private final @NotNull File dataFolder;
   private final @NotNull YamlFile config;
   private final boolean fresh;
-  private final @NotNull MapEvents events = new NoEvents();
   private final @NotNull List<TickTask> tasks = new CopyOnWriteArrayList<>();
   private final @NotNull ExecutorService workers =
       Executors.newCachedThreadPool(
@@ -232,8 +227,8 @@ final class FabricPlatform implements Platform {
   }
 
   @Override
-  public @NotNull MapEvents events() {
-    return this.events;
+  public boolean installed(final @NotNull String owner) {
+    return FabricLoader.getInstance().isModLoaded(owner);
   }
 
   @Override
@@ -414,42 +409,5 @@ final class FabricPlatform implements Platform {
       this.remaining = this.period - 1L;
       this.task.run();
     }
-  }
-
-  private record NoEvents() implements MapEvents {
-
-    @Override
-    public void waypointCreated(final @NotNull MapMarker waypoint, final @Nullable UUID owner) {}
-
-    @Override
-    public void waypointChanged(
-        final @NotNull MapMarker previous,
-        final @NotNull MapMarker waypoint,
-        final @Nullable UUID owner) {}
-
-    @Override
-    public void waypointDeleted(final @NotNull MapMarker waypoint, final @Nullable UUID owner) {}
-
-    @Override
-    public void regionCreated(final @NotNull MapRegion region) {}
-
-    @Override
-    public void regionChanged(final @NotNull MapRegion previous, final @NotNull MapRegion region) {}
-
-    @Override
-    public void regionDeleted(final @NotNull MapRegion region) {}
-
-    @Override
-    public void regionDiscovered(
-        final @NotNull UUID player, final @NotNull MapRegion region, final boolean entered) {}
-
-    @Override
-    public void regionReset(final @NotNull MapRegion region) {}
-
-    @Override
-    public void loggedIn(final WebSessions.@NotNull Session session, final boolean game) {}
-
-    @Override
-    public void loggedOut(final WebSessions.@NotNull Session session, final boolean game) {}
   }
 }

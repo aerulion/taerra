@@ -2,13 +2,12 @@ package net.aerulion.taerra.api.marker;
 
 import java.util.UUID;
 import java.util.function.Function;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 /**
  * A layer whose markers each player sees only for themselves, like their homes. Get one from {@link
- * MarkerRegistry#playerLayer(Plugin, String, String, boolean, Function)}.
+ * MarkerRegistry#playerLayer(String, String, String, boolean, Function)}.
  *
  * <p>TAERRA holds none of its markers: it asks the layer's function for a player's markers whenever
  * that player, logged in, opens a world's map, so players who are not looking cost nothing. The web
@@ -18,15 +17,16 @@ import org.jetbrains.annotations.NotNull;
 public interface PlayerMarkerLayer {
 
   /**
-   * Returns the plugin that owns this layer.
+   * Returns the id of the plugin or mod that owns this layer.
    *
-   * @return the owning plugin
+   * @return the owner's id, in lower case
    */
   @NotNull
-  Plugin owner();
+  String owner();
 
   /**
-   * Returns this layer's id, unique across all plugins and shared with {@link MarkerLayer} ids.
+   * Returns this layer's id, unique across all plugins and mods and shared with {@link MarkerLayer}
+   * ids.
    *
    * @return the layer's id
    */

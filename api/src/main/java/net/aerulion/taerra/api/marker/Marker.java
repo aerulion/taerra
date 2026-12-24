@@ -2,11 +2,7 @@ package net.aerulion.taerra.api.marker;
 
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.util.BoundingBox;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,41 +11,30 @@ import org.jetbrains.annotations.Nullable;
  * An immutable shape on the map, created with the factories below and added to a {@link
  * MarkerLayer}.
  *
- * <p>Coordinates are block coordinates in the marker's world. Clicking a marker opens a popup with
- * its label, or its id if it has none, its description and its details, all as plain text.
+ * <p>Coordinates are block coordinates in the marker's world, which is named by its key, like
+ * {@code minecraft:overworld}. Clicking a marker opens a popup with its label, or its id if it has
+ * none, its description and its details, all as plain text.
  */
 @ApiStatus.NonExtendable
 public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
 
   /** The color of a new marker, {@code #FFCF3F}. */
-  @NotNull Color DEFAULT_COLOR = Color.fromRGB(0xFFCF3F);
-
-  /**
-   * Creates a point at a location.
-   *
-   * @param id the marker's id, unique within its layer
-   * @param location the point's world and position
-   * @param label the name shown on the map, or {@code null} for none
-   * @return the marker
-   */
-  static @NotNull PointMarker point(
-      final @NotNull String id, final @NotNull Location location, final @Nullable String label) {
-    return point(id, location.getWorld().getKey(), location.toVector(), label);
-  }
+  int DEFAULT_COLOR = 0xFFCF3F;
 
   /**
    * Creates a point.
    *
    * @param id the marker's id, unique within its layer
-   * @param world the key of the point's world
+   * @param world the key of the point's world, like {@code minecraft:overworld}
    * @param position the point's position
    * @param label the name shown on the map, or {@code null} for none
    * @return the marker
+   * @throws IllegalArgumentException if the world is not a key
    */
   static @NotNull PointMarker point(
       final @NotNull String id,
-      final @NotNull NamespacedKey world,
-      final @NotNull Vector position,
+      final @NotNull String world,
+      final @NotNull Position position,
       final @Nullable String label) {
     return new PointMarkerImpl(id, world, position, label, Map.of(), null, DEFAULT_COLOR, null);
   }
@@ -58,16 +43,16 @@ public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
    * Creates a line of straight segments through the given points.
    *
    * @param id the marker's id, unique within its layer
-   * @param world the key of the line's world
+   * @param world the key of the line's world, like {@code minecraft:overworld}
    * @param points the line's points, at least two
    * @param label the name shown on the map, or {@code null} for none
    * @return the marker
-   * @throws IllegalArgumentException if there are fewer than two points
+   * @throws IllegalArgumentException if there are fewer than two points or the world is not a key
    */
   static @NotNull LineMarker line(
       final @NotNull String id,
-      final @NotNull NamespacedKey world,
-      final @NotNull List<Vector> points,
+      final @NotNull String world,
+      final @NotNull List<Position> points,
       final @Nullable String label) {
     return new LineMarkerImpl(id, world, points, false, label, Map.of(), null, DEFAULT_COLOR);
   }
@@ -76,27 +61,34 @@ public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
    * Creates a box-shaped area.
    *
    * @param id the marker's id, unique within its layer
-   * @param world the key of the area's world
-   * @param box the area's bounds
+   * @param world the key of the area's world, like {@code minecraft:overworld}
+   * @param corner one corner of the box
+   * @param opposite the corner opposite to it; the two may be given in any order
    * @param label the name shown on the map, or {@code null} for none
    * @return the marker
+   * @throws IllegalArgumentException if the world is not a key
    */
   static @NotNull AreaMarker cuboid(
       final @NotNull String id,
-      final @NotNull NamespacedKey world,
-      final @NotNull BoundingBox box,
+      final @NotNull String world,
+      final @NotNull Position corner,
+      final @NotNull Position opposite,
       final @Nullable String label) {
+    final double minX = Math.min(corner.x(), opposite.x());
+    final double minZ = Math.min(corner.z(), opposite.z());
+    final double maxX = Math.max(corner.x(), opposite.x());
+    final double maxZ = Math.max(corner.z(), opposite.z());
     return new AreaMarkerImpl(
         id,
         world,
         List.of(
-            new Vector(box.getMinX(), 0, box.getMinZ()),
-            new Vector(box.getMaxX(), 0, box.getMinZ()),
-            new Vector(box.getMaxX(), 0, box.getMaxZ()),
-            new Vector(box.getMinX(), 0, box.getMaxZ())),
+            new Position(minX, 0, minZ),
+            new Position(maxX, 0, minZ),
+            new Position(maxX, 0, maxZ),
+            new Position(minX, 0, maxZ)),
         List.of(),
-        box.getMinY(),
-        box.getMaxY(),
+        Math.min(corner.y(), opposite.y()),
+        Math.max(corner.y(), opposite.y()),
         false,
         label,
         Map.of(),
@@ -108,19 +100,19 @@ public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
    * Creates an area from an outline extruded from {@code minY} to {@code maxY}.
    *
    * @param id the marker's id, unique within its layer
-   * @param world the key of the area's world
+   * @param world the key of the area's world, like {@code minecraft:overworld}
    * @param outline the area's corners in order, at least three; only X and Z are used
    * @param minY the area's bottom
    * @param maxY the area's top
    * @param label the name shown on the map, or {@code null} for none
    * @return the marker
-   * @throws IllegalArgumentException if there are fewer than three corners or {@code maxY} is below
-   *     {@code minY}
+   * @throws IllegalArgumentException if there are fewer than three corners, {@code maxY} is below
+   *     {@code minY} or the world is not a key
    */
   static @NotNull AreaMarker polygon(
       final @NotNull String id,
-      final @NotNull NamespacedKey world,
-      final @NotNull List<Vector> outline,
+      final @NotNull String world,
+      final @NotNull List<Position> outline,
       final double minY,
       final double maxY,
       final @Nullable String label) {
@@ -142,7 +134,7 @@ public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
    * @return the world's key
    */
   @NotNull
-  NamespacedKey world();
+  String world();
 
   /**
    * Returns the name shown on the map.
@@ -171,19 +163,18 @@ public sealed interface Marker permits PointMarker, LineMarker, AreaMarker {
   /**
    * Returns the marker's color.
    *
-   * @return the color
+   * @return the color as {@code 0xRRGGBB}
    */
-  @NotNull
-  Color color();
+  int color();
 
   /**
    * Returns a copy with another color.
    *
-   * @param color the new color; alpha is ignored
+   * @param color the new color as {@code 0xRRGGBB}; alpha is ignored
    * @return the copy
    */
   @NotNull
-  Marker withColor(@NotNull Color color);
+  Marker withColor(int color);
 
   /**
    * Returns a copy with other popup rows, replacing all current ones.

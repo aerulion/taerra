@@ -13,17 +13,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.aerulion.taerra.api.marker.Marker;
-import net.aerulion.taerra.api.marker.MarkerLayer;
-import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.marker.MapLayer;
+import net.aerulion.taerra.marker.MapLayers;
+import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.platform.PaperWorlds;
+import net.minecraft.world.phys.Vec3;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,8 +30,8 @@ public final class WorldGuardRegions {
 
   private static final long SYNC_INTERVAL_TICKS = 200L;
 
-  private static final @NotNull Color UNCLAIMED = Color.fromRGB(0x52A535);
-  private static final @NotNull Color CLAIMED = Color.fromRGB(0xE34A4A);
+  private static final int UNCLAIMED = 0x52A535;
+  private static final int CLAIMED = 0xE34A4A;
 
   private WorldGuardRegions() {
     super();
@@ -40,19 +39,19 @@ public final class WorldGuardRegions {
 
   public static @NotNull BukkitTask start(
       final @NotNull Plugin plugin,
-      final @NotNull MarkerRegistry registry,
+      final @NotNull MapLayers layers,
       final @NotNull TaerraConfig config,
       final boolean shownByDefault) {
-    final @NotNull MarkerLayer layer =
-        registry.layer(plugin, "worldguard", "WorldGuard Regions", shownByDefault);
+    final @NotNull MapLayer layer =
+        layers.layer("worldguard", "WorldGuard Regions", shownByDefault);
     return Bukkit.getScheduler()
         .runTaskTimerAsynchronously(
             plugin, () -> layer.setAll(regions(config)), 20L, SYNC_INTERVAL_TICKS);
   }
 
-  private static @NotNull List<Marker> regions(final @NotNull TaerraConfig config) {
+  private static @NotNull List<MapMarker> regions(final @NotNull TaerraConfig config) {
     final @NotNull ProfileCache profiles = WorldGuard.getInstance().getProfileCache();
-    final @NotNull List<Marker> markers = new ArrayList<>();
+    final @NotNull List<MapMarker> markers = new ArrayList<>();
     for (final @NotNull World world : Bukkit.getWorlds()) {
       if (!config.worldEnabled(PaperWorlds.id(world))) {
         continue;
@@ -74,26 +73,25 @@ public final class WorldGuardRegions {
     return markers;
   }
 
-  private static @NotNull Marker marker(
+  private static @NotNull MapMarker marker(
       final @NotNull World world,
       final @NotNull ProtectedRegion region,
       final @NotNull ProfileCache profiles) {
     final @NotNull BlockVector3 min = region.getMinimumPoint();
     final @NotNull BlockVector3 max = region.getMaximumPoint();
     final @NotNull String id = PaperWorlds.id(world) + "/" + region.getId();
-    final @NotNull List<Vector> outline =
+    final MapMarker.@NotNull Area area =
         region.getType() == RegionType.CUBOID
-            ? List.of(
-                new Vector(min.x(), 0, min.z()),
-                new Vector(max.x() + 1, 0, min.z()),
-                new Vector(max.x() + 1, 0, max.z() + 1),
-                new Vector(min.x(), 0, max.z() + 1))
-            : region.getPoints().stream()
-                .map((BlockVector2 point) -> new Vector(point.x() + .5, 0, point.z() + .5))
-                .toList();
+            ? MapMarker.Area.box(min.x(), min.y(), min.z(), max.x() + 1, max.y() + 1, max.z() + 1)
+            : new MapMarker.Area(
+                region.getPoints().stream()
+                    .map((BlockVector2 point) -> new Vec3(point.x() + .5, 0, point.z() + .5))
+                    .toList(),
+                min.y(),
+                max.y() + 1);
 
-    return Marker.polygon(id, world.getKey(), outline, min.y(), max.y() + 1, region.getId())
-        .withColor(region.getOwners().size() + region.getMembers().size() > 0 ? CLAIMED : UNCLAIMED)
+    return new MapMarker(id, PaperWorlds.id(world), area, region.getId())
+        .withRgb(region.getOwners().size() + region.getMembers().size() > 0 ? CLAIMED : UNCLAIMED)
         .withDetails(details(region, profiles));
   }
 

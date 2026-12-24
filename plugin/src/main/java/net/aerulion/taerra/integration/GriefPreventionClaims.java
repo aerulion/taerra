@@ -10,18 +10,16 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
-import net.aerulion.taerra.api.marker.Marker;
-import net.aerulion.taerra.api.marker.MarkerLayer;
-import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.marker.MapLayer;
+import net.aerulion.taerra.marker.MapLayers;
+import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,8 +27,8 @@ public final class GriefPreventionClaims {
 
   private static final long SYNC_INTERVAL_TICKS = 200L;
 
-  private static final @NotNull Color PLAYER = Color.fromRGB(0xE3A33A);
-  private static final @NotNull Color ADMIN = Color.fromRGB(0xE34A4A);
+  private static final int PLAYER = 0xE3A33A;
+  private static final int ADMIN = 0xE34A4A;
 
   private GriefPreventionClaims() {
     super();
@@ -38,17 +36,17 @@ public final class GriefPreventionClaims {
 
   public static @NotNull BukkitTask start(
       final @NotNull Plugin plugin,
-      final @NotNull MarkerRegistry registry,
+      final @NotNull MapLayers layers,
       final @NotNull TaerraConfig config,
       final boolean shownByDefault) {
-    final @NotNull MarkerLayer layer =
-        registry.layer(plugin, "griefprevention", "GriefPrevention Claims", shownByDefault);
+    final @NotNull MapLayer layer =
+        layers.layer("griefprevention", "GriefPrevention Claims", shownByDefault);
     return Bukkit.getScheduler()
         .runTaskTimer(plugin, () -> layer.setAll(claims(config)), 20L, SYNC_INTERVAL_TICKS);
   }
 
-  private static @NotNull List<Marker> claims(final @NotNull TaerraConfig config) {
-    final @NotNull List<Marker> markers = new ArrayList<>();
+  private static @NotNull List<MapMarker> claims(final @NotNull TaerraConfig config) {
+    final @NotNull List<MapMarker> markers = new ArrayList<>();
     for (final @NotNull Claim claim : GriefPrevention.instance.dataStore.getClaims()) {
       final @NotNull Location lesser = claim.getLesserBoundaryCorner();
       final @NotNull Location greater = claim.getGreaterBoundaryCorner();
@@ -56,8 +54,8 @@ public final class GriefPreventionClaims {
       if (world == null || !config.worldEnabled(PaperWorlds.id(world))) {
         continue;
       }
-      final @NotNull BoundingBox box =
-          new BoundingBox(
+      final MapMarker.@NotNull Area box =
+          MapMarker.Area.box(
               lesser.getBlockX(),
               lesser.getBlockY(),
               lesser.getBlockZ(),
@@ -65,12 +63,12 @@ public final class GriefPreventionClaims {
               world.getMaxHeight(),
               greater.getBlockZ() + 1);
       markers.add(
-          Marker.cuboid(
+          new MapMarker(
                   PaperWorlds.id(world) + "/" + claim.getID(),
-                  world.getKey(),
+                  PaperWorlds.id(world),
                   box,
                   claim.isAdminClaim() ? "Administrator" : claim.getOwnerName())
-              .withColor(claim.isAdminClaim() ? ADMIN : PLAYER)
+              .withRgb(claim.isAdminClaim() ? ADMIN : PLAYER)
               .withDetails(details(claim)));
     }
     return markers;

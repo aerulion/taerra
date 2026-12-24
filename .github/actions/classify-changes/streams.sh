@@ -9,7 +9,7 @@ in_stream() {
     core/src/main/resources/web/fonts/QuinqueFive-Regular.woff2 | core/src/main/resources/web/favicon.ico \
       | core/src/main/resources/web/images/*)
       return 0 ;;
-    core/*) [ "$1" != 'site' ] ;;
+    core/* | api/*) [ "$1" != 'site' ] ;;
     mod/*) [ "$1" = 'mod' ] ;;
     gradle/* | build-logic/* | settings.gradle.kts | build.gradle.kts | gradle.properties | gradlew | gradlew.bat)
       [ "$1" != 'site' ] ;;

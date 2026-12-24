@@ -3,34 +3,27 @@ package net.aerulion.taerra.api.marker;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.bukkit.Color;
-import org.bukkit.NamespacedKey;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 record LineMarkerImpl(
     @NotNull String id,
-    @NotNull NamespacedKey world,
-    @NotNull List<Vector> points,
+    @NotNull String world,
+    @NotNull List<Position> points,
     boolean smooth,
     @Nullable String label,
     @NotNull Map<String, String> details,
     @Nullable String description,
-    @NotNull Color color)
+    int color)
     implements LineMarker {
 
   LineMarkerImpl {
     Objects.requireNonNull(id, "id");
-    Objects.requireNonNull(world, "world");
+    MarkerArguments.key(world);
     points = MarkerArguments.copy(points, 2, "A line");
     details = MarkerArguments.orderedCopy(details);
-    Objects.requireNonNull(color, "color");
-  }
-
-  @Override
-  public @NotNull List<Vector> points() {
-    return MarkerArguments.copy(this.points, 0, "A line");
+    color &= 0xFFFFFF;
   }
 
   @Override
@@ -47,7 +40,7 @@ record LineMarkerImpl(
   }
 
   @Override
-  public @NotNull LineMarker withColor(final @NotNull Color color) {
+  public @NotNull LineMarker withColor(final int color) {
     return new LineMarkerImpl(
         this.id,
         this.world,

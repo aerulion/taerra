@@ -10,8 +10,8 @@ One map, on your server or in singleplayer: in the browser, and in game.
 | Directory      | Part                                                                          |
 |----------------|-------------------------------------------------------------------------------|
 | `core/`        | The map itself: rendering, storage, web map, commands; plain Minecraft classes |
-| `plugin/`      | The Paper plugin around it: listeners, the API, hooks into other plugins      |
-| `api/`         | The API other plugins add markers and layers and report block changes through, and its events |
+| `plugin/`      | The Paper plugin around it: listeners, hooks into other plugins               |
+| `api/`         | The API other plugins and mods add markers and layers and report block changes through, and its events |
 | `mod/`         | The Fabric mod: map screen and minimap, and the map itself on Fabric servers and in singleplayer |
 | `tools/mcdata` | Generates `block_data.json` and `colormaps.json`                              |
 | `branding/`    | Renders the logo and store images from the map tiles                          |
@@ -76,6 +76,7 @@ Every push to `main` releases whichever parts it changed.
 |--------------------|-----------------------------------|--------------|
 | anything else      | plugin jar, API → GitHub Packages | `plugin-<n>` |
 | `mod/`             | mod jar                           | `mod-<n>`    |
+| `core/`, `api/`    | both, API → GitHub Packages       | both         |
 | shared build files | both                              | both         |
 | `site/`            | taerra.dev → GitHub Pages         | moves `site` |
 
@@ -174,8 +175,10 @@ gets no snapshot.
 
 ## API
 
-Released versions are on Maven Central; `pr<n>-…` snapshots and builds not yet on Modrinth are only in GitHub
-Packages, which needs authentication. The plugin ships the API, so depend on it `compileOnly`.
+One API for Paper and Fabric plugins and mods, in plain Java without a type of either: the same code runs on Paper
+servers, Fabric servers and in singleplayer. Released versions are on Maven Central; `pr<n>-…` snapshots and builds not
+yet on Modrinth are only in GitHub Packages, which needs authentication. The plugin and the mod ship the API, so depend
+on it `compileOnly`, and declare a dependency on the plugin `Taerra` or the mod `taerra`.
 
 ``` kotlin
 repositories {
@@ -187,19 +190,46 @@ dependencies {
 }
 ```
 
-TAERRA also fires Bukkit events, in `net.aerulion.taerra.api.event`: a player discovering a region, regions and
-waypoints being created, changed or deleted, web map logins and logouts, and teleports from the map, which a listener
-can cancel. Listen to them like any other event. `TaerraApi.get()` also looks regions up and lets players discover
-them, reads and sets waypoints, guides players to a place, hides players from the map and builds links into it:
+Start at `TaerraApi.onStart`, called when your plugin is enabled or in your mod's initializer. It runs each time TAERRA
+starts, which in singleplayer is once for every world the player opens, and right away if TAERRA already runs. Set up
+your layers, icons and listeners in it, under your plugin's name or your mod's id:
 
 ``` java
-@EventHandler
-public void onDiscover(final RegionDiscoverEvent event) {
-  if (event.region().name().equals("Old Town")) {
-    event.player().getInventory().addItem(new ItemStack(Material.EMERALD, 5));
-  }
-}
+TaerraApi.onStart(api -> {
+  final MarkerLayer shops = api.markers().layer("myshops", "myshops.shops", "Shops");
+  shops.set(
+      Marker.point("market", "minecraft:overworld", new Position(120.5, 64, -30.5), "Market")
+          .withColor(0x52A535));
+
+  api.events().on("myshops", RegionDiscoverEvent.class, event -> {
+    if (event.region().name().equals("Old Town")) {
+      reward(event.player());
+    }
+  });
+});
 ```
+
+The events, in `net.aerulion.taerra.api.event`, tell of a player discovering a region, regions and waypoints being
+created, changed or deleted, web map logins and logouts, and teleports from the map, which a listener can cancel. The
+API also looks regions up and lets players discover them, reads and sets waypoints, guides players to a place, hides
+players from the map and builds links into it.
+
+### Moving from build 88 or older
+
+Up to build 88 the API was for Paper only and used Bukkit's types. Plugins built against it have to be changed and built
+again:
+
+| Before                               | Now                                                                  |
+|--------------------------------------|----------------------------------------------------------------------|
+| `TaerraApi.get()` in `onEnable`      | `TaerraApi.onStart(api -> …)`; `get()` still works while TAERRA runs |
+| `@EventHandler` and `registerEvents` | `api.events().on("myplugin", RegionDiscoverEvent.class, event -> …)` |
+| `Plugin` as the owner                | your plugin's name, `getName()`                                      |
+| `World`, `NamespacedKey`             | the key as text: `world.getKey().asString()`                         |
+| `Location`                           | the world's key and a `Position(x, y, z)`                            |
+| `Vector`, `BoundingBox`              | `Position`, and two opposite corners for `Marker.cuboid`             |
+| `Color`                              | the number: `0x52A535`, or `color.asRGB()`                           |
+| `Player`, `OfflinePlayer`            | the UUID: `player.getUniqueId()`                                     |
+| `blocksChanged(blocks)`              | `blocksChanged(world, positions)`, one call per world                |
 
 ## License
 

@@ -2,9 +2,9 @@ package net.aerulion.taerra.integration;
 
 import java.util.Collection;
 import java.util.List;
-import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.LiveSettings;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.platform.Platform;
@@ -15,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public record MarkerIntegrations(
-    @NotNull Plugin plugin, @NotNull MarkerRegistry markers, @NotNull TaerraConfig config)
+    @NotNull Plugin plugin, @NotNull MapLayers layers, @NotNull TaerraConfig config)
     implements LiveSettings.Integrations {
 
   @Override
@@ -25,13 +25,13 @@ public record MarkerIntegrations(
         switch (layer) {
           case WORLDGUARD ->
               hooked("WorldGuard", "regions show")
-                  ? WorldGuardRegions.start(this.plugin, this.markers, this.config, shown)
+                  ? WorldGuardRegions.start(this.plugin, this.layers, this.config, shown)
                   : null;
           case TOWNY ->
               hooked("Towny", "towns show")
                   ? TownyTowns.start(
                       this.plugin,
-                      this.markers,
+                      this.layers,
                       this.config,
                       shown,
                       this.config
@@ -41,11 +41,11 @@ public record MarkerIntegrations(
                   : null;
           case GRIEFPREVENTION ->
               hooked("GriefPrevention", "claims show")
-                  ? GriefPreventionClaims.start(this.plugin, this.markers, this.config, shown)
+                  ? GriefPreventionClaims.start(this.plugin, this.layers, this.config, shown)
                   : null;
           case PLOTSQUARED ->
               hooked("PlotSquared", "plots show")
-                  ? PlotSquaredPlots.start(this.plugin, this.markers, this.config, shown)
+                  ? PlotSquaredPlots.start(this.plugin, this.layers, this.config, shown)
                   : null;
           case SPAWN, WORLDBORDER, LOADED_CHUNKS -> null;
         };

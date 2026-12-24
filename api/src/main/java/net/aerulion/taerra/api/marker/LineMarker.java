@@ -2,8 +2,7 @@ package net.aerulion.taerra.api.marker;
 
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Color;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -15,10 +14,10 @@ public sealed interface LineMarker extends Marker permits LineMarkerImpl {
   /**
    * Returns the line's points.
    *
-   * @return a copy of the points
+   * @return the points
    */
   @NotNull
-  List<Vector> points();
+  List<Position> points();
 
   /**
    * Returns whether the line is drawn as a smooth curve through its points rather than straight
@@ -39,12 +38,12 @@ public sealed interface LineMarker extends Marker permits LineMarkerImpl {
   /**
    * Returns a copy with another color.
    *
-   * @param color the new color; alpha is ignored
+   * @param color the new color as {@code 0xRRGGBB}; alpha is ignored
    * @return the copy
    */
   @Override
   @NotNull
-  LineMarker withColor(@NotNull Color color);
+  LineMarker withColor(int color);
 
   /**
    * Returns a copy with other popup rows, replacing all current ones.

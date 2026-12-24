@@ -7,6 +7,11 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.aerulion.taerra.api.event.region.RegionChangeEvent;
+import net.aerulion.taerra.api.event.region.RegionCreateEvent;
+import net.aerulion.taerra.api.event.region.RegionDeleteEvent;
+import net.aerulion.taerra.api.event.region.RegionResetEvent;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.model.WorldKeys;
 import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.rendering.RenderService;
@@ -21,17 +26,20 @@ public final class RegionEditor {
   public static final int MAX_CHUNKS = 65536;
 
   private final @NotNull Platform platform;
+  private final @NotNull EventsImpl events;
   private final @NotNull MapRegions regions;
   private final @NotNull RenderService renders;
   private final @NotNull Runnable changed;
 
   public RegionEditor(
       final @NotNull Platform platform,
+      final @NotNull EventsImpl events,
       final @NotNull MapRegions regions,
       final @NotNull RenderService renders,
       final @NotNull Runnable changed) {
     super();
     this.platform = platform;
+    this.events = events;
     this.regions = regions;
     this.renders = renders;
     this.changed = changed;
@@ -96,10 +104,13 @@ public final class RegionEditor {
                         painted);
             final @Nullable Runnable event =
                 previous == null
-                    ? () -> this.platform.events().regionCreated(region)
+                    ? () -> this.events.fire(new RegionCreateEvent(new RegionImpl(region)))
                     : previous.equals(region)
                         ? null
-                        : () -> this.platform.events().regionChanged(previous, region);
+                        : () ->
+                            this.events.fire(
+                                new RegionChangeEvent(
+                                    new RegionImpl(previous), new RegionImpl(region)));
             return apply(
                 world, region, rendered(previous, region), () -> this.regions.put(region), event);
           }
@@ -122,7 +133,7 @@ public final class RegionEditor {
                 region,
                 region.fog().fogged() ? region.chunks() : Set.of(),
                 () -> this.regions.remove(id),
-                () -> this.platform.events().regionDeleted(region));
+                () -> this.events.fire(new RegionDeleteEvent(new RegionImpl(region))));
           }
         });
   }
@@ -135,7 +146,7 @@ public final class RegionEditor {
     final @NotNull MapRegion reset = region.withReset(System.currentTimeMillis());
     this.regions.put(reset);
     this.changed.run();
-    this.platform.events().regionReset(reset);
+    this.events.fire(new RegionResetEvent(new RegionImpl(reset)));
     return true;
   }
 

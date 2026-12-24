@@ -1,11 +1,7 @@
 package net.aerulion.taerra.testing;
 
 import java.io.File;
-import java.lang.reflect.Proxy;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -13,9 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.logging.Logger;
-import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.platform.ChunkLoads;
-import net.aerulion.taerra.platform.MapEvents;
 import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.yaml.YamlFile;
 import net.kyori.adventure.audience.Audience;
@@ -29,18 +23,15 @@ import org.jetbrains.annotations.Nullable;
 
 public final class TestPlatform implements Platform {
 
+  public static final @NotNull String MISSING = "missing";
+
   private final @NotNull File dataFolder;
   private final @NotNull YamlFile config = new YamlFile();
   private final @NotNull Map<String, String> webPermissions = new HashMap<>();
-  private final @NotNull List<String> fired = new ArrayList<>();
 
   public TestPlatform(final @NotNull File dataFolder) {
     super();
     this.dataFolder = dataFolder;
-  }
-
-  public @NotNull List<String> fired() {
-    return this.fired;
   }
 
   public @NotNull Map<String, String> webPermissions() {
@@ -71,25 +62,13 @@ public final class TestPlatform implements Platform {
   }
 
   @Override
-  public @NotNull MapEvents events() {
-    return (MapEvents)
-        Proxy.newProxyInstance(
-            MapEvents.class.getClassLoader(),
-            new Class<?>[] {MapEvents.class},
-            (_, method, args) -> {
-              if (args[Math.max(0, args.length - 2)] instanceof final @NotNull MapMarker waypoint) {
-                final @Nullable Object owner = args[args.length - 1];
-                this.fired.add(
-                    method.getName().replace("waypoint", "").toLowerCase(Locale.ROOT)
-                        + " "
-                        + waypoint.label()
-                        + " "
-                        + (owner == null ? "shared" : owner));
-              } else {
-                this.fired.add(method.getName());
-              }
-              return null;
-            });
+  public boolean onMainThread() {
+    return true;
+  }
+
+  @Override
+  public boolean installed(final @NotNull String owner) {
+    return !owner.equals(MISSING);
   }
 
   @Override

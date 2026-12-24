@@ -2,7 +2,10 @@ package net.aerulion.taerra.world;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.aerulion.taerra.api.Position;
+import net.aerulion.taerra.api.event.web.WebTeleportEvent;
 import net.aerulion.taerra.chat.Messages;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.model.WorldKeys;
 import net.aerulion.taerra.permission.TaerraPermission;
 import net.aerulion.taerra.platform.Platform;
@@ -16,10 +19,12 @@ import org.jetbrains.annotations.Nullable;
 public final class Teleports {
 
   private final @NotNull Platform platform;
+  private final @NotNull EventsImpl events;
 
-  public Teleports(final @NotNull Platform platform) {
+  public Teleports(final @NotNull Platform platform, final @NotNull EventsImpl events) {
     super();
     this.platform = platform;
+    this.events = events;
   }
 
   public @NotNull CompletableFuture<Outcome> teleport(
@@ -47,8 +52,7 @@ public final class Teleports {
               }
               return WorldPositions.clearY(this.platform, world, x, y, z)
                   .thenCompose(feet ->
-                      this.platform
-                          .teleport(player, world, new Vec3(x + .5, feet, z + .5))
+                      move(player, world, new Vec3(x + .5, feet, z + .5))
                           .thenApply(teleported -> {
                             if (teleported && announce) {
                               this.platform
@@ -61,6 +65,19 @@ public final class Teleports {
                           }));
             })
         .exceptionally(_ -> Outcome.FAILED);
+  }
+
+  private @NotNull CompletableFuture<Boolean> move(
+      final @NotNull ServerPlayer player,
+      final @NotNull ServerLevel world,
+      final @NotNull Vec3 to) {
+    final @NotNull WebTeleportEvent event =
+        new WebTeleportEvent(
+            player.getUUID(), WorldKeys.id(world), new Position(to.x(), to.y(), to.z()));
+    this.events.fire(event);
+    return event.isCancelled()
+        ? CompletableFuture.completedFuture(false)
+        : this.platform.teleport(player, world, to);
   }
 
   public enum Outcome {

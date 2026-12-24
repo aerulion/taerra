@@ -500,7 +500,16 @@ public final class WebSessions {
       @Nullable String skin,
       long expires,
       long created,
-      @Nullable Device device) {}
+      @Nullable Device device) {
+
+    public @Nullable String browser() {
+      return this.device == null ? null : this.device.browser();
+    }
+
+    public @Nullable String os() {
+      return this.device == null ? null : this.device.os();
+    }
+  }
 
   public record Active(
       @NotNull String id,

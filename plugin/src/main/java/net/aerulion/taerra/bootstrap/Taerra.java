@@ -6,11 +6,9 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
-import net.aerulion.taerra.api.TaerraApi;
 import net.aerulion.taerra.chat.MapHint;
 import net.aerulion.taerra.command.PaperCommands;
 import net.aerulion.taerra.config.TaerraConfig;
-import net.aerulion.taerra.icon.MarkerIconsImpl;
 import net.aerulion.taerra.integration.ChunkyGeneration;
 import net.aerulion.taerra.integration.LuckPermsGrants;
 import net.aerulion.taerra.integration.MarkerIntegrations;
@@ -18,24 +16,18 @@ import net.aerulion.taerra.integration.WorldEditChanges;
 import net.aerulion.taerra.listener.DeathListener;
 import net.aerulion.taerra.listener.JoinHint;
 import net.aerulion.taerra.listener.ModChannel;
+import net.aerulion.taerra.listener.PluginDisableListener;
 import net.aerulion.taerra.listener.world.WorldChangeListener;
 import net.aerulion.taerra.marker.MapLayers;
-import net.aerulion.taerra.marker.MarkerRegistryImpl;
 import net.aerulion.taerra.permission.PaperPermissions;
 import net.aerulion.taerra.platform.PaperPlatform;
 import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.platform.Platform;
-import net.aerulion.taerra.player.NavigationImpl;
-import net.aerulion.taerra.region.RegionsImpl;
 import net.aerulion.taerra.util.Throwables;
-import net.aerulion.taerra.waypoint.WaypointsApiImpl;
-import net.aerulion.taerra.web.player.MapPlayersImpl;
-import net.aerulion.taerra.web.player.PlayerMapPayloadSerializer;
 import net.minecraft.server.level.ServerLevel;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -93,11 +85,6 @@ public final class Taerra extends JavaPlugin {
       config.registerPermissions();
 
       final @NotNull MapLayers layers = new MapLayers();
-      final @NotNull MarkerRegistryImpl markers = new MarkerRegistryImpl(this, layers);
-      final @NotNull MapPlayersImpl mapPlayers =
-          new MapPlayersImpl(player ->
-              !PlayerMapPayloadSerializer.shouldIncludePlayer(
-                  platform, PaperWorlds.player(player)));
       final @NotNull Predicate<ServerLevel> generating =
           plugins.isPluginEnabled("Chunky")
               ? ChunkyGeneration.start(platform, level -> level.getWorld().getName())
@@ -110,8 +97,7 @@ public final class Taerra extends JavaPlugin {
               new MapServer.Host(
                   getServer().getName() + " " + getServer().getVersion(),
                   this::integrations,
-                  new MarkerIntegrations(this, markers, config),
-                  player -> mapPlayers.hidden(player.getBukkitEntity()),
+                  new MarkerIntegrations(this, layers, config),
                   generating,
                   getDataFolder().getParentFile(),
                   this::worldId));
@@ -126,33 +112,11 @@ public final class Taerra extends JavaPlugin {
         WorldEditChanges.start(
             platform, map.worldChanges(), world -> PaperWorlds.level(BukkitAdapter.adapt(world)));
       }
-      final @NotNull MarkerIconsImpl icons = new MarkerIconsImpl(this, map.icons());
       new ModChannel(platform, map.handshake()).start(this);
       plugins.registerEvents(new JoinHint(this, new MapHint(config, map.webSettings())), this);
-      plugins.registerEvents(markers, this);
-      plugins.registerEvents(icons, this);
-      plugins.registerEvents(mapPlayers, this);
+      plugins.registerEvents(new PluginDisableListener(map), this);
       plugins.registerEvents(new DeathListener(map), this);
       plugins.registerEvents(new WorldChangeListener(map.worldChanges()), this);
-      getServer()
-          .getServicesManager()
-          .register(
-              TaerraApi.class,
-              new TaerraApiImpl(
-                  this,
-                  markers,
-                  icons,
-                  new RegionsImpl(
-                      map.regions(),
-                      map.discoveries(),
-                      (uuid, region) -> map.regionDiscovery().discover(uuid, region, false)),
-                  new WaypointsApiImpl(this, map.waypoints(), map.personalWaypoints()),
-                  new NavigationImpl(map.preferences()),
-                  mapPlayers,
-                  map.webSettings(),
-                  map.worldChanges()),
-              this,
-              ServicePriority.Normal);
       PaperCommands.register(this, map.commands());
 
       final long duration = System.currentTimeMillis() - startTime;

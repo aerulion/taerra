@@ -13,7 +13,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.logging.Level;
+import net.aerulion.taerra.api.event.waypoint.WaypointChangeEvent;
+import net.aerulion.taerra.api.event.waypoint.WaypointCreateEvent;
+import net.aerulion.taerra.api.event.waypoint.WaypointDeleteEvent;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.event.EventsImpl;
+import net.aerulion.taerra.marker.ApiMarkers;
 import net.aerulion.taerra.marker.MapLayer;
 import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MapMarker;
@@ -32,6 +37,7 @@ public final class WaypointsImpl implements Waypoints {
   private static final int DEFAULT_RGB = 0x4FA3E0;
 
   private final @NotNull Platform platform;
+  private final @NotNull EventsImpl events;
   private final @NotNull MapLayers registry;
   private final @NotNull TaerraConfig config;
   private final @NotNull MapLayer layer;
@@ -40,10 +46,12 @@ public final class WaypointsImpl implements Waypoints {
 
   public WaypointsImpl(
       final @NotNull Platform platform,
+      final @NotNull EventsImpl events,
       final @NotNull MapLayers registry,
       final @NotNull TaerraConfig config) {
     super();
     this.platform = platform;
+    this.events = events;
     this.registry = registry;
     this.config = config;
     this.layer = registry.layer(LAYER, "Waypoints");
@@ -224,7 +232,8 @@ public final class WaypointsImpl implements Waypoints {
       return false;
     }
     save();
-    removed.forEach(marker -> this.platform.events().waypointDeleted(marker, null));
+    removed.forEach(
+        marker -> this.events.fire(new WaypointDeleteEvent(ApiMarkers.api(marker), null)));
     return true;
   }
 
@@ -282,10 +291,13 @@ public final class WaypointsImpl implements Waypoints {
     }
     target.set(marker);
     return previous == null
-        ? () -> this.platform.events().waypointCreated(marker, null)
+        ? () -> this.events.fire(new WaypointCreateEvent(ApiMarkers.api(marker), null))
         : previous.equals(marker)
             ? null
-            : () -> this.platform.events().waypointChanged(previous, marker, null);
+            : () ->
+                this.events.fire(
+                    new WaypointChangeEvent(
+                        ApiMarkers.api(previous), ApiMarkers.api(marker), null));
   }
 
   private void fire(final @Nullable Runnable event) {

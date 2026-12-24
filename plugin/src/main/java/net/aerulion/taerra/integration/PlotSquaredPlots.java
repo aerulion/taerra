@@ -13,17 +13,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import net.aerulion.taerra.api.marker.Marker;
-import net.aerulion.taerra.api.marker.MarkerLayer;
-import net.aerulion.taerra.api.marker.MarkerRegistry;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.marker.MapLayer;
+import net.aerulion.taerra.marker.MapLayers;
+import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.platform.PaperWorlds;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,7 +29,7 @@ public final class PlotSquaredPlots {
 
   private static final long SYNC_INTERVAL_TICKS = 200L;
 
-  private static final @NotNull Color PLOT = Color.fromRGB(0x9B6FD6);
+  private static final int PLOT = 0x9B6FD6;
 
   private PlotSquaredPlots() {
     super();
@@ -39,18 +37,18 @@ public final class PlotSquaredPlots {
 
   public static @NotNull BukkitTask start(
       final @NotNull Plugin plugin,
-      final @NotNull MarkerRegistry registry,
+      final @NotNull MapLayers layers,
       final @NotNull TaerraConfig config,
       final boolean shownByDefault) {
-    final @NotNull MarkerLayer layer =
-        registry.layer(plugin, "plotsquared", "PlotSquared Plots", shownByDefault);
+    final @NotNull MapLayer layer =
+        layers.layer("plotsquared", "PlotSquared Plots", shownByDefault);
     return Bukkit.getScheduler()
         .runTaskTimerAsynchronously(
             plugin, () -> layer.setAll(plots(config)), 20L, SYNC_INTERVAL_TICKS);
   }
 
-  private static @NotNull List<Marker> plots(final @NotNull TaerraConfig config) {
-    final @NotNull List<Marker> markers = new ArrayList<>();
+  private static @NotNull List<MapMarker> plots(final @NotNull TaerraConfig config) {
+    final @NotNull List<MapMarker> markers = new ArrayList<>();
     for (final @NotNull PlotArea area : PlotSquared.get().getPlotAreaManager().getAllPlotAreas()) {
       final @Nullable World world = Bukkit.getWorld(area.getWorldName());
       if (world == null || !config.worldEnabled(PaperWorlds.id(world))) {
@@ -68,10 +66,10 @@ public final class PlotSquaredPlots {
           final @NotNull BlockVector3 min = region.getMinimumPoint();
           final @NotNull BlockVector3 max = region.getMaximumPoint();
           markers.add(
-              Marker.cuboid(
+              new MapMarker(
                       area + "/" + plot.getId() + "/" + i++,
-                      world.getKey(),
-                      new BoundingBox(
+                      PaperWorlds.id(world),
+                      MapMarker.Area.box(
                           min.x(),
                           area.getMinBuildHeight(),
                           min.z(),
@@ -79,7 +77,7 @@ public final class PlotSquaredPlots {
                           area.getMaxBuildHeight(),
                           max.z() + 1),
                       label)
-                  .withColor(PLOT)
+                  .withRgb(PLOT)
                   .withDetails(details));
         }
       }

@@ -4,8 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import net.aerulion.taerra.api.event.region.RegionDiscoverEvent;
 import net.aerulion.taerra.chat.Messages;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.model.WorldKeys;
 import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.web.auth.ModHandshake;
@@ -21,6 +23,7 @@ public final class RegionDiscovery {
   private static final long INTERVAL_TICKS = 10L;
 
   private final @NotNull Platform platform;
+  private final @NotNull EventsImpl events;
   private final @NotNull TaerraConfig config;
   private final @NotNull MapRegions regions;
   private final @NotNull RegionDiscoveries discoveries;
@@ -29,6 +32,7 @@ public final class RegionDiscovery {
 
   public RegionDiscovery(
       final @NotNull Platform platform,
+      final @NotNull EventsImpl events,
       final @NotNull TaerraConfig config,
       final @NotNull MapRegions regions,
       final @NotNull RegionDiscoveries discoveries,
@@ -36,6 +40,7 @@ public final class RegionDiscovery {
       final @NotNull BiConsumer<UUID, String> discovered) {
     super();
     this.platform = platform;
+    this.events = events;
     this.config = config;
     this.regions = regions;
     this.discoveries = discoveries;
@@ -90,7 +95,11 @@ public final class RegionDiscovery {
       }
       this.discovered.accept(uuid, region.name());
       if (player != null) {
-        this.platform.events().regionDiscovered(uuid, region, entered);
+        this.events.fire(
+            new RegionDiscoverEvent(
+                uuid,
+                new RegionImpl(region),
+                entered ? RegionDiscoverEvent.Cause.ENTERED : RegionDiscoverEvent.Cause.PLUGIN));
       }
     });
     return true;

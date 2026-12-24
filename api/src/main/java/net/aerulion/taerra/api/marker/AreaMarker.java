@@ -2,8 +2,7 @@ package net.aerulion.taerra.api.marker;
 
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Color;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,19 +20,19 @@ public sealed interface AreaMarker extends Marker permits AreaMarkerImpl {
   /**
    * Returns the area's corners. Only X and Z are used.
    *
-   * @return a copy of the corners
+   * @return the corners
    */
   @NotNull
-  List<Vector> outline();
+  List<Position> outline();
 
   /**
    * Returns the parts cut out of the area, each a ring of corners inside the outline. Only X and Z
    * are used.
    *
-   * @return a copy of the holes, empty for none
+   * @return the holes, empty for none
    */
   @NotNull
-  List<List<Vector>> holes();
+  List<List<Position>> holes();
 
   /**
    * Returns a copy with other holes, replacing all current ones. A hole is left unfilled and drawn
@@ -45,7 +44,7 @@ public sealed interface AreaMarker extends Marker permits AreaMarkerImpl {
    * @throws IllegalArgumentException if a hole has fewer than three corners
    */
   @NotNull
-  AreaMarker withHoles(@NotNull List<List<Vector>> holes);
+  AreaMarker withHoles(@NotNull List<List<Position>> holes);
 
   /**
    * Returns the area's bottom.
@@ -79,12 +78,12 @@ public sealed interface AreaMarker extends Marker permits AreaMarkerImpl {
   /**
    * Returns a copy with another color.
    *
-   * @param color the new color; alpha is ignored
+   * @param color the new color as {@code 0xRRGGBB}; alpha is ignored
    * @return the copy
    */
   @Override
   @NotNull
-  AreaMarker withColor(@NotNull Color color);
+  AreaMarker withColor(int color);
 
   /**
    * Returns a copy with other popup rows, replacing all current ones.

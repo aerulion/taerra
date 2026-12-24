@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
  * navigate to and delete them, and TAERRA keeps them across restarts. A waypoint is a marker whose
  * {@link Marker#label() label} is its name, unique among the shared waypoints and among each
  * player's own, ignoring case; TAERRA gives it its id from that name. Players also draw lines and
- * areas, which you read here too; a plugin sets points.
+ * areas, which you read here too; through the API you set points.
  *
  * <p>Reading is thread safe. Setting and removing must happen on the server thread, and fires the
  * {@link net.aerulion.taerra.api.event.waypoint waypoint events}.

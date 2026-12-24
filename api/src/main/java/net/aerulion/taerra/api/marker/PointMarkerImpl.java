@@ -2,38 +2,34 @@ package net.aerulion.taerra.api.marker;
 
 import java.util.Map;
 import java.util.Objects;
-import org.bukkit.Color;
-import org.bukkit.NamespacedKey;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 record PointMarkerImpl(
     @NotNull String id,
-    @NotNull NamespacedKey world,
-    @NotNull Vector position,
+    @NotNull String world,
+    @NotNull Position position,
     @Nullable String label,
     @NotNull Map<String, String> details,
     @Nullable String description,
-    @NotNull Color color,
-    @Nullable NamespacedKey icon)
+    int color,
+    @Nullable String icon)
     implements PointMarker {
 
   PointMarkerImpl {
     Objects.requireNonNull(id, "id");
-    Objects.requireNonNull(world, "world");
-    position = position.clone();
+    MarkerArguments.key(world);
+    Objects.requireNonNull(position, "position");
+    if (icon != null) {
+      MarkerArguments.key(icon);
+    }
     details = MarkerArguments.orderedCopy(details);
-    Objects.requireNonNull(color, "color");
+    color &= 0xFFFFFF;
   }
 
   @Override
-  public @NotNull Vector position() {
-    return this.position.clone();
-  }
-
-  @Override
-  public @NotNull PointMarker withColor(final @NotNull Color color) {
+  public @NotNull PointMarker withColor(final int color) {
     return new PointMarkerImpl(
         this.id,
         this.world,
@@ -72,7 +68,7 @@ record PointMarkerImpl(
   }
 
   @Override
-  public @NotNull PointMarker withIcon(final @Nullable NamespacedKey icon) {
+  public @NotNull PointMarker withIcon(final @Nullable String icon) {
     return new PointMarkerImpl(
         this.id,
         this.world,

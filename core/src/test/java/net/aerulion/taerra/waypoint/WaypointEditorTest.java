@@ -9,10 +9,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.aerulion.taerra.config.TaerraConfig;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.player.PlayerFiles;
 import net.aerulion.taerra.player.Preferences;
+import net.aerulion.taerra.testing.TestEvents;
 import net.aerulion.taerra.testing.TestPlatform;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +32,7 @@ class WaypointEditorTest {
   @TempDir Path directory;
 
   private TestPlatform platform;
+  private List<String> fired;
   private PersonalWaypoints personal;
   private WaypointsImpl waypoints;
   private WaypointEditor editor;
@@ -54,8 +57,10 @@ class WaypointEditorTest {
             new ConcurrentHashMap<>(),
             new ConcurrentHashMap<>());
     final @NotNull PlayerFiles files = new PlayerFiles(this.platform);
-    this.personal = new PersonalWaypoints(this.platform, registry, files);
-    this.waypoints = new WaypointsImpl(this.platform, registry, config);
+    final @NotNull EventsImpl events = new EventsImpl(this.platform);
+    this.fired = TestEvents.waypoints(events);
+    this.personal = new PersonalWaypoints(this.platform, events, registry, files);
+    this.waypoints = new WaypointsImpl(this.platform, events, registry, config);
     this.editor =
         new WaypointEditor(
             this.platform, config, this.waypoints, this.personal, new Preferences(files));
@@ -122,10 +127,10 @@ class WaypointEditorTest {
       "a personal waypoint moved to the shared ones is created there and deleted for its owner")
   void moveFiresEvents() {
     this.personal.save(ALEX, point(PersonalWaypoints.markerId("Home"), "Home"), null);
-    this.platform.fired().clear();
+    this.fired.clear();
 
     assertEquals(WaypointEditor.Result.SAVED, move("Home", false));
-    assertEquals(List.of("created Home shared", "deleted Home " + ALEX), this.platform.fired());
+    assertEquals(List.of("created Home shared", "deleted Home " + ALEX), this.fired);
   }
 
   @Test
@@ -139,8 +144,7 @@ class WaypointEditorTest {
     this.waypoints.remove("Base");
 
     assertEquals(
-        List.of("created Base shared", "changed Base shared", "deleted Base shared"),
-        this.platform.fired());
+        List.of("created Base shared", "changed Base shared", "deleted Base shared"), this.fired);
   }
 
   @Test

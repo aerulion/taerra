@@ -1,10 +1,8 @@
 package net.aerulion.taerra.api.event.web;
 
+import java.util.UUID;
+import net.aerulion.taerra.api.Position;
 import net.aerulion.taerra.api.event.TaerraEvent;
-import org.bukkit.Location;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
@@ -13,69 +11,74 @@ import org.jetbrains.annotations.NotNull;
  * Cancelling it keeps the player where they are and the map tells them the teleport failed, so a
  * listener can charge for teleports, add a cooldown or block them in combat.
  *
- * <p>The teleport that follows also fires Bukkit's {@link
- * org.bukkit.event.player.PlayerTeleportEvent} with the cause {@code PLUGIN}.
+ * <p>On Paper, the teleport that follows also fires Bukkit's {@code PlayerTeleportEvent} with the
+ * cause {@code PLUGIN}.
  */
-public final class WebTeleportEvent extends TaerraEvent implements Cancellable {
+public final class WebTeleportEvent implements TaerraEvent {
 
-  private static final @NotNull HandlerList HANDLERS = new HandlerList();
-
-  private final @NotNull Player player;
-  private final @NotNull Location to;
+  private final @NotNull UUID player;
+  private final @NotNull String world;
+  private final @NotNull Position to;
   private boolean cancelled;
 
   /**
    * Creates the event.
    *
-   * @param player the player who teleports
+   * @param player the UUID of the player who teleports
+   * @param world the key of the world the player lands in
    * @param to where the player lands
    */
   @ApiStatus.Internal
-  public WebTeleportEvent(final @NotNull Player player, final @NotNull Location to) {
+  public WebTeleportEvent(
+      final @NotNull UUID player, final @NotNull String world, final @NotNull Position to) {
     super();
     this.player = player;
+    this.world = world;
     this.to = to;
   }
 
   /**
    * Returns the player who teleports.
    *
-   * @return the player
+   * @return the player's UUID
    */
-  public @NotNull Player player() {
+  public @NotNull UUID player() {
     return this.player;
+  }
+
+  /**
+   * Returns the world the player lands in.
+   *
+   * @return the world's key
+   */
+  public @NotNull String world() {
+    return this.world;
   }
 
   /**
    * Returns where the player lands.
    *
-   * @return a copy of the destination
+   * @return the destination
    */
-  public @NotNull Location to() {
-    return this.to.clone();
+  public @NotNull Position to() {
+    return this.to;
   }
 
-  @Override
+  /**
+   * Returns whether a listener stopped the teleport.
+   *
+   * @return {@code true} if the player stays where they are
+   */
   public boolean isCancelled() {
     return this.cancelled;
   }
 
-  @Override
+  /**
+   * Stops the teleport, or lets it happen after all.
+   *
+   * @param cancel {@code true} to keep the player where they are
+   */
   public void setCancelled(final boolean cancel) {
     this.cancelled = cancel;
-  }
-
-  /**
-   * Returns the listeners of this event.
-   *
-   * @return the handler list
-   */
-  public static @NotNull HandlerList getHandlerList() {
-    return HANDLERS;
-  }
-
-  @Override
-  public @NotNull HandlerList getHandlers() {
-    return HANDLERS;
   }
 }

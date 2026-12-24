@@ -12,6 +12,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.logging.Level;
+import net.aerulion.taerra.api.ApiProvider;
+import net.aerulion.taerra.api.event.web.WebLoginEvent;
+import net.aerulion.taerra.api.event.web.WebLogoutEvent;
 import net.aerulion.taerra.chat.Messages;
 import net.aerulion.taerra.chat.RenderFeedback;
 import net.aerulion.taerra.command.ConfigSubCommand;
@@ -31,11 +34,15 @@ import net.aerulion.taerra.config.LiveSettings;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.config.WebSettings;
 import net.aerulion.taerra.diagnostics.DebugReport;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.icon.MarkerIconStore;
+import net.aerulion.taerra.icon.MarkerIconsImpl;
 import net.aerulion.taerra.limit.WorldLimits;
 import net.aerulion.taerra.marker.MapLayers;
+import net.aerulion.taerra.marker.MarkerRegistryImpl;
 import net.aerulion.taerra.permission.TaerraPermission;
 import net.aerulion.taerra.platform.Platform;
+import net.aerulion.taerra.player.NavigationImpl;
 import net.aerulion.taerra.player.PlayerFiles;
 import net.aerulion.taerra.player.Preferences;
 import net.aerulion.taerra.region.MapRegions;
@@ -43,6 +50,7 @@ import net.aerulion.taerra.region.RegionDiscoveries;
 import net.aerulion.taerra.region.RegionDiscovery;
 import net.aerulion.taerra.region.RegionEditor;
 import net.aerulion.taerra.region.RegionVisibility;
+import net.aerulion.taerra.region.RegionsImpl;
 import net.aerulion.taerra.rendering.RenderService;
 import net.aerulion.taerra.rendering.block.Fluids;
 import net.aerulion.taerra.rendering.color.BiomeTintMapperImpl;
@@ -76,7 +84,7 @@ import net.aerulion.taerra.util.Throwables;
 import net.aerulion.taerra.waypoint.DynmapImport;
 import net.aerulion.taerra.waypoint.PersonalWaypoints;
 import net.aerulion.taerra.waypoint.WaypointEditor;
-import net.aerulion.taerra.waypoint.Waypoints;
+import net.aerulion.taerra.waypoint.WaypointsApiImpl;
 import net.aerulion.taerra.waypoint.WaypointsImpl;
 import net.aerulion.taerra.web.auth.ModHandshake;
 import net.aerulion.taerra.web.auth.PlayerGrants;
@@ -84,6 +92,7 @@ import net.aerulion.taerra.web.auth.WebSessions;
 import net.aerulion.taerra.web.http.TaerraWebServer;
 import net.aerulion.taerra.web.http.TaerraWebServerImpl;
 import net.aerulion.taerra.web.marker.RegionMarkers;
+import net.aerulion.taerra.web.player.MapPlayersImpl;
 import net.aerulion.taerra.web.player.PlayerPositionBroadcaster;
 import net.aerulion.taerra.web.player.PlayerPositionBroadcasterImpl;
 import net.aerulion.taerra.web.socket.MapWebSocketHandler;
@@ -108,6 +117,7 @@ public final class MapServer {
 
   private final @NotNull Platform platform;
   private final @NotNull Host host;
+  private final @NotNull EventsImpl events;
   private final @NotNull TaerraConfig config;
   private final @NotNull MapLayers layers;
   private final @NotNull WebSettings webSettings;
@@ -138,6 +148,7 @@ public final class MapServer {
   private final @NotNull TaerraWebServer webServer;
   private final @NotNull WorldChanges worldChanges;
   private final @NotNull RegionDiscovery regionDiscovery;
+  private final @NotNull TaerraApiImpl api;
   private @Nullable Translator translations;
 
   public MapServer(
@@ -147,6 +158,7 @@ public final class MapServer {
     final @NotNull Platform platform = config.platform();
     this.platform = platform;
     this.host = host;
+    this.events = new EventsImpl(platform);
     this.config = config;
     this.layers = layers;
     this.webSettings = new WebSettings(platform);
@@ -201,11 +213,12 @@ public final class MapServer {
             config.renderThreads());
 
     this.icons = new MarkerIconStore(platform, layers, new File(platform.dataFolder(), "icons"));
+    final @NotNull MapPlayersImpl mapPlayers = new MapPlayersImpl(platform);
     this.players =
         new PlayerPositionBroadcasterImpl(
-            platform, config, this.webSocket, this.worldLimits, visibility, host.hidden());
-    this.waypoints = new WaypointsImpl(platform, layers, config);
-    this.personalWaypoints = new PersonalWaypoints(platform, layers, this.playerFiles);
+            platform, config, this.webSocket, this.worldLimits, visibility, mapPlayers::hidden);
+    this.waypoints = new WaypointsImpl(platform, this.events, layers, config);
+    this.personalWaypoints = new PersonalWaypoints(platform, this.events, layers, this.playerFiles);
     this.changeBuffer = new ChangeBufferImpl(platform, this.renderQueue, config.updateInterval());
     this.renders =
         new RenderService(
@@ -264,13 +277,14 @@ public final class MapServer {
             this.personalWaypoints,
             this.renders,
             this.renderFeedback,
-            new Teleports(platform),
+            new Teleports(platform, this.events),
             new WaypointEditor(
                 platform, config, this.waypoints, this.personalWaypoints, this.preferences),
             this.configEditor,
             visibility,
             new RegionEditor(
                 platform,
+                this.events,
                 this.regions,
                 this.renders,
                 () -> this.webSocket.broadcast(SocketMessage.REGIONS.json())),
@@ -282,6 +296,7 @@ public final class MapServer {
     this.regionDiscovery =
         new RegionDiscovery(
             platform,
+            this.events,
             config,
             this.regions,
             this.discoveries,
@@ -292,6 +307,21 @@ public final class MapServer {
                     name.isEmpty()
                         ? SocketMessage.REGIONS.json()
                         : SocketMessage.REGIONS.json("discovered", name)));
+    this.api =
+        new TaerraApiImpl(
+            platform,
+            this.events,
+            new MarkerRegistryImpl(platform, layers),
+            new MarkerIconsImpl(platform, this.icons),
+            new RegionsImpl(
+                this.regions,
+                this.discoveries,
+                (uuid, region) -> this.regionDiscovery.discover(uuid, region, false)),
+            new WaypointsApiImpl(platform, this.waypoints, this.personalWaypoints),
+            new NavigationImpl(this.preferences),
+            mapPlayers,
+            this.webSettings,
+            this.worldChanges);
   }
 
   public void start() {
@@ -300,8 +330,11 @@ public final class MapServer {
     this.sessions.load();
     this.sessions.onChange(this.webSocket::revalidate);
     this.sessions.onDevices(uuid -> this.webSocket.sendTo(uuid, SocketMessage.DEVICES.json()));
-    this.sessions.onLogin(this.platform.events()::loggedIn);
-    this.sessions.onLogout(this.platform.events()::loggedOut);
+    this.sessions.onLogin((session, game) ->
+        this.events.fire(new WebLoginEvent(session.uuid(), game, session.browser(), session.os())));
+    this.sessions.onLogout((session, game) ->
+        this.events.fire(
+            new WebLogoutEvent(session.uuid(), game, session.browser(), session.os())));
     PlayerGrants.start(this.platform, this.config, this.sessions);
     this.icons.load();
     this.icons.onChange(() -> this.webSocket.broadcast(SocketMessage.ICONS.json()));
@@ -322,9 +355,12 @@ public final class MapServer {
     this.liveSettings.startLayers();
     this.layers.layer(RegionMarkers.LAYER, RegionMarkers.LABEL);
     this.regionDiscovery.start();
+    ApiProvider.start(this.api, this.platform.logger());
   }
 
   public void stop() {
+    ApiProvider.stop(this.api);
+    this.events.stop();
     step("stop player updates", this.players::stop);
     step("queue world changes", this.changeBuffer::stop);
     step("stop tile updates", this.tileUpdates::stop);
@@ -347,6 +383,10 @@ public final class MapServer {
     if (translations != null) {
       GlobalTranslator.translator().removeSource(translations);
     }
+  }
+
+  public void forget(final @NotNull String owner) {
+    this.api.forget(owner.toLowerCase(Locale.ROOT));
   }
 
   private void step(final @NotNull String step, final @NotNull Runnable action) {
@@ -428,10 +468,6 @@ public final class MapServer {
         Messages.plainInEveryLocale(DEATH));
   }
 
-  public @NotNull TaerraConfig config() {
-    return this.config;
-  }
-
   public @NotNull WebSettings webSettings() {
     return this.webSettings;
   }
@@ -442,34 +478,6 @@ public final class MapServer {
 
   public @NotNull ModHandshake handshake() {
     return this.handshake;
-  }
-
-  public @NotNull MarkerIconStore icons() {
-    return this.icons;
-  }
-
-  public @NotNull MapRegions regions() {
-    return this.regions;
-  }
-
-  public @NotNull RegionDiscoveries discoveries() {
-    return this.discoveries;
-  }
-
-  public @NotNull RegionDiscovery regionDiscovery() {
-    return this.regionDiscovery;
-  }
-
-  public @NotNull Waypoints waypoints() {
-    return this.waypoints;
-  }
-
-  public @NotNull PersonalWaypoints personalWaypoints() {
-    return this.personalWaypoints;
-  }
-
-  public @NotNull Preferences preferences() {
-    return this.preferences;
   }
 
   public @NotNull RenderService renders() {
@@ -484,7 +492,6 @@ public final class MapServer {
       @NotNull String name,
       @NotNull Supplier<String> plugins,
       LiveSettings.@NotNull Integrations integrations,
-      @NotNull Predicate<ServerPlayer> hidden,
       @NotNull Predicate<ServerLevel> generating,
       @NotNull File imports,
       @NotNull Function<String, @Nullable String> worldId) {}

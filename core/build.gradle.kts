@@ -20,15 +20,9 @@ configurations.consumable("pluginBundle") {
     }
 }
 
-configurations.consumable("testSupport") {
-    attributes {
-        attribute(Category.CATEGORY_ATTRIBUTE, objects.named("taerra-test-support"))
-    }
-    outgoing { artifact(tasks.compileTestJava.flatMap { it.destinationDirectory }) }
-}
-
 dependencies {
     minecraft(libs.minecraft)
+    api(project(":api"))
     compileOnly(libs.adventure.api)
     compileOnly(libs.adventure.plain)
     compileOnly(libs.jetbrains.annotations)

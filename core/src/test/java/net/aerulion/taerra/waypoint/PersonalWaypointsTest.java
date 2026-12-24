@@ -9,10 +9,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.aerulion.taerra.event.EventsImpl;
 import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.marker.PlayerLayer;
 import net.aerulion.taerra.player.PlayerFiles;
+import net.aerulion.taerra.testing.TestEvents;
 import net.aerulion.taerra.testing.TestPlatform;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -38,7 +40,8 @@ class PersonalWaypointsTest {
   private static @NotNull PersonalWaypoints waypoints(
       final @NotNull Path directory, final @NotNull MapLayers registry) {
     final @NotNull TestPlatform platform = new TestPlatform(directory.toFile());
-    return new PersonalWaypoints(platform, registry, new PlayerFiles(platform));
+    return new PersonalWaypoints(
+        platform, new EventsImpl(platform), registry, new PlayerFiles(platform));
   }
 
   private static @NotNull Vec3 position(final @NotNull MapMarker marker) {
@@ -50,8 +53,10 @@ class PersonalWaypointsTest {
       "each change to a player's waypoints fires one event, a rename a delete and a create")
   void firesEvents(final @TempDir Path directory) {
     final @NotNull TestPlatform platform = new TestPlatform(directory.toFile());
+    final @NotNull EventsImpl events = new EventsImpl(platform);
+    final @NotNull List<String> fired = TestEvents.waypoints(events);
     final @NotNull PersonalWaypoints waypoints =
-        new PersonalWaypoints(platform, new MapLayers(), new PlayerFiles(platform));
+        new PersonalWaypoints(platform, events, new MapLayers(), new PlayerFiles(platform));
 
     waypoints.save(ALEX, point("Home", 1), null);
     waypoints.save(ALEX, point("Home", 2), "Home");
@@ -67,7 +72,7 @@ class PersonalWaypointsTest {
             "deleted Home " + ALEX,
             "created Base " + ALEX,
             "deleted Base " + ALEX),
-        platform.fired());
+        fired);
   }
 
   @Test

@@ -77,5 +77,22 @@ public record MapMarker(
     public Area(final @NotNull List<Vec3> outline, final double minY, final double maxY) {
       this(outline, List.of(), minY, maxY, false);
     }
+
+    public static @NotNull Area box(
+        final double minX,
+        final double minY,
+        final double minZ,
+        final double maxX,
+        final double maxY,
+        final double maxZ) {
+      return new Area(
+          List.of(
+              new Vec3(minX, 0, minZ),
+              new Vec3(maxX, 0, minZ),
+              new Vec3(maxX, 0, maxZ),
+              new Vec3(minX, 0, maxZ)),
+          minY,
+          maxY);
+    }
   }
 }

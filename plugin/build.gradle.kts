@@ -37,24 +37,12 @@ val bundled =
         }
     }
 
-val coreTestSupport =
-    configurations.create("coreTestSupport") {
-        isCanBeConsumed = false
-        attributes {
-            attribute(Category.CATEGORY_ATTRIBUTE, objects.named("taerra-test-support"))
-        }
-    }
-
 dependencies {
     paperweight.paperDevBundle(libs.versions.paper.get())
-    implementation(project(":api"))
     bundled(project(":api"))
     implementation(project(":core"))
     bundled(project(":core"))
     compileOnly(libs.jetbrains.annotations)
-    coreTestSupport(project(":core"))
-    testImplementation(files(coreTestSupport))
-    testImplementation(libs.junit.launcher)
     runtimeLibraries.forEach { implementation(it) }
 
     compileOnly(libs.worldguard.core) { isTransitive = false }

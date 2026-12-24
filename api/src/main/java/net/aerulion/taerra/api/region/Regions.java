@@ -3,8 +3,7 @@ package net.aerulion.taerra.api.region;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.UUID;
-import org.bukkit.Location;
-import org.bukkit.World;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,11 +28,12 @@ public interface Regions {
   /**
    * Returns the regions of one world.
    *
-   * @param world the world
+   * @param world the world's key
    * @return the world's regions, in no particular order
+   * @throws IllegalArgumentException if the world is not a key like {@code minecraft:overworld}
    */
   @NotNull
-  Collection<Region> in(@NotNull World world);
+  Collection<Region> in(@NotNull String world);
 
   /**
    * Returns the region with the given id.
@@ -45,13 +45,15 @@ public interface Regions {
   Region get(@NotNull UUID id);
 
   /**
-   * Returns the region a location lies in.
+   * Returns the region a place lies in.
    *
-   * @param location the location
-   * @return the region, or {@code null} if the location is in none
+   * @param world the key of the place's world
+   * @param position the place
+   * @return the region, or {@code null} if the place is in none
+   * @throws IllegalArgumentException if the world is not a key like {@code minecraft:overworld}
    */
   @Nullable
-  Region at(@NotNull Location location);
+  Region at(@NotNull String world, @NotNull Position position);
 
   /**
    * Returns whether a player discovered a region since its discoveries were last reset. A region is

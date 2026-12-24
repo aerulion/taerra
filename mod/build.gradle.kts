@@ -26,12 +26,13 @@ loom {
         register("taerra") {
             sourceSet(sourceSets.main.get())
             sourceSet("main", project(":core"))
+            dependency(dependencies.create(project(":api")))
         }
     }
 }
 
-val bundledCore =
-    configurations.create("bundledCore") {
+val bundled =
+    configurations.create("bundled") {
         isCanBeConsumed = false
         attributes {
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named("taerra-plugin-bundle"))
@@ -59,7 +60,8 @@ dependencies {
     compileOnly(libs.worldedit.fabric)
     localRuntime(libs.modmenu)
     implementation(project(":core"))
-    bundledCore(project(":core"))
+    bundled(project(":api"))
+    bundled(project(":core"))
     implementation(libs.adventure.api)
     implementation(libs.adventure.plain)
     implementation(libs.adventure.gson)
@@ -80,7 +82,7 @@ configurations.named("include") {
     )
 }
 
-tasks.jar { from(bundledCore) }
+tasks.jar { from(bundled) }
 
 tasks.test {
     inputs

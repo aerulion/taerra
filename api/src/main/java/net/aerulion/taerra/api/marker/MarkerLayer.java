@@ -1,14 +1,13 @@
 package net.aerulion.taerra.api.marker;
 
 import java.util.Collection;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Markers viewers switch on and off together, keyed by {@link Marker#id()}. Get one from {@link
- * MarkerRegistry#layer(Plugin, String, String, boolean)}.
+ * MarkerRegistry#layer(String, String, String, boolean)}.
  *
  * <p>One layer holds markers of any number of worlds; each world's map shows those on it. All
  * methods are thread safe.
@@ -17,15 +16,15 @@ import org.jetbrains.annotations.Nullable;
 public interface MarkerLayer {
 
   /**
-   * Returns the plugin that owns this layer.
+   * Returns the id of the plugin or mod that owns this layer.
    *
-   * @return the owning plugin
+   * @return the owner's id, in lower case
    */
   @NotNull
-  Plugin owner();
+  String owner();
 
   /**
-   * Returns this layer's id, unique across all plugins.
+   * Returns this layer's id, unique across all plugins and mods.
    *
    * @return the layer's id
    */

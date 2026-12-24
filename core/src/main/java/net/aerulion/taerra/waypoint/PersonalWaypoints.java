@@ -11,11 +11,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import net.aerulion.taerra.api.event.waypoint.WaypointChangeEvent;
+import net.aerulion.taerra.api.event.waypoint.WaypointCreateEvent;
+import net.aerulion.taerra.api.event.waypoint.WaypointDeleteEvent;
+import net.aerulion.taerra.event.EventsImpl;
+import net.aerulion.taerra.marker.ApiMarkers;
 import net.aerulion.taerra.marker.MapLayers;
 import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.marker.PlayerLayer;
 import net.aerulion.taerra.model.WorldKeys;
-import net.aerulion.taerra.platform.MapEvents;
 import net.aerulion.taerra.platform.Platform;
 import net.aerulion.taerra.player.PlayerFiles;
 import net.aerulion.taerra.util.Keys;
@@ -33,15 +37,18 @@ public final class PersonalWaypoints {
   private static final int DEATH_RGB = 0xE34A4A;
 
   private final @NotNull Platform platform;
+  private final @NotNull EventsImpl events;
   private final @NotNull PlayerFiles files;
   private final @NotNull PlayerLayer layer;
 
   public PersonalWaypoints(
       final @NotNull Platform platform,
+      final @NotNull EventsImpl events,
       final @NotNull MapLayers registry,
       final @NotNull PlayerFiles files) {
     super();
     this.platform = platform;
+    this.events = events;
     this.files = files;
     this.layer = registry.playerLayer(LAYER, "My waypoints", true, this::markers, platform::logger);
   }
@@ -185,18 +192,17 @@ public final class PersonalWaypoints {
     this.layer.refresh(player);
     final @NotNull Map<String, MapMarker> after = new LinkedHashMap<>();
     saved.forEach(now -> after.put(now.marker().id(), now.marker()));
-    final @NotNull MapEvents events = this.platform.events();
     before.forEach((id, was) -> {
       if (!after.containsKey(id)) {
-        events.waypointDeleted(was, player);
+        this.events.fire(new WaypointDeleteEvent(ApiMarkers.api(was), player));
       }
     });
     after.forEach((id, now) -> {
       final @Nullable MapMarker was = before.get(id);
       if (was == null) {
-        events.waypointCreated(now, player);
+        this.events.fire(new WaypointCreateEvent(ApiMarkers.api(now), player));
       } else if (!was.equals(now)) {
-        events.waypointChanged(was, now, player);
+        this.events.fire(new WaypointChangeEvent(ApiMarkers.api(was), ApiMarkers.api(now), player));
       }
     });
     return true;

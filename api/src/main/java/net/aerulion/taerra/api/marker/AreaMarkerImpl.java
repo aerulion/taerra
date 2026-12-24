@@ -3,50 +3,38 @@ package net.aerulion.taerra.api.marker;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.bukkit.Color;
-import org.bukkit.NamespacedKey;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 record AreaMarkerImpl(
     @NotNull String id,
-    @NotNull NamespacedKey world,
-    @NotNull List<Vector> outline,
-    @NotNull List<List<Vector>> holes,
+    @NotNull String world,
+    @NotNull List<Position> outline,
+    @NotNull List<List<Position>> holes,
     double minY,
     double maxY,
     boolean hollow,
     @Nullable String label,
     @NotNull Map<String, String> details,
     @Nullable String description,
-    @NotNull Color color)
+    int color)
     implements AreaMarker {
 
   AreaMarkerImpl {
     Objects.requireNonNull(id, "id");
-    Objects.requireNonNull(world, "world");
+    MarkerArguments.key(world);
     outline = MarkerArguments.copy(outline, 3, "An area");
     holes = holes.stream().map(hole -> MarkerArguments.copy(hole, 3, "A hole")).toList();
     if (maxY < minY) {
       throw new IllegalArgumentException("maxY " + maxY + " is below minY " + minY);
     }
     details = MarkerArguments.orderedCopy(details);
-    Objects.requireNonNull(color, "color");
+    color &= 0xFFFFFF;
   }
 
   @Override
-  public @NotNull List<Vector> outline() {
-    return MarkerArguments.copy(this.outline, 0, "An area");
-  }
-
-  @Override
-  public @NotNull List<List<Vector>> holes() {
-    return this.holes.stream().map(hole -> MarkerArguments.copy(hole, 0, "A hole")).toList();
-  }
-
-  @Override
-  public @NotNull AreaMarker withHoles(final @NotNull List<List<Vector>> holes) {
+  public @NotNull AreaMarker withHoles(final @NotNull List<List<Position>> holes) {
     return new AreaMarkerImpl(
         this.id,
         this.world,
@@ -78,7 +66,7 @@ record AreaMarkerImpl(
   }
 
   @Override
-  public @NotNull AreaMarker withColor(final @NotNull Color color) {
+  public @NotNull AreaMarker withColor(final int color) {
     return new AreaMarkerImpl(
         this.id,
         this.world,

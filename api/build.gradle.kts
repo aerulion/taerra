@@ -10,7 +10,6 @@ base {
 }
 
 dependencies {
-    compileOnly(libs.paper.api)
     compileOnlyApi(libs.jetbrains.annotations)
 }
 
@@ -31,10 +30,6 @@ configurations.consumable("pluginBundle") {
 
 tasks.javadoc {
     (options as StandardJavadocDocletOptions).apply {
-        links(
-            "https://jd.papermc.io/paper/${libs.versions.paper.get().substringBefore(".build")}/",
-            "https://jd.papermc.io/adventure/${libs.versions.adventure.get()}/",
-        )
         addBooleanOption("Xdoclint:all", true)
         addBooleanOption("quiet", true)
     }
@@ -48,7 +43,7 @@ publishing {
             pom {
                 name = "TAERRA API"
                 description =
-                    "API for adding markers and layers to the TAERRA web map, and its events."
+                    "API for adding markers and layers to the TAERRA map on Paper and Fabric, and its events."
                 url = "https://taerra.dev"
                 licenses {
                     license {

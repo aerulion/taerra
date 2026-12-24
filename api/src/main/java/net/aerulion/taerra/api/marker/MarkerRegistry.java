@@ -3,7 +3,6 @@ package net.aerulion.taerra.api.marker;
 import java.util.Collection;
 import java.util.UUID;
 import java.util.function.Function;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,8 +10,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The map's marker layers. Get it from {@link net.aerulion.taerra.api.TaerraApi#markers()}.
  *
- * <p>A layer belongs to the plugin that created it and is removed with all its markers when that
- * plugin disables. All methods are thread safe.
+ * <p>A layer belongs to the plugin or mod that created it. It is removed with all its markers when
+ * that plugin is disabled, and when TAERRA stops, so create your layers in {@link
+ * net.aerulion.taerra.api.TaerraApi#onStart}. All methods are thread safe.
  */
 @ApiStatus.NonExtendable
 public interface MarkerRegistry {
@@ -20,37 +20,39 @@ public interface MarkerRegistry {
   /**
    * Returns the layer with the given id, creating it if there is none.
    *
-   * <p>Ids are unique across all plugins, so prefix them with your plugin's name, like {@code
+   * <p>Ids are unique across all plugins and mods, so prefix them with your own, like {@code
    * myplugin.claims}. TAERRA's own layers are {@code worldguard}, {@code towny}, {@code
    * griefprevention}, {@code plotsquared}, {@code worldborder}, {@code chunks}, {@code waypoints}
    * and {@code waypoints.*}. Server owners can make a layer private with {@code /taerra config
    * layer <id> private}; only logged-in viewers with {@code taerra.layer.<id>} see it then, any
    * colon in the id replaced by a dot.
    *
-   * @param owner the plugin that owns the layer
+   * @param owner your plugin's name or your mod's id
    * @param id the layer's id
    * @param label the name shown in the layer list; ignored if the layer exists
    * @param shownByDefault whether the layer is on for viewers who have not toggled it; ignored if
    *     the layer exists
    * @return the layer
-   * @throws IllegalArgumentException if another plugin owns a layer with this id
+   * @throws IllegalArgumentException if another plugin or mod owns a layer with this id, or yours
+   *     is not installed
    */
   @NotNull
   MarkerLayer layer(
-      @NotNull Plugin owner, @NotNull String id, @NotNull String label, boolean shownByDefault);
+      @NotNull String owner, @NotNull String id, @NotNull String label, boolean shownByDefault);
 
   /**
    * Returns the layer with the given id, creating it shown by default if there is none.
    *
-   * @param owner the plugin that owns the layer
+   * @param owner your plugin's name or your mod's id
    * @param id the layer's id
    * @param label the name shown in the layer list; ignored if the layer exists
    * @return the layer
-   * @throws IllegalArgumentException if another plugin owns a layer with this id
-   * @see #layer(Plugin, String, String, boolean)
+   * @throws IllegalArgumentException if another plugin or mod owns a layer with this id, or yours
+   *     is not installed
+   * @see #layer(String, String, String, boolean)
    */
   default @NotNull MarkerLayer layer(
-      final @NotNull Plugin owner, final @NotNull String id, final @NotNull String label) {
+      final @NotNull String owner, final @NotNull String id, final @NotNull String label) {
     return layer(owner, id, label, true);
   }
 
@@ -64,23 +66,23 @@ public interface MarkerRegistry {
    * any world; TAERRA shows those of the world being viewed. Call {@link
    * PlayerMarkerLayer#refresh(UUID)} after a player's markers change.
    *
-   * <p>Ids share one namespace with {@link #layer(Plugin, String, String, boolean)}. TAERRA's own
+   * <p>Ids share one namespace with {@link #layer(String, String, String, boolean)}. TAERRA's own
    * player layer is {@code personal}, the waypoints players place for themselves. Private layers
    * work as there.
    *
-   * @param owner the plugin that owns the layer
+   * @param owner your plugin's name or your mod's id
    * @param id the layer's id
    * @param label the name shown in the layer list; ignored if the layer exists
    * @param shownByDefault whether the layer is on for viewers who have not toggled it; ignored if
    *     the layer exists
    * @param markers the markers a player sees, by their UUID; ignored if the layer exists
    * @return the layer
-   * @throws IllegalArgumentException if another plugin owns a layer with this id, or a {@link
-   *     MarkerLayer} has it
+   * @throws IllegalArgumentException if another plugin or mod owns a layer with this id, a {@link
+   *     MarkerLayer} has it, or your plugin or mod is not installed
    */
   @NotNull
   PlayerMarkerLayer playerLayer(
-      @NotNull Plugin owner,
+      @NotNull String owner,
       @NotNull String id,
       @NotNull String label,
       boolean shownByDefault,
@@ -104,8 +106,8 @@ public interface MarkerRegistry {
   Collection<MarkerLayer> layers();
 
   /**
-   * Removes the layer or player layer with the given id and all its markers, whichever plugin owns
-   * it. Does nothing if there is none.
+   * Removes the layer or player layer with the given id and all its markers, whoever owns it. Does
+   * nothing if there is none.
    *
    * @param id the layer's id
    */

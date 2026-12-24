@@ -1,6 +1,7 @@
 package net.aerulion.taerra.platform;
 
 import java.io.File;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -39,8 +40,19 @@ public interface Platform {
   @NotNull
   MinecraftServer server();
 
-  @NotNull
-  MapEvents events();
+  default boolean onMainThread() {
+    return server().isSameThread();
+  }
+
+  boolean installed(@NotNull String owner);
+
+  default @NotNull String owner(final @NotNull String name) {
+    final @NotNull String owner = name.toLowerCase(Locale.ROOT);
+    if (!installed(owner)) {
+      throw new IllegalArgumentException("No plugin or mod " + name + " is installed");
+    }
+    return owner;
+  }
 
   <T> @NotNull Future<T> callSync(@NotNull Callable<T> task);
 

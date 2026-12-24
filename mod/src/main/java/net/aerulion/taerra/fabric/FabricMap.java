@@ -19,7 +19,6 @@ import net.aerulion.taerra.marker.MapMarker;
 import net.aerulion.taerra.model.ChunkCoordinate;
 import net.aerulion.taerra.model.WorldKeys;
 import net.aerulion.taerra.platform.Platform;
-import net.aerulion.taerra.web.player.PlayerMapPayloadSerializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -51,7 +50,6 @@ record FabricMap(
                 "Fabric " + server.getServerVersion(),
                 FabricMap::integrations,
                 new Integrations(server),
-                player -> !PlayerMapPayloadSerializer.shouldIncludePlayer(platform, player),
                 loaded("chunky") ? ChunkyGeneration.start(platform, WorldKeys::id) : _ -> false,
                 FabricLoader.getInstance().getGameDir().toFile(),
                 name -> worldId(server, name)));

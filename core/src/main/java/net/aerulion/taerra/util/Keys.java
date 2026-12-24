@@ -18,6 +18,13 @@ public final class Keys {
     return parsed == null ? null : parsed.toString();
   }
 
+  public static @NotNull String require(final @NotNull String key) {
+    if (!key.equals(of(key))) {
+      throw new IllegalArgumentException("Not a key like minecraft:overworld: " + key);
+    }
+    return key;
+  }
+
   public static @NotNull String builtInIcon(final @NotNull String name) {
     return "taerra:" + name;
   }

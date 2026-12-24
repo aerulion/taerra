@@ -1,9 +1,7 @@
 package net.aerulion.taerra.api.region;
 
 import java.util.UUID;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,18 +34,17 @@ public interface Region {
   /**
    * Returns the key of the world this region lies in.
    *
-   * @return the world's key
+   * @return the world's key, like {@code minecraft:overworld}
    */
   @NotNull
-  NamespacedKey world();
+  String world();
 
   /**
    * Returns the color of the region's outline and fill.
    *
-   * @return the region's color
+   * @return the region's color as {@code 0xRRGGBB}
    */
-  @NotNull
-  Color color();
+  int color();
 
   /**
    * Returns how the region looks to players who have not discovered it.
@@ -74,10 +71,11 @@ public interface Region {
   boolean contains(int chunkX, int chunkZ);
 
   /**
-   * Returns whether a location lies in this region.
+   * Returns whether a place lies in this region.
    *
-   * @param location the location
-   * @return {@code true} if the location is in this region's world and one of its chunks
+   * @param world the key of the place's world
+   * @param position the place
+   * @return {@code true} if the place is in this region's world and one of its chunks
    */
-  boolean contains(@NotNull Location location);
+  boolean contains(@NotNull String world, @NotNull Position position);
 }

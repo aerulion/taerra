@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +17,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import net.aerulion.taerra.api.event.web.WebTeleportEvent;
 import net.aerulion.taerra.config.TaerraConfig;
 import net.aerulion.taerra.model.ChunkCoordinate;
 import net.aerulion.taerra.web.auth.ModHandshake;
@@ -50,14 +50,12 @@ public final class PaperPlatform implements Platform {
   private final @NotNull Plugin plugin;
   private final @NotNull File configFile;
   private final @NotNull YamlFile config;
-  private final @NotNull MapEvents events;
 
   public PaperPlatform(final @NotNull Plugin plugin) {
     super();
     this.plugin = plugin;
     this.configFile = new File(plugin.getDataFolder(), CONFIG);
     this.config = YamlFile.load(this.configFile, shippedConfig(plugin));
-    this.events = new PaperEvents(plugin);
   }
 
   private static @NotNull String shippedConfig(final @NotNull Plugin plugin) {
@@ -101,8 +99,10 @@ public final class PaperPlatform implements Platform {
   }
 
   @Override
-  public @NotNull MapEvents events() {
-    return this.events;
+  public boolean installed(final @NotNull String owner) {
+    return Arrays.stream(this.plugin.getServer().getPluginManager().getPlugins())
+        .anyMatch(
+            installed -> installed.isEnabled() && installed.getName().equalsIgnoreCase(owner));
   }
 
   @Override
@@ -205,11 +205,7 @@ public final class PaperPlatform implements Platform {
     final @NotNull Location target =
         new Location(
             level.getWorld(), to.x(), to.y(), to.z(), teleported.getYaw(), teleported.getPitch());
-    final @NotNull WebTeleportEvent event = new WebTeleportEvent(teleported, target);
-    this.plugin.getServer().getPluginManager().callEvent(event);
-    return event.isCancelled()
-        ? CompletableFuture.completedFuture(false)
-        : teleported.teleportAsync(target, PlayerTeleportEvent.TeleportCause.PLUGIN);
+    return teleported.teleportAsync(target, PlayerTeleportEvent.TeleportCause.PLUGIN);
   }
 
   @Override

@@ -328,6 +328,11 @@ export const de: Copy = {
                 on: setups
             },
             {
+                title: 'Eine API für Plugins und Mods',
+                text: 'Sie bringen eigene Ebenen, Marker und Symbole mit, zeigen allen ihre eigenen Marker, etwa ihre Homes, und reagieren auf das, was auf der Karte passiert.',
+                on: setups
+            },
+            {
                 title: 'LuckPerms',
                 text: 'Geänderte Berechtigungen kommen sofort auf der Karte an, auch bei Spieler:innen, die gerade offline sind.',
                 on: ['paper', 'fabric']
@@ -355,11 +360,6 @@ export const de: Copy = {
             {
                 title: 'PlotSquared',
                 text: 'Vergebene Plots als Ebene, jeder mit Besitzer:innen und Mitgliedern.',
-                on: ['paper']
-            },
-            {
-                title: 'Eine API für deine Plugins',
-                text: 'Plugins bringen eigene Ebenen, Marker und Symbole mit, zeigen allen ihre eigenen Marker, etwa ihre Homes, und reagieren auf das, was auf der Karte passiert.',
                 on: ['paper']
             }
         ]

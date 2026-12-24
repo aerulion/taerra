@@ -390,6 +390,11 @@ const en = {
                 on: setups
             },
             {
+                title: 'An API for plugins and mods',
+                text: 'They add their own layers, markers and icons, show each player markers of their own, like their homes, and react to what happens on the map.',
+                on: setups
+            },
+            {
                 title: 'LuckPerms',
                 text: 'Permission changes reach the map right away, even for players who are offline.',
                 on: ['paper', 'fabric']
@@ -417,11 +422,6 @@ const en = {
             {
                 title: 'PlotSquared',
                 text: 'Claimed plots as a layer, each with its owners and members.',
-                on: ['paper']
-            },
-            {
-                title: 'An API for your plugins',
-                text: 'Plugins add their own layers, markers and icons, show each player markers of their own, like their homes, and react to what happens on the map.',
                 on: ['paper']
             }
         ] satisfies Integration[]

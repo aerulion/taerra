@@ -1,31 +1,15 @@
 package net.aerulion.taerra.api.event.waypoint;
 
+import java.util.UUID;
 import net.aerulion.taerra.api.event.TaerraEvent;
 import net.aerulion.taerra.api.marker.Marker;
-import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /** An event about one waypoint. */
 @ApiStatus.NonExtendable
-public abstract class WaypointEvent extends TaerraEvent {
-
-  private final @NotNull Marker waypoint;
-  private final @Nullable OfflinePlayer owner;
-
-  /**
-   * Creates an event about a waypoint.
-   *
-   * @param waypoint the waypoint
-   * @param owner the player whose personal waypoint it is, or {@code null} for a shared one
-   */
-  @ApiStatus.Internal
-  protected WaypointEvent(final @NotNull Marker waypoint, final @Nullable OfflinePlayer owner) {
-    super();
-    this.waypoint = waypoint;
-    this.owner = owner;
-  }
+public interface WaypointEvent extends TaerraEvent {
 
   /**
    * Returns the waypoint, as it is after the change this event reports, or as it was before it was
@@ -33,16 +17,14 @@ public abstract class WaypointEvent extends TaerraEvent {
    *
    * @return the waypoint
    */
-  public @NotNull Marker waypoint() {
-    return this.waypoint;
-  }
+  @NotNull
+  Marker waypoint();
 
   /**
    * Returns the player whose personal waypoint this is.
    *
-   * @return the owner, or {@code null} for a shared waypoint
+   * @return the owner's UUID, or {@code null} for a shared waypoint
    */
-  public @Nullable OfflinePlayer owner() {
-    return this.owner;
-  }
+  @Nullable
+  UUID owner();
 }

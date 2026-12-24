@@ -7,20 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 /** An event about one region. */
 @ApiStatus.NonExtendable
-public abstract class RegionEvent extends TaerraEvent {
-
-  private final @NotNull Region region;
-
-  /**
-   * Creates an event about a region.
-   *
-   * @param region the region
-   */
-  @ApiStatus.Internal
-  protected RegionEvent(final @NotNull Region region) {
-    super();
-    this.region = region;
-  }
+public interface RegionEvent extends TaerraEvent {
 
   /**
    * Returns the region, as it is after the change this event reports, or as it was before it was
@@ -28,7 +15,6 @@ public abstract class RegionEvent extends TaerraEvent {
    *
    * @return the region
    */
-  public @NotNull Region region() {
-    return this.region;
-  }
+  @NotNull
+  Region region();
 }

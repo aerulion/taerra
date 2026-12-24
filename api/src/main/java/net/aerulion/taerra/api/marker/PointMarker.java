@@ -1,9 +1,7 @@
 package net.aerulion.taerra.api.marker;
 
 import java.util.Map;
-import org.bukkit.Color;
-import org.bukkit.NamespacedKey;
-import org.bukkit.util.Vector;
+import net.aerulion.taerra.api.Position;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -18,10 +16,10 @@ public sealed interface PointMarker extends Marker permits PointMarkerImpl {
   /**
    * Returns the point's position.
    *
-   * @return a copy of the position
+   * @return the position
    */
   @NotNull
-  Vector position();
+  Position position();
 
   /**
    * Returns the key of the icon on the point's badge.
@@ -30,7 +28,7 @@ public sealed interface PointMarker extends Marker permits PointMarkerImpl {
    * @see MarkerIcons
    */
   @Nullable
-  NamespacedKey icon();
+  String icon();
 
   /**
    * Returns a copy with another icon. The key need not be registered yet; until it is, the marker
@@ -38,20 +36,21 @@ public sealed interface PointMarker extends Marker permits PointMarkerImpl {
    *
    * @param icon the icon's key, or {@code null} for the layer's icon or the default one
    * @return the copy
+   * @throws IllegalArgumentException if the icon is not a key
    * @see MarkerIcons
    */
   @NotNull
-  PointMarker withIcon(@Nullable NamespacedKey icon);
+  PointMarker withIcon(@Nullable String icon);
 
   /**
    * Returns a copy with another color.
    *
-   * @param color the new color; alpha is ignored
+   * @param color the new color as {@code 0xRRGGBB}; alpha is ignored
    * @return the copy
    */
   @Override
   @NotNull
-  PointMarker withColor(@NotNull Color color);
+  PointMarker withColor(int color);
 
   /**
    * Returns a copy with other popup rows, replacing all current ones.

@@ -13,7 +13,7 @@ const expected = {
     'plugin/src/main/java/net/aerulion/taerra/bootstrap/Taerra.java': 'plugin',
     'core/src/main/resources/web/app.js': 'plugin mod',
     'core/src/main/java/net/aerulion/taerra/platform/Platform.java': 'plugin mod',
-    'api/build.gradle.kts': 'plugin',
+    'api/build.gradle.kts': 'plugin mod',
     'tools/mcdata/pyproject.toml': 'plugin',
     '.githooks/commit-msg': 'plugin',
     'mod/src/main/java/net/aerulion/taerra/mod/TaerraClient.java': 'mod',
