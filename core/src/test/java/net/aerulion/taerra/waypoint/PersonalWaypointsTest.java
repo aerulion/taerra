@@ -155,7 +155,7 @@ class PersonalWaypointsTest {
     final @NotNull PersonalWaypoints waypoints = waypoints(directory, new MapLayers());
     waypoints.save(ALEX, point("Home", 1), null);
 
-    final PersonalWaypoints.@Nullable Imported added =
+    final @Nullable PersonalWaypoints.Imported added =
         waypoints.importAll(
             ALEX,
             List.of(

@@ -95,7 +95,7 @@ class DynmapMarkersTest {
   void parsesMarkers() {
     final @NotNull YamlFile yaml = YamlFile.parse(MARKERS);
 
-    final DynmapMarkers.@NotNull Parsed parsed = DynmapMarkers.parse(yaml);
+    final @NotNull DynmapMarkers.Parsed parsed = DynmapMarkers.parse(yaml);
 
     assertEquals(3, parsed.shapes());
     final @NotNull List<DynmapMarkers.Found> points = parsed.points();
@@ -103,7 +103,7 @@ class DynmapMarkersTest {
         List.of("Shop", "Shop 2", "Summer & Party"),
         points.stream().map(DynmapMarkers.Found::name).toList());
 
-    final DynmapMarkers.@NotNull Found shop = points.get(0);
+    final @NotNull DynmapMarkers.Found shop = points.get(0);
     assertEquals("world", shop.world());
     assertEquals(100.5, shop.x());
     assertEquals(0xB02E26, shop.rgb(), "a colored flag keeps its color");

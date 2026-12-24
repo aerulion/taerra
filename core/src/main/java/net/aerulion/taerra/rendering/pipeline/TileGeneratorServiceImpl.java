@@ -589,7 +589,7 @@ public final class TileGeneratorServiceImpl implements TileGeneratorService {
             && !this.stopping.get();
         targetZoom++) {
       final @NotNull Map<TileCoordinate, BufferedImage[]> groupedChildren = new HashMap<>();
-      for (final Map.@NotNull Entry<TileCoordinate, BufferedImage> entry :
+      for (final @NotNull Map.Entry<TileCoordinate, BufferedImage> entry :
           currentLevel.entrySet()) {
         final @NotNull TileCoordinate child = entry.getKey();
         final @NotNull TileCoordinate parent = TileHierarchy.parentOf(child);
@@ -602,7 +602,7 @@ public final class TileGeneratorServiceImpl implements TileGeneratorService {
           new HashMap<>(groupedChildren.size());
       final @NotNull List<TileCoordinate> nextLevelCoordinates =
           new ArrayList<>(groupedChildren.size());
-      for (final Map.@NotNull Entry<TileCoordinate, BufferedImage[]> entry :
+      for (final @NotNull Map.Entry<TileCoordinate, BufferedImage[]> entry :
           groupedChildren.entrySet()) {
         final @NotNull TileCoordinate parent = entry.getKey();
         if (!this.renderQueue.claim(parent, RenderPriority.FULL_RENDER_ZOOM_PARENT)) {
@@ -759,7 +759,7 @@ public final class TileGeneratorServiceImpl implements TileGeneratorService {
     if (!this.config.views(coord.world()).shows(coord.view())) {
       return;
     }
-    final TileStorage.@NotNull Saved saved = this.storage.saveTile(coord, layer, image);
+    final @NotNull TileStorage.Saved saved = this.storage.saveTile(coord, layer, image);
     this.cache.put(coord, layer, image);
     if (saved.changed()) {
       this.tileUpdateBroadcaster.tileUpdated(coord);

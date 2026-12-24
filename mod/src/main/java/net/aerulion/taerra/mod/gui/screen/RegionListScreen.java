@@ -56,7 +56,7 @@ public final class RegionListScreen extends Screen {
         .toLowerCase(Locale.ROOT);
   }
 
-  private static @NotNull Component name(final Regions.@NotNull Region region) {
+  private static @NotNull Component name(final @NotNull Regions.Region region) {
     return region.name().isEmpty()
         ? Component.translatable("taerra.regions.unnamed")
         : Component.literal(region.name());
@@ -140,14 +140,14 @@ public final class RegionListScreen extends Screen {
                 .toList());
   }
 
-  private void showOnMap(final Regions.@NotNull Region region) {
+  private void showOnMap(final @NotNull Regions.Region region) {
     onClose();
     this.parent.jump(
         new SearchScreen.Target(
             this.world, region.label()[0], null, region.label()[1], null, null));
   }
 
-  private void edit(final Regions.@NotNull Region region) {
+  private void edit(final @NotNull Regions.Region region) {
     onClose();
     this.parent.jump(
         new SearchScreen.Target(
@@ -155,7 +155,7 @@ public final class RegionListScreen extends Screen {
     this.parent.editRegion(region);
   }
 
-  private void delete(final Regions.@NotNull Region region) {
+  private void delete(final @NotNull Regions.Region region) {
     if (!region.id().equals(this.armed)) {
       this.armed = region.id();
       refresh();
@@ -165,7 +165,7 @@ public final class RegionListScreen extends Screen {
     this.map.deleteRegion(region.id(), (_, _) -> Minecraft.getInstance().execute(this::refresh));
   }
 
-  private void forget(final Regions.@NotNull Region region) {
+  private void forget(final @NotNull Regions.Region region) {
     if (!region.id().equals(this.forgetting)) {
       this.forgetting = region.id();
       refresh();
@@ -197,7 +197,7 @@ public final class RegionListScreen extends Screen {
       private final @NotNull Component meta;
       private final int color;
 
-      private Entry(final Regions.@NotNull Region region) {
+      private Entry(final @NotNull Regions.Region region) {
         this.name = name(region);
         this.meta =
             RegionScreen.meta(

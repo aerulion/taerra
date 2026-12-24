@@ -170,7 +170,7 @@ public final class RegionEditor {
     }
     final @NotNull RenderService.Start start =
         this.renders.regions(world, rendered, applyAndNotify);
-    return start instanceof RenderService.Refused(final RenderService.@NotNull Refusal reason)
+    return start instanceof RenderService.Refused(final @NotNull RenderService.Refusal reason)
         ? reason == RenderService.Refusal.BUSY ? Problem.BUSY : Problem.WORLD_DISABLED
         : new Saved(region, start);
   }
@@ -223,6 +223,6 @@ public final class RegionEditor {
     WORLD_DISABLED
   }
 
-  public record Saved(@NotNull MapRegion region, RenderService.@Nullable Start render)
+  public record Saved(@NotNull MapRegion region, @Nullable RenderService.Start render)
       implements Result {}
 }

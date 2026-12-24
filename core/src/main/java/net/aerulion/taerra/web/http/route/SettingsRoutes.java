@@ -36,7 +36,7 @@ public final class SettingsRoutes implements Routes {
     routes.put("/api/settings", this::handleSettingsSaveRequest);
   }
 
-  private @NotNull Map<String, Object> payload(final ConfigEditor.@NotNull View view) {
+  private @NotNull Map<String, Object> payload(final @NotNull ConfigEditor.View view) {
     final @NotNull Map<String, Object> json = new LinkedHashMap<>();
     json.put("revision", view.revision());
     json.put("settings", view.settings());
@@ -86,7 +86,7 @@ public final class SettingsRoutes implements Routes {
       ctx.status(400).result("Invalid settings");
       return;
     }
-    final WebSessions.@Nullable Session session = this.requests.session(ctx);
+    final @Nullable WebSessions.Session session = this.requests.session(ctx);
     final @NotNull String who =
         session != null ? session.name() : Objects.requireNonNull(viewer.uuid()).toString();
     ctx.future(() ->
@@ -94,11 +94,11 @@ public final class SettingsRoutes implements Routes {
             .apply(request.base(), request.changes(), who)
             .thenAccept(outcome -> {
               switch (outcome) {
-                case ConfigEditor.Applied(final ConfigEditor.@NotNull View view) ->
+                case ConfigEditor.Applied(final @NotNull ConfigEditor.View view) ->
                     ctx.json(payload(view));
                 case ConfigEditor.Conflicted(
                         final @NotNull List<ConfigEditor.Conflict> conflicts,
-                        final ConfigEditor.@NotNull View view) -> {
+                        final @NotNull ConfigEditor.View view) -> {
                   final @NotNull Map<String, Object> json = payload(view);
                   json.put("conflicts", conflicts);
                   ctx.status(409).json(json);
@@ -111,7 +111,7 @@ public final class SettingsRoutes implements Routes {
                     ctx.status(400).json(Map.of("invalid", field, "unreachable", reason));
                 case ConfigEditor.Busy(
                         final @NotNull String field,
-                        final ConfigEditor.@NotNull View view) -> {
+                        final @NotNull ConfigEditor.View view) -> {
                   final @NotNull Map<String, Object> json = payload(view);
                   json.put("busy", field);
                   ctx.status(409).json(json);

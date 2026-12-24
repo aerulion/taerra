@@ -237,7 +237,7 @@ final class SqlTileStore implements TileStore {
   @Override
   public void forEach(final @NotNull Set<String> worlds, final @NotNull Visitor visitor)
       throws IOException {
-    for (final Map.@NotNull Entry<MapKey, UUID> map : Map.copyOf(this.maps).entrySet()) {
+    for (final @NotNull Map.Entry<MapKey, UUID> map : Map.copyOf(this.maps).entrySet()) {
       if (!worlds.contains(map.getKey().world())) {
         continue;
       }
@@ -312,7 +312,7 @@ final class SqlTileStore implements TileStore {
   @Override
   public long count(final @NotNull Set<String> worlds) throws IOException {
     long count = 0;
-    for (final Map.@NotNull Entry<MapKey, UUID> map : Map.copyOf(this.maps).entrySet()) {
+    for (final @NotNull Map.Entry<MapKey, UUID> map : Map.copyOf(this.maps).entrySet()) {
       if (worlds.contains(map.getKey().world())) {
         count +=
             run(() ->

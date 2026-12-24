@@ -139,7 +139,7 @@ public final class WaypointRoutes implements Routes {
       return;
     }
     final boolean area = "area".equals(request.type());
-    final WaypointEditor.@NotNull Draft draft =
+    final @NotNull WaypointEditor.Draft draft =
         new WaypointEditor.Draft(
             name,
             color.getAsInt(),
@@ -188,7 +188,7 @@ public final class WaypointRoutes implements Routes {
             .thenAccept(deleted -> ctx.status(deleted ? 204 : 404)));
   }
 
-  private WaypointEditor.@NotNull Author author(final @NotNull Viewer viewer) {
+  private @NotNull WaypointEditor.Author author(final @NotNull Viewer viewer) {
     return new WaypointEditor.Author(
         viewer.uuid(),
         layer -> viewer.canSeeLayer(this.taerraConfig, layer),
@@ -268,7 +268,7 @@ public final class WaypointRoutes implements Routes {
                     entry == null ? null : WaypointTransfer.world(entry);
                 final @Nullable ServerLevel world =
                     worldName == null ? null : WorldKeys.resolve(this.platform.server(), worldName);
-                final PersonalWaypoints.@Nullable Saved saved =
+                final @Nullable PersonalWaypoints.Saved saved =
                     world == null || !viewer.canSee(this.taerraConfig, WorldKeys.id(world))
                         ? null
                         : WaypointTransfer.saved(entry, Bounds.of(world));
@@ -278,7 +278,7 @@ public final class WaypointRoutes implements Routes {
                   valid.add(saved);
                 }
               }
-              final PersonalWaypoints.@Nullable Imported imported =
+              final @Nullable PersonalWaypoints.Imported imported =
                   this.personalWaypoints.importAll(viewer.uuid(), valid, replace);
               return imported == null
                   ? null

@@ -17,7 +17,7 @@ public final class RenderStatsPayloadSerializer {
   }
 
   public static @NotNull Map<String, Object> progress(
-      final @NotNull RenderStatusSnapshot snapshot, final TileStorage.@Nullable Move move) {
+      final @NotNull RenderStatusSnapshot snapshot, final @Nullable TileStorage.Move move) {
     final @NotNull Map<String, Object> payload = SocketMessage.PROGRESS.payload();
     payload.put("queued", snapshot.totalQueuedTiles());
     payload.put("inFlight", snapshot.totalInFlightTiles());

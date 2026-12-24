@@ -62,7 +62,7 @@ class MarkerIconStoreTest {
   @Test
   @DisplayName("an uploaded icon is kept across restarts under its name until it is deleted")
   void uploadRenameDelete() throws IOException {
-    final MarkerIconStore.@NotNull Result uploaded = icons().upload(" Town Hall ", png(8));
+    final @NotNull MarkerIconStore.Result uploaded = icons().upload(" Town Hall ", png(8));
     assertEquals(MarkerIconStore.Outcome.SAVED, uploaded.outcome());
     final @NotNull String key = uploaded.icon().key();
     assertTrue(key.startsWith("taerra:upload-"));

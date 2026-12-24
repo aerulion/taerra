@@ -80,7 +80,7 @@ public final class WorldGuardRegions {
     final @NotNull BlockVector3 min = region.getMinimumPoint();
     final @NotNull BlockVector3 max = region.getMaximumPoint();
     final @NotNull String id = PaperWorlds.id(world) + "/" + region.getId();
-    final MapMarker.@NotNull Area area =
+    final @NotNull MapMarker.Area area =
         region.getType() == RegionType.CUBOID
             ? MapMarker.Area.box(min.x(), min.y(), min.z(), max.x() + 1, max.y() + 1, max.z() + 1)
             : new MapMarker.Area(

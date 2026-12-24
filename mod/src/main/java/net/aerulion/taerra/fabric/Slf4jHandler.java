@@ -22,7 +22,7 @@ final class Slf4jHandler extends Handler {
     }
   }
 
-  private final org.slf4j.@NotNull Logger target = LoggerFactory.getLogger("TAERRA");
+  private final @NotNull org.slf4j.Logger target = LoggerFactory.getLogger("TAERRA");
 
   static @NotNull Logger logger() {
     return LOGGER;
@@ -31,7 +31,7 @@ final class Slf4jHandler extends Handler {
   @Override
   public void publish(final @NotNull LogRecord entry) {
     final int level = entry.getLevel().intValue();
-    final org.slf4j.event.@NotNull Level mapped =
+    final @NotNull org.slf4j.event.Level mapped =
         level >= Level.SEVERE.intValue()
             ? org.slf4j.event.Level.ERROR
             : level >= Level.WARNING.intValue()

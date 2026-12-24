@@ -39,7 +39,7 @@ public final class Messages {
   }
 
   public static @NotNull Translator registerTranslations() {
-    final TranslationStore.@NotNull StringBased<MessageFormat> store =
+    final @NotNull TranslationStore.StringBased<MessageFormat> store =
         TranslationStore.messageFormat(Key.key("taerra", "messages"));
     store.defaultLocale(Locale.ENGLISH);
     for (final @NotNull Locale locale : LOCALES) {

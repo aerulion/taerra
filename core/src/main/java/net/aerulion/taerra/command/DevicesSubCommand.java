@@ -27,7 +27,7 @@ public final class DevicesSubCommand extends TaerraSubCommand {
     this.sessions = sessions;
   }
 
-  static @NotNull Component device(final WebSessions.@NotNull Active active) {
+  static @NotNull Component device(final @NotNull WebSessions.Active active) {
     final @Nullable Device device = active.device();
     if (active.game()) {
       return Messages.tr("devices.game");
@@ -89,7 +89,7 @@ public final class DevicesSubCommand extends TaerraSubCommand {
     final long now = System.currentTimeMillis();
     final @NotNull List<Component> lines = new ArrayList<>();
     lines.add(Messages.header(Messages.tr("devices.title")));
-    for (final WebSessions.@NotNull Active device : devices) {
+    for (final @NotNull WebSessions.Active device : devices) {
       lines.add(
           device.game()
               ? Messages.indent(device(device).color(Messages.VALUE), Messages.tr("devices.here"))
@@ -114,7 +114,7 @@ public final class DevicesSubCommand extends TaerraSubCommand {
       return SUCCESS;
     }
     final @NotNull String id = StringArgumentType.getString(context, "device");
-    final WebSessions.@Nullable Active device =
+    final @Nullable WebSessions.Active device =
         this.sessions.devices(player.getUUID(), null).stream()
             .filter(known -> known.id().equals(id))
             .findFirst()

@@ -162,7 +162,7 @@ public final class ConfigSubCommand extends TaerraSubCommand {
                                     .then(
                                         Nodes.argument("icon", IdentifierArgument.id())
                                             .suggests((_, suggestions) -> {
-                                              for (final MarkerIconStore.@NotNull Icon icon :
+                                              for (final @NotNull MarkerIconStore.Icon icon :
                                                   this.icons.all()) {
                                                 final @NotNull String key = icon.key();
                                                 if (!key.startsWith(suggestions.getRemaining())) {
@@ -278,7 +278,7 @@ public final class ConfigSubCommand extends TaerraSubCommand {
     if (key.startsWith(ConfigEditor.STORAGE)) {
       return setStorage(context, key, given);
     }
-    final ConfigEditor.@NotNull Change change = this.editor.set(key, given, who(context));
+    final @NotNull ConfigEditor.Change change = this.editor.set(key, given, who(context));
     feedback(
         context,
         switch (change.effect()) {
@@ -459,7 +459,7 @@ public final class ConfigSubCommand extends TaerraSubCommand {
     final @NotNull ServerLevel world = DimensionArgument.getDimension(context, "world");
     final @NotNull String worldName = WorldKeys.id(world);
     final @NotNull Component shown = Messages.tr("config.views." + views.id());
-    final RenderService.@Nullable Start start = this.editor.setViews(world, views, who(context));
+    final @Nullable RenderService.Start start = this.editor.setViews(world, views, who(context));
     if (start == null) {
       feedback(context, Messages.success("config.world_views", Messages.world(worldName), shown));
     } else {

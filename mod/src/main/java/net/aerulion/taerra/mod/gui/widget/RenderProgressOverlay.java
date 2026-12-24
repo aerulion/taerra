@@ -31,7 +31,7 @@ public final class RenderProgressOverlay {
     if (progress == null) {
       return;
     }
-    final Progress.@Nullable Render render = progress.render();
+    final @Nullable Progress.Render render = progress.render();
     final long pending = (long) progress.queued() + progress.inFlight();
     final @NotNull Component title;
     final @NotNull Component detail;
@@ -58,7 +58,7 @@ public final class RenderProgressOverlay {
         }
       }
     } else if (progress.move() != null) {
-      final Progress.@NotNull Move move = progress.move();
+      final @NotNull Progress.Move move = progress.move();
       percent = Math.clamp(move.percent(), 0, 100);
       title =
           Component.translatable(

@@ -46,7 +46,7 @@ public final class IconRoutes implements Routes {
   }
 
   private static @NotNull Map<String, Object> json(
-      final MarkerIconStore.@NotNull Icon icon, final @Nullable Integer uses) {
+      final @NotNull MarkerIconStore.Icon icon, final @Nullable Integer uses) {
     final @NotNull Map<String, Object> entry = new LinkedHashMap<>();
     entry.put("id", icon.key());
     if (icon.label() != null) {
@@ -61,7 +61,7 @@ public final class IconRoutes implements Routes {
     return entry;
   }
 
-  private static int status(final MarkerIconStore.@NotNull Outcome outcome) {
+  private static int status(final @NotNull MarkerIconStore.Outcome outcome) {
     return switch (outcome) {
       case SAVED -> 200;
       case NOT_FOUND -> 404;
@@ -101,7 +101,7 @@ public final class IconRoutes implements Routes {
 
   private void handleImageRequest(final @NotNull Context ctx) {
     final @Nullable String key = key(ctx);
-    final MarkerIconStore.@Nullable Icon icon = key == null ? null : this.icons.icon(key);
+    final @Nullable MarkerIconStore.Icon icon = key == null ? null : this.icons.icon(key);
     if (icon == null) {
       ctx.header("Cache-Control", "no-store").status(404).result("Icon not found");
       return;
@@ -166,7 +166,7 @@ public final class IconRoutes implements Routes {
   }
 
   private void respond(
-      final @NotNull Context ctx, final MarkerIconStore.@NotNull Result result, final int saved) {
+      final @NotNull Context ctx, final @NotNull MarkerIconStore.Result result, final int saved) {
     if (result.icon() == null) {
       ctx.status(status(result.outcome())).result(result.outcome().name());
       return;

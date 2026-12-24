@@ -42,7 +42,7 @@ public final class PlayerPositionBroadcasterImpl implements PlayerPositionBroadc
       new WeakHashMap<>();
   private volatile @NotNull List<Entry> lastSent = List.of();
   private volatile @NotNull Map<UUID, Entry> shown = Map.of();
-  private Platform.@Nullable Task task;
+  private @Nullable Platform.Task task;
 
   public PlayerPositionBroadcasterImpl(
       final @NotNull Platform platform,

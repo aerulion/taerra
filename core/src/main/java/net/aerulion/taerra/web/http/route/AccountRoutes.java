@@ -62,7 +62,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private @NotNull Map<String, Object> account(
-      final WebSessions.@NotNull Session session,
+      final @NotNull WebSessions.Session session,
       final @NotNull Viewer viewer,
       final @Nullable String gameLanguage) {
     final @NotNull Map<String, Object> account =
@@ -97,7 +97,7 @@ public final class AccountRoutes implements Routes {
 
   private void respond(
       final @NotNull Context ctx,
-      final WebSessions.@NotNull Session session,
+      final @NotNull WebSessions.Session session,
       final @NotNull Viewer viewer) {
     if (this.preferences.language(session.uuid()) != null) {
       ctx.json(account(session, viewer, null));
@@ -117,7 +117,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private void handleLanguageRequest(final @NotNull Context ctx) {
-    final WebSessions.@Nullable Session session =
+    final @Nullable WebSessions.Session session =
         this.sessions.session(ctx.cookie(WebSessions.COOKIE));
     if (session == null) {
       ctx.status(401).result("Not logged in");
@@ -128,7 +128,7 @@ public final class AccountRoutes implements Routes {
 
   private void handleAccountRequest(final @NotNull Context ctx) {
     ctx.header("Cache-Control", "no-store");
-    final WebSessions.@Nullable Session session =
+    final @Nullable WebSessions.Session session =
         this.sessions.session(ctx.cookie(WebSessions.COOKIE));
     if (session == null) {
       ctx.status(204);
@@ -138,7 +138,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private void handleAccountAvatarRequest(final @NotNull Context ctx) {
-    final WebSessions.@Nullable Session session =
+    final @Nullable WebSessions.Session session =
         this.sessions.session(ctx.cookie(WebSessions.COOKIE));
     final @Nullable String skin = session == null ? null : session.skin();
     final byte @Nullable [] png = skin == null ? null : this.avatars.png(skin);
@@ -152,7 +152,7 @@ public final class AccountRoutes implements Routes {
   private void handleDevicesRequest(final @NotNull Context ctx) {
     ctx.header("Cache-Control", "no-store");
     final @Nullable String token = ctx.cookie(WebSessions.COOKIE);
-    final WebSessions.@Nullable Session session = this.sessions.session(token);
+    final @Nullable WebSessions.Session session = this.sessions.session(token);
     if (session == null) {
       ctx.status(401).result("Not logged in");
       return;
@@ -175,7 +175,7 @@ public final class AccountRoutes implements Routes {
 
   private void handleDeviceLogoutRequest(final @NotNull Context ctx) {
     final @Nullable String token = ctx.cookie(WebSessions.COOKIE);
-    final WebSessions.@Nullable Session session = this.sessions.session(token);
+    final @Nullable WebSessions.Session session = this.sessions.session(token);
     if (session == null) {
       ctx.status(401).result("Not logged in");
       return;
@@ -194,7 +194,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private void handleLoginRequest(final @NotNull Context ctx) {
-    final WebSessions.@Nullable Login login =
+    final @Nullable WebSessions.Login login =
         this.sessions.redeem(ctx.body().strip(), Device.of(ctx.userAgent()));
     if (login == null) {
       ctx.status(401).result("Invalid or expired code");
@@ -204,7 +204,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private void handlePairRequest(final @NotNull Context ctx) {
-    final WebSessions.@NotNull Pair pair = this.sessions.pair();
+    final @NotNull WebSessions.Pair pair = this.sessions.pair();
     ctx.header("Cache-Control", "no-store")
         .json(
             Map.of(
@@ -214,7 +214,7 @@ public final class AccountRoutes implements Routes {
   }
 
   private void handleClaimRequest(final @NotNull Context ctx) {
-    final WebSessions.@Nullable Claim claim =
+    final @Nullable WebSessions.Claim claim =
         this.sessions.claim(ctx.body().strip(), Device.of(ctx.userAgent()));
     if (claim == null) {
       ctx.header("Cache-Control", "no-store").status(410).result("Expired");
@@ -242,7 +242,7 @@ public final class AccountRoutes implements Routes {
                 WebSessions.CODE_LIFETIME.toSeconds()));
   }
 
-  private void logIn(final @NotNull Context ctx, final WebSessions.@NotNull Login login) {
+  private void logIn(final @NotNull Context ctx, final @NotNull WebSessions.Login login) {
     ctx.cookie(
         new Cookie(
             WebSessions.COOKIE,

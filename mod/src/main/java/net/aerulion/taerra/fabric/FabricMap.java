@@ -34,7 +34,7 @@ record FabricMap(
     @NotNull MapServer map,
     @NotNull BlockChanges changes,
     @NotNull MapHint hint,
-    Platform.@Nullable Task worldEdit) {
+    @Nullable Platform.Task worldEdit) {
 
   private static final @NotNull List<String> INTEGRATIONS =
       List.of("chunky", "chunkyborder", "luckperms", "vanish", "worldedit");
@@ -161,8 +161,8 @@ record FabricMap(
       implements LiveSettings.Integrations {
 
     @Override
-    public Platform.@Nullable Task start(
-        final LiveSettings.@NotNull Layer layer, final boolean shown) {
+    public @Nullable Platform.Task start(
+        final @NotNull LiveSettings.Layer layer, final boolean shown) {
       return null;
     }
 

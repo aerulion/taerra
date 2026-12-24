@@ -123,7 +123,7 @@ public final class MapWebSocketHandlerImpl implements MapWebSocketHandler {
     final @NotNull Map<String, Editor> editors = new LinkedHashMap<>();
     this.settingsClients.forEach((ctx, client) -> {
       final @Nullable Connection connection = this.connections.get(ctx);
-      final WebSessions.@Nullable Session session =
+      final @Nullable WebSessions.Session session =
           connection == null ? null : this.sessions.session(connection.token());
       if (session != null && connection.viewer().uuid() != null) {
         editors.putIfAbsent(

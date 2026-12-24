@@ -63,8 +63,8 @@ public final class TaerraWebServerImpl implements TaerraWebServer {
   private final @NotNull ObjectMapper mapper = new ObjectMapper();
   private @Nullable Javalin app;
   private volatile boolean running;
-  private Platform.@Nullable Task progressTask;
-  private Platform.@Nullable Task worldsTask;
+  private @Nullable Platform.Task progressTask;
+  private @Nullable Platform.Task worldsTask;
   private final @NotNull TileStorage tileStorage;
 
   public TaerraWebServerImpl(

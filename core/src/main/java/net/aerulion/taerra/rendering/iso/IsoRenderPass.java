@@ -42,7 +42,7 @@ final class IsoRenderPass {
   private final int @NotNull [] veilMist;
   private final int @NotNull [] veilY;
   private final int @NotNull [] cloud;
-  private final Fog.@NotNull Cell fogCell = new Fog.Cell();
+  private final @NotNull Fog.Cell fogCell = new Fog.Cell();
   private final boolean @NotNull [] overlays;
   private final int @NotNull [] viewMist;
   private final int @NotNull [] @NotNull [] viewVeilMist;

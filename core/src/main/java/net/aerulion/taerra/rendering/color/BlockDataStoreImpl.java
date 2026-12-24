@@ -90,7 +90,7 @@ public final class BlockDataStoreImpl implements BlockDataStore {
                   .getTypeFactory()
                   .constructMapType(Map.class, String.class, BlockDataEntry.class));
       int unknownBlocks = 0;
-      for (final Map.@NotNull Entry<String, BlockDataEntry> entry : raw.entrySet()) {
+      for (final @NotNull Map.Entry<String, BlockDataEntry> entry : raw.entrySet()) {
         final @Nullable Block blockType = BlockTypes.byKey(entry.getKey().toLowerCase(Locale.ROOT));
         if (blockType == null) {
           unknownBlocks++;

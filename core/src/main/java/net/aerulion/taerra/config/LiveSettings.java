@@ -141,7 +141,7 @@ public final class LiveSettings {
   }
 
   private void restart(final @NotNull Layer layer) {
-    final Platform.@Nullable Task running = this.layers.remove(layer);
+    final @Nullable Platform.Task running = this.layers.remove(layer);
     if (running != null) {
       running.cancel();
       this.markers.removeLayer(layer.id);
@@ -152,7 +152,7 @@ public final class LiveSettings {
     }
     final boolean shown =
         file.getBoolean("markers." + layer.setting + ".shown-by-default", layer.shown);
-    final Platform.@Nullable Task task =
+    final @Nullable Platform.Task task =
         switch (layer) {
           case SPAWN -> SpawnMarkers.start(this.platform, this.markers, this.config, shown);
           case WORLDBORDER ->
@@ -183,7 +183,8 @@ public final class LiveSettings {
 
   public interface Integrations {
 
-    Platform.@Nullable Task start(@NotNull Layer layer, boolean shown);
+    @Nullable
+    Platform.Task start(@NotNull Layer layer, boolean shown);
 
     @NotNull
     Collection<MapMarker> borders();

@@ -143,7 +143,7 @@ public final class TopDownTileRendererImpl implements TopDownTileRenderer {
       final int startBlockZ,
       final int tileSize) {
     final int @NotNull [] pixels = new int[tileSize * tileSize];
-    final Fog.@NotNull Cell cell = new Fog.Cell();
+    final @NotNull Fog.Cell cell = new Fog.Cell();
     for (int x = 0; x < tileSize; x++) {
       for (int z = 0; z < tileSize; z++) {
         final int index = surface.index(x, z);

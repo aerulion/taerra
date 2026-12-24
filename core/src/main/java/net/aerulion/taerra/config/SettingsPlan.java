@@ -40,7 +40,7 @@ final class SettingsPlan {
       final @NotNull SettingsRevisions revisions,
       final @NotNull Server server) {
     final @NotNull Map<String, Object> next = new LinkedHashMap<>();
-    for (final Map.@NotNull Entry<String, Object> change : changes.entrySet()) {
+    for (final @NotNull Map.Entry<String, Object> change : changes.entrySet()) {
       final @Nullable Object value =
           current.containsKey(change.getKey())
               ? normalize(change.getKey(), change.getValue(), current, server)
@@ -107,7 +107,7 @@ final class SettingsPlan {
     final @NotNull Set<String> hiddenPlayers = new LinkedHashSet<>(privatePlayers);
     final @NotNull Map<String, String> names = new HashMap<>(worldNames);
     boolean worlds = false;
-    for (final Map.@NotNull Entry<String, Object> change : ready.next().entrySet()) {
+    for (final @NotNull Map.Entry<String, Object> change : ready.next().entrySet()) {
       final @NotNull String field = change.getKey();
       if (!field.startsWith(WORLD)
           || ready.limitFields().contains(field)

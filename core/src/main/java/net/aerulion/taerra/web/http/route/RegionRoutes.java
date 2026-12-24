@@ -229,7 +229,7 @@ public final class RegionRoutes implements Routes {
           switch (outcome) {
             case RegionEditor.Saved(
                     final @NotNull MapRegion region,
-                    final RenderService.@Nullable Start start) -> {
+                    final @Nullable RenderService.Start start) -> {
               if (start != null) {
                 this.renderFeedback.report(
                     this.taerraConfig.platform().audience(viewer.uuid()),
@@ -239,7 +239,7 @@ public final class RegionRoutes implements Routes {
               }
               ctx.status(start == null ? 200 : 202).json(Map.of("id", region.id().toString()));
             }
-            case final RegionEditor.@NotNull Problem problem ->
+            case final @NotNull RegionEditor.Problem problem ->
                 ctx.status(
                         switch (problem) {
                           case NOT_FOUND -> 404;

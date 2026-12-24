@@ -49,7 +49,7 @@ public final class ImportSubCommand extends TaerraSubCommand {
 
   private int importDynmap(
       final @NotNull CommandContext<CommandSourceStack> context, final @NotNull String path) {
-    final DynmapImport.@Nullable Report report = this.dynmap.run(path);
+    final @Nullable DynmapImport.Report report = this.dynmap.run(path);
     if (report == null) {
       feedback(
           context, Messages.error("import.missing", Messages.value(this.dynmap.location(path))));

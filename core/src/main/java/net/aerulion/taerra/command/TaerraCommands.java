@@ -44,7 +44,7 @@ public final class TaerraCommands {
   private static void sendHelp(
       final @NotNull Platform platform,
       final @NotNull List<? extends TaerraSubCommand> subCommands,
-      final Platform.@NotNull Sender sender) {
+      final @NotNull Platform.Sender sender) {
     final @NotNull List<Component> lines = new ArrayList<>();
     lines.add(Messages.header(Messages.value(Formats.build(platform.version()))));
     for (final @NotNull TaerraSubCommand subCommand : subCommands) {

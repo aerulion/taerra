@@ -491,7 +491,7 @@ public final class MapServer {
   public record Host(
       @NotNull String name,
       @NotNull Supplier<String> plugins,
-      LiveSettings.@NotNull Integrations integrations,
+      @NotNull LiveSettings.Integrations integrations,
       @NotNull Predicate<ServerLevel> generating,
       @NotNull File imports,
       @NotNull Function<String, @Nullable String> worldId) {}

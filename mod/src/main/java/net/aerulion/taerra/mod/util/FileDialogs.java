@@ -53,7 +53,7 @@ public final class FileDialogs {
     final @NotNull ByteBuffer name = MemoryUtil.memUTF8(kind);
     final @NotNull ByteBuffer pattern = MemoryUtil.memUTF8(extension);
     final @Nullable ByteBuffer where = location == null ? null : MemoryUtil.memUTF8(location);
-    final SDL_DialogFileFilter.@NotNull Buffer filters = SDL_DialogFileFilter.calloc(1);
+    final @NotNull SDL_DialogFileFilter.Buffer filters = SDL_DialogFileFilter.calloc(1);
     filters.get(0).name(name).pattern(pattern);
     final SDL_DialogFileCallback[] callback = new SDL_DialogFileCallback[1];
     callback[0] =

@@ -45,13 +45,13 @@ class WebSessionsTest {
     final int @NotNull [] days = {7};
     sessions.days(() -> days[0]);
     final long now = System.currentTimeMillis();
-    final WebSessions.@Nullable Login week =
+    final @Nullable WebSessions.Login week =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
     assertNotNull(week);
     assertEquals(7 * 86_400_000L, week.session().expires() - now, 5_000);
 
     days[0] = 0;
-    final WebSessions.@Nullable Login browser =
+    final @Nullable WebSessions.Login browser =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
     assertNotNull(browser);
     assertEquals(86_400_000L, browser.session().expires() - now, 5_000);
@@ -63,7 +63,7 @@ class WebSessionsTest {
     final @NotNull WebSessions sessions = sessions();
     final @NotNull String code = sessions.createCode(PLAYER, "Steve", SKIN);
 
-    final WebSessions.@Nullable Login login = sessions.redeem(code, PHONE);
+    final @Nullable WebSessions.Login login = sessions.redeem(code, PHONE);
     assertNotNull(login);
     assertNull(sessions.redeem(code, PHONE));
     assertNull(sessions.redeem("guessed", PHONE));
@@ -71,7 +71,7 @@ class WebSessionsTest {
 
     final @NotNull WebSessions restarted = sessions();
     restarted.load();
-    final WebSessions.@Nullable Session session = restarted.session(login.token());
+    final @Nullable WebSessions.Session session = restarted.session(login.token());
     assertNotNull(session);
     assertEquals(PLAYER, session.uuid());
     assertEquals("Steve", session.name());
@@ -89,7 +89,7 @@ class WebSessionsTest {
     sessions.onLogin((session, game) -> seen.add("in " + game));
     sessions.onLogout((session, game) -> seen.add("out " + game));
 
-    final WebSessions.@Nullable Login login =
+    final @Nullable WebSessions.Login login =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
     assertNotNull(login);
     sessions.end(sessions.open(PLAYER, "Steve", SKIN));
@@ -117,7 +117,7 @@ class WebSessionsTest {
   @DisplayName("a flood of pairing codes pushes out the oldest instead of refusing new ones")
   void pairingFloodDropsOldest() {
     final @NotNull WebSessions sessions = sessions();
-    final WebSessions.@NotNull Pair first = sessions.pair();
+    final @NotNull WebSessions.Pair first = sessions.pair();
     for (int i = 0; i < WebSessions.MAX_PAIRINGS; i++) {
       sessions.pair();
     }
@@ -129,10 +129,10 @@ class WebSessionsTest {
   @DisplayName("a pairing code waits until a player approves it, then logs in its browser once")
   void pairingLogsInOnce() {
     final @NotNull WebSessions sessions = sessions();
-    final WebSessions.@Nullable Pair pair = sessions.pair();
+    final @Nullable WebSessions.Pair pair = sessions.pair();
     assertNotNull(pair);
 
-    final WebSessions.@Nullable Claim waiting = sessions.claim(pair.claim(), PHONE);
+    final @Nullable WebSessions.Claim waiting = sessions.claim(pair.claim(), PHONE);
     assertNotNull(waiting);
     assertNull(waiting.login());
     assertNull(sessions.claim("guessed", PHONE));
@@ -147,7 +147,7 @@ class WebSessionsTest {
         WebSessions.Approval.UNKNOWN,
         sessions.approve(pair.code(), UUID.randomUUID(), "Alex", null));
 
-    final WebSessions.@Nullable Claim claimed = sessions.claim(pair.claim(), PHONE);
+    final @Nullable WebSessions.Claim claimed = sessions.claim(pair.claim(), PHONE);
     assertNotNull(claimed);
     assertNotNull(claimed.login());
     assertEquals(PLAYER, claimed.login().session().uuid());
@@ -160,7 +160,7 @@ class WebSessionsTest {
   @DisplayName("a player who keeps typing wrong codes has to wait")
   void wrongCodesAreThrottled() {
     final @NotNull WebSessions sessions = sessions();
-    final WebSessions.@Nullable Pair pair = sessions.pair();
+    final @Nullable WebSessions.Pair pair = sessions.pair();
     assertNotNull(pair);
     for (int i = 0; i < 5; i++) {
       assertEquals(WebSessions.Approval.UNKNOWN, sessions.approve("AAAAAA", PLAYER, "Steve", SKIN));
@@ -177,7 +177,7 @@ class WebSessionsTest {
   void logoutCancelsPendingLogins() {
     final @NotNull WebSessions sessions = sessions();
     final @NotNull String link = sessions.createCode(PLAYER, "Steve", SKIN);
-    final WebSessions.@Nullable Pair pair = sessions.pair();
+    final @Nullable WebSessions.Pair pair = sessions.pair();
     assertNotNull(pair);
     sessions.approve(pair.code(), PLAYER, "Steve", SKIN);
     assertNotNull(sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE));
@@ -203,8 +203,8 @@ class WebSessionsTest {
     final @NotNull WebSessions sessions = sessions();
     final @NotNull String mod = sessions.open(PLAYER, "Steve", SKIN);
     final @NotNull List<String> tokens = new java.util.ArrayList<>();
-    WebSessions.@Nullable Login last =
-        sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
+    @Nullable
+    WebSessions.Login last = sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
     for (int i = 0; i < 12; i++) {
       assertNotNull(last);
       tokens.add(last.token());
@@ -223,9 +223,9 @@ class WebSessionsTest {
   void devices() {
     final @NotNull WebSessions sessions = sessions();
     final @NotNull Device firefox = new Device("Firefox", "Windows");
-    final WebSessions.@Nullable Login phone =
+    final @Nullable WebSessions.Login phone =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
-    final WebSessions.@Nullable Login desktop =
+    final @Nullable WebSessions.Login desktop =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), firefox);
     final @NotNull String game = sessions.open(PLAYER, "Steve", SKIN);
     sessions.redeem(sessions.createCode(UUID.randomUUID(), "Alex", null), PHONE);
@@ -261,7 +261,7 @@ class WebSessionsTest {
     assertNotNull(sessions.session(token));
     assertFalse(Files.exists(this.folder.resolve("sessions.yml")), "opening writes nothing");
 
-    final WebSessions.@Nullable Login saved =
+    final @Nullable WebSessions.Login saved =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
     assertNotNull(saved);
     final @NotNull WebSessions restarted = sessions();
@@ -281,11 +281,11 @@ class WebSessionsTest {
     sessions.onChange(ends::incrementAndGet);
     final @NotNull List<UUID> devices = new ArrayList<>();
     sessions.onDevices(devices::add);
-    final WebSessions.@Nullable Login first =
+    final @Nullable WebSessions.Login first =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
-    final WebSessions.@Nullable Login second =
+    final @Nullable WebSessions.Login second =
         sessions.redeem(sessions.createCode(PLAYER, "Steve", SKIN), PHONE);
-    final WebSessions.@Nullable Login other =
+    final @Nullable WebSessions.Login other =
         sessions.redeem(sessions.createCode(UUID.randomUUID(), "Alex", null), PHONE);
     assertNotNull(first);
     assertNotNull(second);
@@ -328,7 +328,7 @@ class WebSessionsTest {
             Set.of("taerra.status")));
     assertEquals(2, changes.get(), "a batch notifies once");
 
-    final WebSessions.@Nullable Login login = sessions.redeem(code, PHONE);
+    final @Nullable WebSessions.Login login = sessions.redeem(code, PHONE);
     assertNotNull(login);
     assertEquals(Viewer.ANONYMOUS, sessions.viewer(null));
     assertEquals(Viewer.ANONYMOUS, sessions.viewer("guessed"));

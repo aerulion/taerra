@@ -42,7 +42,7 @@ public final class WorldEditChanges {
     this.levels = levels;
   }
 
-  public static Platform.@NotNull Task start(
+  public static @NotNull Platform.Task start(
       final @NotNull Platform platform,
       final @NotNull WorldChanges changes,
       final @NotNull Function<World, ServerLevel> levels) {
@@ -113,7 +113,7 @@ public final class WorldEditChanges {
     }
     taken.forEach((level, spans) -> {
       final @NotNull List<BlockPos> blocks = new ArrayList<>(spans.size() * 2);
-      for (final Long2LongMap.@NotNull Entry entry : spans.long2LongEntrySet()) {
+      for (final @NotNull Long2LongMap.Entry entry : spans.long2LongEntrySet()) {
         final int x = ChunkCoordinate.keyX(entry.getLongKey());
         final int z = ChunkCoordinate.keyZ(entry.getLongKey());
         final int lowest = (int) (entry.getLongValue() >> 32);

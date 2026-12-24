@@ -179,7 +179,7 @@ public final class RenderSubCommand extends TaerraSubCommand {
   }
 
   private int cancel(final @NotNull CommandContext<CommandSourceStack> context) {
-    final Platform.@NotNull Sender sender = sender(context);
+    final @NotNull Platform.Sender sender = sender(context);
     this.feedback.later(
         sender.audience(),
         () -> RenderFeedback.canceled(this.renders.cancel("Canceled by " + sender.name())));
@@ -187,7 +187,7 @@ public final class RenderSubCommand extends TaerraSubCommand {
   }
 
   private int flush(final @NotNull CommandContext<CommandSourceStack> context) {
-    final Platform.@NotNull Sender sender = sender(context);
+    final @NotNull Platform.Sender sender = sender(context);
     this.feedback.later(
         sender.audience(),
         () -> RenderFeedback.flushed(this.renders.flush("Flushed by " + sender.name())));
@@ -197,7 +197,7 @@ public final class RenderSubCommand extends TaerraSubCommand {
   private int image(final @NotNull CommandContext<CommandSourceStack> context, final int zoom)
       throws CommandSyntaxException {
     final @NotNull ServerLevel world = world(context);
-    final Platform.@NotNull Sender sender = sender(context);
+    final @NotNull Platform.Sender sender = sender(context);
     final @Nullable CompletableFuture<Void> export =
         this.exports.start(
             world,

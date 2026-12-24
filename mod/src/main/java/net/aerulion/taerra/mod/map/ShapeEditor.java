@@ -56,7 +56,7 @@ public final class ShapeEditor {
   private @NotNull String color = Waypoint.DEFAULT_COLOR;
   private @Nullable Waypoint editing;
   private @Nullable String editingId;
-  private Regions.@Nullable Region region;
+  private @Nullable Regions.Region region;
   private @Nullable String regionId;
   private @NotNull String regionName = "";
   private @NotNull String regionFog = "hide";
@@ -70,7 +70,7 @@ public final class ShapeEditor {
 
   static @NotNull String freshColor(final @Nullable Regions regions) {
     final @NotNull Map<String, Integer> uses = new HashMap<>();
-    for (final Regions.@NotNull Region region : regionsOf(regions)) {
+    for (final @NotNull Regions.Region region : regionsOf(regions)) {
       if (region.color() != null) {
         uses.merge(region.color(), 1, Integer::sum);
       }
@@ -124,7 +124,7 @@ public final class ShapeEditor {
     this.tool = editing != null || kind == Kind.LINE ? Tool.POINTS : this.lastTool;
   }
 
-  public void startRegion(final Regions.@Nullable Region region) {
+  public void startRegion(final @Nullable Regions.Region region) {
     this.region = region;
     this.regionId = region == null ? null : region.id();
     this.regionName = region == null ? "" : region.name();
@@ -325,7 +325,7 @@ public final class ShapeEditor {
       }
     }
     if (selection != null) {
-      final ChunkSelection.@Nullable Change change = selection.end();
+      final @Nullable ChunkSelection.Change change = selection.end();
       if (change != null) {
         remember(new Edit(null, change));
       }
@@ -408,7 +408,7 @@ public final class ShapeEditor {
     return this.editing;
   }
 
-  public Regions.@Nullable Region region() {
+  public @Nullable Regions.Region region() {
     return this.region;
   }
 
@@ -514,7 +514,7 @@ public final class ShapeEditor {
             this.kind == Kind.REGION ? others() : List.of());
   }
 
-  public Regions.@Nullable Region owner(final int chunkX, final int chunkZ) {
+  public @Nullable Regions.Region owner(final int chunkX, final int chunkZ) {
     final @Nullable Regions regions = this.regions.get();
     if (regions == null) {
       return null;
@@ -522,7 +522,7 @@ public final class ShapeEditor {
     if (regions != this.indexed) {
       this.indexed = regions;
       this.owners.clear();
-      for (final Regions.@NotNull Region region : regionsOf(regions)) {
+      for (final @NotNull Regions.Region region : regionsOf(regions)) {
         for (final int @NotNull [] chunk :
             region.chunks() == null ? List.<int[]>of() : region.chunks()) {
           this.owners.put(ChunkSelection.key(chunk[0], chunk[1]), region);
@@ -533,7 +533,7 @@ public final class ShapeEditor {
   }
 
   private boolean taken(final long chunk) {
-    final Regions.@Nullable Region owner =
+    final @Nullable Regions.Region owner =
         owner(ChunkSelection.chunkX(chunk), ChunkSelection.chunkZ(chunk));
     return owner != null && !owner.id().equals(this.regionId);
   }
@@ -568,7 +568,7 @@ public final class ShapeEditor {
       return false;
     }
     final @NotNull Edit edit = from.pop();
-    final ChunkSelection.@Nullable Change change = edit.change();
+    final @Nullable ChunkSelection.Change change = edit.change();
     if (change != null) {
       if (from == this.history) {
         selection.revert(change);
@@ -593,7 +593,7 @@ public final class ShapeEditor {
       this.othersOf = regions;
       this.othersWithout = this.regionId;
       final @NotNull List<Drawing.Area> areas = new ArrayList<>();
-      for (final Regions.@NotNull Region other : regionsOf(regions)) {
+      for (final @NotNull Regions.Region other : regionsOf(regions)) {
         if (other.chunks() == null || other.id().equals(this.regionId)) {
           continue;
         }
@@ -651,5 +651,5 @@ public final class ShapeEditor {
     }
   }
 
-  private record Edit(@Nullable List<double[]> points, ChunkSelection.@Nullable Change change) {}
+  private record Edit(@Nullable List<double[]> points, @Nullable ChunkSelection.Change change) {}
 }

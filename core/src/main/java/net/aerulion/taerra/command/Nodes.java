@@ -30,7 +30,7 @@ public final class Nodes {
 
     @Override
     public boolean test(final @NotNull CommandSourceStack source) {
-      final Platform.@NotNull Sender sender = this.platform.sender(source);
+      final @NotNull Platform.Sender sender = this.platform.sender(source);
       return this.permissions.stream().anyMatch(sender::has);
     }
   }

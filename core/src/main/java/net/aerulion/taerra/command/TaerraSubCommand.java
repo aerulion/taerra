@@ -47,7 +47,7 @@ public abstract sealed class TaerraSubCommand
 
   public abstract @NotNull List<TaerraPermission> permissions();
 
-  final boolean allowed(final Platform.@NotNull Sender sender) {
+  final boolean allowed(final @NotNull Platform.Sender sender) {
     return permissions().stream().anyMatch(sender::has);
   }
 
@@ -66,7 +66,7 @@ public abstract sealed class TaerraSubCommand
     return new Nodes.Requirement(this.platform, List.of(permission));
   }
 
-  protected final Platform.@NotNull Sender sender(
+  protected final @NotNull Platform.Sender sender(
       final @NotNull CommandContext<CommandSourceStack> context) {
     return this.platform.sender(context.getSource());
   }

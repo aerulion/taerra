@@ -101,7 +101,7 @@ public final class RenderQueueStoreImpl implements RenderQueueStore {
       try (final @NotNull JsonGenerator generator =
               this.mapper.createGenerator(temp.toFile(), JsonEncoding.UTF8)) {
         generator.writeStartArray();
-        for (final Map.@NotNull Entry<TileCoordinate, RenderPriority> entry : tasks.entrySet()) {
+        for (final @NotNull Map.Entry<TileCoordinate, RenderPriority> entry : tasks.entrySet()) {
           final @NotNull TileCoordinate coord = entry.getKey();
           generator.writeObject(
               new StoredRenderTask(

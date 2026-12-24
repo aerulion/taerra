@@ -68,7 +68,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
   private static void icon(
       final @NotNull LevelSubmitContext context,
       final @NotNull PoseStack pose,
-      final MapIcons.@NotNull Sprite sprite,
+      final @NotNull MapIcons.Sprite sprite,
       final float tip,
       final int color) {
     final float left = -sprite.width() * ICON / 2;
@@ -90,7 +90,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
 
   private static void vertex(
       final @NotNull VertexConsumer consumer,
-      final PoseStack.@NotNull Pose at,
+      final @NotNull PoseStack.Pose at,
       final float x,
       final float y,
       final float u,
@@ -144,7 +144,7 @@ public final class WaypointLabels implements LevelRenderEvents.CollectSubmits {
         pose.translate(offset);
         pose.rotate(camera.orientation);
         pose.scale(scale, -scale, scale);
-        final MapIcons.@NotNull Sprite sprite = MapIcons.sprite(map, layer, marker);
+        final @NotNull MapIcons.Sprite sprite = MapIcons.sprite(map, layer, marker);
         icon(context, pose, sprite, 0, color);
         submit(
             context,

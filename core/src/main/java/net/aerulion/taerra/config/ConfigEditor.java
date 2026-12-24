@@ -331,20 +331,20 @@ public final class ConfigEditor {
     return true;
   }
 
-  public RenderService.@NotNull Start setLimit(
+  public @NotNull RenderService.Start setLimit(
       final @NotNull ServerLevel world,
       final @Nullable WorldLimit limit,
       final @NotNull String who) {
-    final RenderService.@NotNull Start start = this.renders.limit(world, limit);
+    final @NotNull RenderService.Start start = this.renders.limit(world, limit);
     if (start instanceof RenderService.Started) {
       track(who);
     }
     return start;
   }
 
-  public RenderService.@Nullable Start setViews(
+  public @Nullable RenderService.Start setViews(
       final @NotNull ServerLevel world, final @NotNull MapViews views, final @NotNull String who) {
-    final RenderService.@Nullable Start start = this.renders.views(world, views);
+    final @Nullable RenderService.Start start = this.renders.views(world, views);
     if (!(start instanceof RenderService.Refused)) {
       track(who);
     }
@@ -439,7 +439,7 @@ public final class ConfigEditor {
     return WorldKeys.resolve(this.config.platform().server(), id);
   }
 
-  private SettingsPlan.@NotNull Server server() {
+  private @NotNull SettingsPlan.Server server() {
     return new SettingsPlan.Server() {
       @Override
       public boolean worldLoaded(final @NotNull String world) {
@@ -514,7 +514,7 @@ public final class ConfigEditor {
       final long base,
       final @NotNull Map<String, Object> changes,
       final @NotNull String who,
-      final TileStorage.@Nullable Prepared prepared) {
+      final @Nullable TileStorage.Prepared prepared) {
     try {
       return applyChecked(base, changes, who, prepared);
     } finally {
@@ -528,8 +528,8 @@ public final class ConfigEditor {
       final long base,
       final @NotNull Map<String, Object> changes,
       final @NotNull String who,
-      final TileStorage.@Nullable Prepared prepared) {
-    final SettingsPlan.@NotNull Ready ready;
+      final @Nullable TileStorage.Prepared prepared) {
+    final @NotNull SettingsPlan.Ready ready;
     switch (SettingsPlan.plan(base, changes, values(), this.revisions, server())) {
       case SettingsPlan.Invalid(final @NotNull String field) -> {
         return new Invalid(field);
@@ -540,7 +540,7 @@ public final class ConfigEditor {
       case SettingsPlan.Busy(final @NotNull String field) -> {
         return new Busy(field, viewNow());
       }
-      case final SettingsPlan.@NotNull Ready planned -> ready = planned;
+      case final @NotNull SettingsPlan.Ready planned -> ready = planned;
     }
     final @NotNull Map<String, Object> next = ready.next();
     if (next.isEmpty()) {
@@ -569,7 +569,7 @@ public final class ConfigEditor {
       this.tileStorage.move(prepared, Set.copyOf(worldIds()));
     }
 
-    final SettingsPlan.@Nullable Worlds worlds =
+    final @Nullable SettingsPlan.Worlds worlds =
         SettingsPlan.worlds(
             ready,
             this.config.enabledWorlds(),
@@ -594,7 +594,7 @@ public final class ConfigEditor {
     }
 
     boolean layers = false;
-    for (final Map.@NotNull Entry<String, Object> change : next.entrySet()) {
+    for (final @NotNull Map.Entry<String, Object> change : next.entrySet()) {
       if (change.getKey().startsWith(LAYER)) {
         this.config.setLayerPrivate(
             change.getKey().substring(LAYER.length()), Boolean.TRUE.equals(change.getValue()));
@@ -675,7 +675,7 @@ public final class ConfigEditor {
     for (final @NotNull MapLayer layer : this.markers.layers()) {
       layers.put(layer.id(), new LayerInfo(layer.id(), layer.label(), true));
     }
-    for (final Waypoints.@NotNull Group group : this.waypoints.groups()) {
+    for (final @NotNull Waypoints.Group group : this.waypoints.groups()) {
       layers.putIfAbsent(group.id(), new LayerInfo(group.id(), group.label(), true));
     }
     for (final @NotNull String layer : this.config.privateLayers()) {
@@ -738,7 +738,7 @@ public final class ConfigEditor {
       @NotNull Map<String, SettingsRevisions.Author> authors) {}
 
   public record Conflict(
-      @NotNull String field, @Nullable Object value, SettingsRevisions.@Nullable Author by) {}
+      @NotNull String field, @Nullable Object value, @Nullable SettingsRevisions.Author by) {}
 
   public record Applied(@NotNull View view) implements Outcome {}
 

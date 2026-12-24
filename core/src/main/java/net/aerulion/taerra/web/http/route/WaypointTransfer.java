@@ -25,13 +25,13 @@ final class WaypointTransfer {
     super();
   }
 
-  static @NotNull Map<String, Object> json(final PersonalWaypoints.@NotNull Saved saved) {
+  static @NotNull Map<String, Object> json(final @NotNull PersonalWaypoints.Saved saved) {
     final @NotNull MapMarker marker = saved.marker();
     final @NotNull Map<String, Object> entry = new LinkedHashMap<>();
     entry.put("name", marker.label());
     entry.put("world", marker.world());
     switch (marker.shape()) {
-      case final MapMarker.@NotNull Point point -> {
+      case final @NotNull MapMarker.Point point -> {
         entry.put("type", "point");
         entry.put("x", Mth.floor(point.position().x()));
         entry.put("y", Mth.floor(point.position().y()));
@@ -40,11 +40,11 @@ final class WaypointTransfer {
           entry.put("icon", point.icon());
         }
       }
-      case final MapMarker.@NotNull Area area -> {
+      case final @NotNull MapMarker.Area area -> {
         entry.put("type", "area");
         entry.put("points", area.outline().stream().map(at -> List.of(at.x(), at.z())).toList());
       }
-      case final MapMarker.@NotNull Line line -> {
+      case final @NotNull MapMarker.Line line -> {
         entry.put("type", "line");
         entry.put(
             "points", line.points().stream().map(at -> List.of(at.x(), at.y(), at.z())).toList());
@@ -65,14 +65,14 @@ final class WaypointTransfer {
     return entry.get("world") instanceof final @NotNull String world ? world : null;
   }
 
-  static PersonalWaypoints.@Nullable Saved saved(
+  static @Nullable PersonalWaypoints.Saved saved(
       final @NotNull Map<?, ?> entry, final @NotNull Bounds bounds) {
     final @Nullable String name =
         entry.get("name") instanceof final @NotNull String text ? Names.of(text) : null;
     if (name == null) {
       return null;
     }
-    final MapMarker.@Nullable Shape shape =
+    final @Nullable MapMarker.Shape shape =
         switch (entry.get("type") instanceof final @NotNull String type ? type : "point") {
           case "point" -> point(entry, bounds);
           case "area" -> area(entry, bounds);
@@ -97,7 +97,7 @@ final class WaypointTransfer {
         Boolean.TRUE.equals(entry.get("hidden")));
   }
 
-  private static MapMarker.@Nullable Point point(
+  private static @Nullable MapMarker.Point point(
       final @NotNull Map<?, ?> entry, final @NotNull Bounds bounds) {
     if (!(entry.get("x") instanceof final @NotNull Number x)
         || !(entry.get("y") instanceof final @NotNull Number y)
@@ -118,7 +118,7 @@ final class WaypointTransfer {
         entry.get("icon") instanceof final @NotNull String icon ? Keys.of(icon) : null);
   }
 
-  private static MapMarker.@Nullable Area area(
+  private static @Nullable MapMarker.Area area(
       final @NotNull Map<?, ?> entry, final @NotNull Bounds bounds) {
     final @Nullable List<Vec3> points = points(entry, bounds, 2);
     if (points == null || points.size() < 3) {
@@ -128,7 +128,7 @@ final class WaypointTransfer {
     return outline.size() < 3 ? null : new MapMarker.Area(outline, bounds.minY(), bounds.maxY());
   }
 
-  private static MapMarker.@Nullable Line line(
+  private static @Nullable MapMarker.Line line(
       final @NotNull Map<?, ?> entry, final @NotNull Bounds bounds) {
     final @Nullable List<Vec3> points = points(entry, bounds, 3);
     return points == null || points.size() < 2

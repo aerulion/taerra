@@ -86,7 +86,7 @@ public final class WaypointsImpl implements Waypoints {
     return points;
   }
 
-  private static MapMarker.@Nullable Shape shape(final @NotNull Map<?, ?> entry) {
+  private static @Nullable MapMarker.Shape shape(final @NotNull Map<?, ?> entry) {
     final @Nullable List<Vec3> points = points(entry.get("points"));
     return switch (String.valueOf(entry.get("type"))) {
       case "area" ->
@@ -113,7 +113,7 @@ public final class WaypointsImpl implements Waypoints {
 
   static @Nullable MapMarker read(final @NotNull Map<?, ?> entry, final @NotNull String prefix) {
     final @Nullable String world = Keys.of(String.valueOf(entry.get("world")));
-    final MapMarker.@Nullable Shape shape = shape(entry);
+    final @Nullable MapMarker.Shape shape = shape(entry);
     if (world == null
         || shape == null
         || !(entry.get("name") instanceof final @NotNull String name)) {
@@ -134,7 +134,7 @@ public final class WaypointsImpl implements Waypoints {
     entry.put("name", marker.label());
     entry.put("world", marker.world());
     switch (marker.shape()) {
-      case final MapMarker.@NotNull Point point -> {
+      case final @NotNull MapMarker.Point point -> {
         entry.put("x", point.position().x());
         entry.put("y", point.position().y());
         entry.put("z", point.position().z());
@@ -142,13 +142,13 @@ public final class WaypointsImpl implements Waypoints {
           entry.put("icon", point.icon());
         }
       }
-      case final MapMarker.@NotNull Area area -> {
+      case final @NotNull MapMarker.Area area -> {
         entry.put("type", "area");
         entry.put("points", write(area.outline()));
         entry.put("min-y", area.minY());
         entry.put("max-y", area.maxY());
       }
-      case final MapMarker.@NotNull Line line -> {
+      case final @NotNull MapMarker.Line line -> {
         entry.put("type", "line");
         entry.put("points", write(line.points()));
         entry.put("smooth", line.smooth());

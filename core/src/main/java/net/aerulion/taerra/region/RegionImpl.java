@@ -29,7 +29,7 @@ public record RegionImpl(@NotNull MapRegion region) implements Region {
   }
 
   @Override
-  public net.aerulion.taerra.api.region.@NotNull RegionFog fog() {
+  public @NotNull net.aerulion.taerra.api.region.RegionFog fog() {
     return net.aerulion.taerra.api.region.RegionFog.valueOf(this.region.fog().name());
   }
 

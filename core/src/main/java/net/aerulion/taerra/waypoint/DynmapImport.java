@@ -41,14 +41,14 @@ public final class DynmapImport {
     if (!file.isFile()) {
       return null;
     }
-    final DynmapMarkers.@NotNull Parsed parsed = DynmapMarkers.parse(YamlFile.load(file));
+    final @NotNull DynmapMarkers.Parsed parsed = DynmapMarkers.parse(YamlFile.load(file));
     final @NotNull Set<String> taken = new HashSet<>();
     this.waypoints.names().forEach(name -> taken.add(name.toLowerCase(Locale.ROOT)));
     final @NotNull List<Waypoints.Waypoint> imported = new ArrayList<>();
     final @NotNull Set<String> groups = new HashSet<>();
     int existing = 0;
     int unknownWorlds = 0;
-    for (final DynmapMarkers.@NotNull Found found : parsed.points()) {
+    for (final @NotNull DynmapMarkers.Found found : parsed.points()) {
       final @Nullable String world = this.worlds.apply(found.world());
       if (world == null) {
         unknownWorlds++;

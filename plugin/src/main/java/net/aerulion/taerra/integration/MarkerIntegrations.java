@@ -19,8 +19,8 @@ public record MarkerIntegrations(
     implements LiveSettings.Integrations {
 
   @Override
-  public Platform.@Nullable Task start(
-      final LiveSettings.@NotNull Layer layer, final boolean shown) {
+  public @Nullable Platform.Task start(
+      final @NotNull LiveSettings.Layer layer, final boolean shown) {
     final @Nullable BukkitTask task =
         switch (layer) {
           case WORLDGUARD ->

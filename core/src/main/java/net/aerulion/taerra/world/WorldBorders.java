@@ -25,7 +25,7 @@ public final class WorldBorders {
     super();
   }
 
-  public static Platform.@NotNull Task start(
+  public static @NotNull Platform.Task start(
       final @NotNull Platform platform,
       final @NotNull MapLayers layers,
       final @NotNull TaerraConfig config,

@@ -100,7 +100,7 @@ public final class WorldChanges {
         collectColumn(tiles, worldName, block.getX(), block.getZ());
       }
     }
-    for (final Long2LongMap.@NotNull Entry entry : spans.long2LongEntrySet()) {
+    for (final @NotNull Long2LongMap.Entry entry : spans.long2LongEntrySet()) {
       final int chunkX = ChunkCoordinate.keyX(entry.getLongKey());
       final int chunkZ = ChunkCoordinate.keyZ(entry.getLongKey());
       final int lowest = (int) (entry.getLongValue() >> 32);

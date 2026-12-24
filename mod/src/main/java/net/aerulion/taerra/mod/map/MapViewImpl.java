@@ -481,7 +481,7 @@ public final class MapViewImpl implements MapView {
   }
 
   private void keepInside(
-      final World.@NotNull Bounds bounds, final @NotNull Projection projection) {
+      final @NotNull World.Bounds bounds, final @NotNull Projection projection) {
     double minX = Double.POSITIVE_INFINITY;
     double minY = Double.POSITIVE_INFINITY;
     double maxX = Double.NEGATIVE_INFINITY;
@@ -912,7 +912,7 @@ public final class MapViewImpl implements MapView {
     final int line = drawing.color() == null ? SELECTION_LINE : drawing.color();
     final int area =
         drawing.color() == null ? SELECTION_FILL : Colors.withAlpha(MARKER_FILL, drawing.color());
-    for (final Drawing.@NotNull Area other : drawing.others()) {
+    for (final @NotNull Drawing.Area other : drawing.others()) {
       region(
           graphics,
           map,
@@ -1198,7 +1198,7 @@ public final class MapViewImpl implements MapView {
     }
     final @NotNull Font font = Minecraft.getInstance().font;
     final @Nullable String hidden = this.drawing == null ? null : this.drawing.hidden();
-    for (final Regions.@NotNull Region region : regions) {
+    for (final @NotNull Regions.Region region : regions) {
       if (region.name().isEmpty()
           || region.label() == null
           || ("region:" + region.id()).equals(hidden)) {
@@ -1229,7 +1229,7 @@ public final class MapViewImpl implements MapView {
     for (final @NotNull DrawnPoint drawn : points) {
       final double @NotNull [] screen = toScreen(drawn.shape().point);
       final double @NotNull [] at = snapped(screen[0], screen[1]);
-      final MapIcons.@NotNull Sprite sprite = MapIcons.sprite(map, drawn.layer(), drawn.marker());
+      final @NotNull MapIcons.Sprite sprite = MapIcons.sprite(map, drawn.layer(), drawn.marker());
       sprites.add(sprite);
       final @NotNull Matrix3x2fStack pose = graphics.pose();
       pose.pushMatrix();
@@ -1287,7 +1287,7 @@ public final class MapViewImpl implements MapView {
       final int y0,
       final int x1,
       final int y1) {
-    final Navigation.@Nullable Target target = TaerraClient.navigation().target();
+    final @Nullable Navigation.Target target = TaerraClient.navigation().target();
     final double @Nullable [] at =
         target == null || this.world == null ? null : target.in(this.world);
     if (at == null) {

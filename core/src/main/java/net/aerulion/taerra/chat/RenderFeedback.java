@@ -37,7 +37,7 @@ public final class RenderFeedback {
         : Messages.tr("render.what.region", Messages.value(name));
   }
 
-  public static @NotNull Component canceled(final RenderService.@NotNull Stop stop) {
+  public static @NotNull Component canceled(final @NotNull RenderService.Stop stop) {
     return stop.idle()
         ? Messages.error("render.idle")
         : withLimitNote(
@@ -46,7 +46,7 @@ public final class RenderFeedback {
                 "render.canceled", Messages.tr("unit.tiles", Messages.value(stop.discarded()))));
   }
 
-  public static @NotNull Component flushed(final RenderService.@NotNull Stop stop) {
+  public static @NotNull Component flushed(final @NotNull RenderService.Stop stop) {
     return withLimitNote(
         stop.session(),
         Messages.success(
@@ -67,7 +67,7 @@ public final class RenderFeedback {
   }
 
   private static @NotNull Component refusal(
-      final RenderService.@NotNull Refusal refusal, final @NotNull String worldName) {
+      final @NotNull RenderService.Refusal refusal, final @NotNull String worldName) {
     return switch (refusal) {
       case WORLD_DISABLED ->
           Messages.error(
@@ -83,7 +83,7 @@ public final class RenderFeedback {
   }
 
   private static @Nullable Component scanned(
-      final @NotNull String worldName, final RenderService.@NotNull Scan scan) {
+      final @NotNull String worldName, final @NotNull RenderService.Scan scan) {
     final @NotNull RegionScanResult result = scan.result();
     final @NotNull List<Component> lines = new ArrayList<>();
     switch (scan.outcome()) {
@@ -121,13 +121,13 @@ public final class RenderFeedback {
       final @NotNull Audience audience,
       final @NotNull String worldName,
       final @NotNull Component description,
-      final RenderService.@NotNull Start start) {
+      final @NotNull RenderService.Start start) {
     return switch (start) {
-      case final RenderService.@NotNull Refused refused -> {
+      case final @NotNull RenderService.Refused refused -> {
         audience.sendMessage(refusal(refused.reason(), worldName));
         yield false;
       }
-      case final RenderService.@NotNull Started started -> {
+      case final @NotNull RenderService.Started started -> {
         audience.sendMessage(
             Messages.info("render.scanning", Messages.world(worldName), description));
         started

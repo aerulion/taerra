@@ -61,7 +61,7 @@ public final class Requests {
         || "https".equalsIgnoreCase(ctx.header("X-Forwarded-Proto"));
   }
 
-  public WebSessions.@Nullable Session session(final @NotNull Context ctx) {
+  public @Nullable WebSessions.Session session(final @NotNull Context ctx) {
     return this.sessions.session(ctx.cookie(WebSessions.COOKIE));
   }
 

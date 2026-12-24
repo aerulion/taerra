@@ -144,7 +144,7 @@ public final class YamlFile extends YamlSection {
   private static @NotNull MappingNode node(
       final @NotNull YamlSection section, final @NotNull Representer representer) {
     final @NotNull List<NodeTuple> tuples = new ArrayList<>();
-    for (final Map.@NotNull Entry<String, Object> entry : section.values.entrySet()) {
+    for (final @NotNull Map.Entry<String, Object> entry : section.values.entrySet()) {
       final @NotNull Node key = representer.represent(entry.getKey());
       final @NotNull Node value =
           entry.getValue() instanceof final @NotNull YamlSection child

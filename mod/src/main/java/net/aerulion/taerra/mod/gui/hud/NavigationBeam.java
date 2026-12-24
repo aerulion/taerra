@@ -27,7 +27,7 @@ public final class NavigationBeam implements LevelRenderEvents.CollectSubmits {
 
   @Override
   public void collectSubmits(final LevelSubmitContext context) {
-    final Navigation.@Nullable Target target = this.navigation.target();
+    final @Nullable Navigation.Target target = this.navigation.target();
     final @Nullable ClientLevel level = Minecraft.getInstance().level;
     final double @Nullable [] at = target == null ? null : target.in(Dimensions.current());
     if (at == null || level == null) {

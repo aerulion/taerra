@@ -74,7 +74,7 @@ public final class LayerList extends ContainerObjectSelectionList<LayerList.Entr
       final boolean cut = font.width(name) > room;
       final @NotNull String label =
           cut ? font.plainSubstrByWidth(name, room - font.width(ELLIPSIS)) + ELLIPSIS : name;
-      final Checkbox.@NotNull Builder checkbox =
+      final @NotNull Checkbox.Builder checkbox =
           Checkbox.builder(
                   layer.personal()
                       ? Component.literal(label)

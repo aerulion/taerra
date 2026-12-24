@@ -72,7 +72,7 @@ class WaypointEditorTest {
         .withRgb(0x3AB3DA);
   }
 
-  private static WaypointEditor.@NotNull Draft draft(
+  private static @NotNull WaypointEditor.Draft draft(
       final @NotNull String name, final boolean previousPersonal, final boolean personal) {
     return new WaypointEditor.Draft(
         name,
@@ -93,7 +93,7 @@ class WaypointEditorTest {
         null);
   }
 
-  private WaypointEditor.@NotNull Result move(
+  private @NotNull WaypointEditor.Result move(
       final @NotNull String name, final boolean toPersonal) {
     return this.editor.store(
         point(toPersonal ? PersonalWaypoints.markerId(name) : Waypoints.markerId(name), name),

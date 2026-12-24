@@ -149,7 +149,7 @@ public final class WaypointEditor {
       if (crossing && !mayEdit(author, draft.previous())) {
         return Result.FORBIDDEN;
       }
-      final PersonalWaypoints.@NotNull Result saved =
+      final @NotNull PersonalWaypoints.Result saved =
           this.personal.save(author.uuid(), marker, crossing ? null : draft.previous());
       if (saved == PersonalWaypoints.Result.SAVED && crossing) {
         this.waypoints.remove(draft.previous());

@@ -64,7 +64,7 @@ final class FabricCommands {
                 .suggests(suggestions(argument.getCustomSuggestions()))
             : LiteralArgumentBuilder.literal(node.getName());
     builder.executes(node.getCommand());
-    if (node.getRequirement() instanceof final Nodes.@NotNull Requirement requirement) {
+    if (node.getRequirement() instanceof final @NotNull Nodes.Requirement requirement) {
       builder.requires(
           PermissionPredicates.custom(
               context ->

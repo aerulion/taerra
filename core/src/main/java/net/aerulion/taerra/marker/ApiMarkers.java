@@ -42,15 +42,15 @@ public final class ApiMarkers {
     final @NotNull String world = marker.world();
     final @NotNull Marker shaped =
         switch (marker.shape()) {
-          case final MapMarker.@NotNull Point point ->
+          case final @NotNull MapMarker.Point point ->
               Marker.point(marker.id(), world, api(point.position()), marker.label())
                   .withIcon(point.icon());
-          case final MapMarker.@NotNull Line line -> {
+          case final @NotNull MapMarker.Line line -> {
             final @NotNull LineMarker straight =
                 Marker.line(marker.id(), world, api(line.points()), marker.label());
             yield line.smooth() ? straight.smoothed() : straight;
           }
-          case final MapMarker.@NotNull Area area -> {
+          case final @NotNull MapMarker.Area area -> {
             final @NotNull AreaMarker filled =
                 Marker.polygon(
                         marker.id(),

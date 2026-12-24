@@ -840,7 +840,7 @@ public final class MapScreen extends Screen {
         new SearchScreen(this, this.map, this.view.world(), this::jump));
   }
 
-  void jump(final SearchScreen.@NotNull Target target) {
+  void jump(final @NotNull SearchScreen.Target target) {
     final @Nullable MapConfig config = this.map.config();
     final @Nullable World world = this.map.world(target.world());
     if (config == null || world == null) {
@@ -1376,7 +1376,7 @@ public final class MapScreen extends Screen {
     }
     menu.group();
     if (account != null && account.regions()) {
-      final Regions.@Nullable Region owner =
+      final @Nullable Regions.Region owner =
           this.editor.owner(Math.floorDiv(place.x(), 16), Math.floorDiv(place.z(), 16));
       menu.add(
           owner == null
@@ -1421,7 +1421,7 @@ public final class MapScreen extends Screen {
     showMenu(menu, mouseX, mouseY);
   }
 
-  private void navigate(final Navigation.@NotNull Target target) {
+  private void navigate(final @NotNull Navigation.Target target) {
     TaerraClient.navigation().start(target);
     onClose();
   }
@@ -1530,7 +1530,7 @@ public final class MapScreen extends Screen {
             + waypoint.name().toLowerCase(java.util.Locale.ROOT));
   }
 
-  public void editRegion(final Regions.@Nullable Region region) {
+  public void editRegion(final @Nullable Regions.Region region) {
     closeMenu();
     startRegion(region);
   }
@@ -1552,7 +1552,7 @@ public final class MapScreen extends Screen {
     }
   }
 
-  private void startRegion(final Regions.@Nullable Region region) {
+  private void startRegion(final @Nullable Regions.Region region) {
     if (this.view.world() == null) {
       return;
     }
@@ -1619,7 +1619,7 @@ public final class MapScreen extends Screen {
               @Override
               public void saved(
                   final @NotNull String id,
-                  final RegionScreen.@NotNull Draft draft,
+                  final @NotNull RegionScreen.Draft draft,
                   final boolean rendering) {
                 if (selection != MapScreen.this.editor.selection()) {
                   return;
@@ -1990,7 +1990,7 @@ public final class MapScreen extends Screen {
 
   private void copy(
       final @NotNull PlaceMenu menu,
-      final PlaceMenu.@NotNull Item item,
+      final @NotNull PlaceMenu.Item item,
       final @NotNull String text) {
     this.minecraft.keyboardHandler.setClipboard(text);
     item.show(Component.translatable("taerra.menu.copied"), true);
@@ -2021,7 +2021,7 @@ public final class MapScreen extends Screen {
 
   private void renderWorld(
       final @NotNull PlaceMenu menu,
-      final PlaceMenu.@NotNull Item item,
+      final @NotNull PlaceMenu.Item item,
       final @NotNull String world,
       final boolean cancel) {
     item.show(item.getMessage(), true);
@@ -2044,7 +2044,7 @@ public final class MapScreen extends Screen {
 
   private void teleport(
       final @NotNull PlaceMenu menu,
-      final PlaceMenu.@NotNull Item item,
+      final @NotNull PlaceMenu.Item item,
       final String world,
       final int x,
       final @Nullable Integer y,

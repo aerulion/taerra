@@ -280,7 +280,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     this.map.addListener(this);
     this.map.setSettingsOpen(true);
     this.tabs.clear();
-    final TabNavigationBar.@NotNull Builder builder =
+    final @NotNull TabNavigationBar.Builder builder =
         new TabNavigationBar.Builder(
             this.tabManager, 0, 0, this.width, TAB_HEIGHT, LinearLayout.Orientation.HORIZONTAL) {
           @Override
@@ -433,7 +433,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     final @Nullable String me = account == null ? null : account.uuid();
     int x = 8;
     final int y = footerTop + 25;
-    for (final ServerSettings.@NotNull Editor editor : this.editors) {
+    for (final @NotNull ServerSettings.Editor editor : this.editors) {
       if (editor.uuid().equals(me) && editor.client().equals("mod")) {
         continue;
       }
@@ -509,7 +509,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     if (!changed.isEmpty()) {
       final @NotNull Set<String> names = new LinkedHashSet<>();
       changed.forEach(field -> {
-        final ServerSettings.@Nullable Author author =
+        final @Nullable ServerSettings.Author author =
             next.authors() == null ? null : next.authors().get(field);
         final @Nullable String name = author == null ? null : author.name();
         if (name != null) {
@@ -544,7 +544,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     @Nullable String field = null;
     int cursor = 0;
     if (focus instanceof final @NotNull EditBox box) {
-      for (final Map.@NotNull Entry<String, EditBox> entry : this.boxes.entrySet()) {
+      for (final @NotNull Map.Entry<String, EditBox> entry : this.boxes.entrySet()) {
         if (entry.getValue() == box) {
           field = entry.getKey();
           cursor = box.getCursorPosition();
@@ -583,7 +583,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private @NotNull String worldName(final @NotNull String id) {
     final @NotNull String name = string(this.draft.value(worldField(id, "name")));
-    final ServerSettings.@Nullable WorldInfo world = this.draft.world(id);
+    final @Nullable ServerSettings.WorldInfo world = this.draft.world(id);
     return !name.isBlank() ? name : world == null ? id : world.defaultName();
   }
 
@@ -660,7 +660,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
   }
 
   private @Nullable Component changedBy(final @NotNull String field) {
-    final ServerSettings.@Nullable Author author =
+    final @Nullable ServerSettings.Author author =
         this.draft.view() == null || this.draft.view().authors() == null
             ? null
             : this.draft.view().authors().get(field);
@@ -671,7 +671,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private @Nullable Component problem(final @NotNull JsonObject changes) {
     for (final @NotNull String field : changes.keySet()) {
-      final ServerSettings.@Nullable SettingInfo setting =
+      final @Nullable ServerSettings.SettingInfo setting =
           field.startsWith("setting:")
               ? this.draft.setting(field.substring("setting:".length()))
               : null;
@@ -922,7 +922,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         final @NotNull List<String> display = ServerSettingsScreen.this.draft.display();
         int rank = 0;
         for (int index = 0; index < display.size(); index++) {
-          final ServerSettings.@Nullable WorldInfo world =
+          final @Nullable ServerSettings.WorldInfo world =
               ServerSettingsScreen.this.draft.world(display.get(index));
           if (world == null) {
             continue;
@@ -937,7 +937,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       }
       if (section.id().equals("limits")) {
         for (final @NotNull String id : ServerSettingsScreen.this.draft.display()) {
-          final ServerSettings.@Nullable WorldInfo world =
+          final @Nullable ServerSettings.WorldInfo world =
               ServerSettingsScreen.this.draft.world(id);
           if (world != null
               && on(ServerSettingsScreen.this.draft.value(worldField(id, "enabled")))) {
@@ -948,7 +948,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       }
       if (section.id().equals("views")) {
         for (final @NotNull String id : ServerSettingsScreen.this.draft.display()) {
-          final ServerSettings.@Nullable WorldInfo world =
+          final @Nullable ServerSettings.WorldInfo world =
               ServerSettingsScreen.this.draft.world(id);
           if (world != null
               && on(ServerSettingsScreen.this.draft.value(worldField(id, "enabled")))) {
@@ -958,7 +958,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         }
       }
       for (final @NotNull String key : section.keys()) {
-        final ServerSettings.@Nullable SettingInfo setting =
+        final @Nullable ServerSettings.SettingInfo setting =
             ServerSettingsScreen.this.draft.setting(key);
         if (setting != null) {
           add(new SettingRow(setting));
@@ -967,7 +967,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
       }
       if (section.id().equals("layers") && !view.layers().isEmpty()) {
         add(new HeadingRow(Component.translatable("taerra.settings.private_layers")));
-        for (final ServerSettings.@NotNull LayerInfo layer : view.layers()) {
+        for (final @NotNull ServerSettings.LayerInfo layer : view.layers()) {
           add(new LayerRow(layer));
           conflict(layerField(layer.id()));
           conflict(layerIconField(layer.id()));
@@ -978,7 +978,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     }
 
     private void conflict(final @NotNull String field) {
-      final SettingsDraft.@Nullable Conflict conflict =
+      final @Nullable SettingsDraft.Conflict conflict =
           ServerSettingsScreen.this.draft.conflict(field);
       if (conflict != null) {
         add(new ConflictRow(field, conflict));
@@ -1113,7 +1113,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     private final @NotNull Button mine;
 
     private ConflictRow(
-        final @NotNull String field, final SettingsDraft.@NotNull Conflict conflict) {
+        final @NotNull String field, final @NotNull SettingsDraft.Conflict conflict) {
       this.field = field;
       final @NotNull Component who =
           conflict.by() == null
@@ -1192,7 +1192,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private final class SettingRow extends Row {
 
-    private final ServerSettings.@NotNull SettingInfo setting;
+    private final @NotNull ServerSettings.SettingInfo setting;
     private final @NotNull String field;
     private final @NotNull Component label;
     private final @NotNull List<FormattedCharSequence> hint;
@@ -1201,7 +1201,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     private final @Nullable String parent;
     private final boolean database;
 
-    private SettingRow(final ServerSettings.@NotNull SettingInfo setting) {
+    private SettingRow(final @NotNull ServerSettings.SettingInfo setting) {
       this.setting = setting;
       this.database = setting.key().startsWith("storage.database.");
       this.field = settingField(setting.key());
@@ -1416,7 +1416,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private final class WorldRow extends Row {
 
-    private final ServerSettings.@NotNull WorldInfo world;
+    private final @NotNull ServerSettings.WorldInfo world;
     private final int index;
     private final int rank;
     private final @NotNull EditBox name;
@@ -1427,7 +1427,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     private final @NotNull Button down;
 
     private WorldRow(
-        final ServerSettings.@NotNull WorldInfo world,
+        final @NotNull ServerSettings.WorldInfo world,
         final int index,
         final int count,
         final int rank) {
@@ -1607,13 +1607,13 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private final class LimitRow extends Row {
 
-    private final ServerSettings.@NotNull WorldInfo world;
+    private final @NotNull ServerSettings.WorldInfo world;
     private final @NotNull String field;
     private final @NotNull CycleButton<String> shape;
     private final @NotNull List<EditBox> inputs = new ArrayList<>();
     private final @NotNull List<String> labels = new ArrayList<>();
 
-    private LimitRow(final ServerSettings.@NotNull WorldInfo world) {
+    private LimitRow(final @NotNull ServerSettings.WorldInfo world) {
       this.world = world;
       this.field = worldField(world.id(), "limit");
       final @Nullable JsonElement value = ServerSettingsScreen.this.draft.value(this.field);
@@ -1770,12 +1770,12 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
   private final class ViewsRow extends Row {
 
-    private final ServerSettings.@NotNull WorldInfo world;
+    private final @NotNull ServerSettings.WorldInfo world;
     private final @NotNull String field;
     private final @NotNull CycleButton<String> views;
     private final @NotNull List<FormattedCharSequence> effect;
 
-    private ViewsRow(final ServerSettings.@NotNull WorldInfo world) {
+    private ViewsRow(final @NotNull ServerSettings.WorldInfo world) {
       this.world = world;
       this.field = worldField(world.id(), "views");
       final @Nullable JsonElement before = ServerSettingsScreen.this.draft.saved(this.field);
@@ -1869,7 +1869,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
     private final @NotNull String scaleField;
     private final @NotNull ScaleSlider scale;
 
-    private LayerRow(final ServerSettings.@NotNull LayerInfo layer) {
+    private LayerRow(final @NotNull ServerSettings.LayerInfo layer) {
       this.field = layerField(layer.id());
       this.iconField = layerIconField(layer.id());
       this.scaleField = layerScaleField(layer.id());

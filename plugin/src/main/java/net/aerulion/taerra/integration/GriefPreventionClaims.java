@@ -54,7 +54,7 @@ public final class GriefPreventionClaims {
       if (world == null || !config.worldEnabled(PaperWorlds.id(world))) {
         continue;
       }
-      final MapMarker.@NotNull Area box =
+      final @NotNull MapMarker.Area box =
           MapMarker.Area.box(
               lesser.getBlockX(),
               lesser.getBlockY(),

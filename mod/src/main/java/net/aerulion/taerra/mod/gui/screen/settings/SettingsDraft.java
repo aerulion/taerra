@@ -33,7 +33,7 @@ public final class SettingsDraft {
 
   private static @Nullable String author(
       final @NotNull ServerSettings next, final @NotNull String field) {
-    final ServerSettings.@Nullable Author author =
+    final @Nullable ServerSettings.Author author =
         next.authors() == null ? null : next.authors().get(field);
     return author == null ? null : author.name();
   }
@@ -183,7 +183,7 @@ public final class SettingsDraft {
       if (same(value, this.base.get(field))) {
         return;
       }
-      final ServerSettings.@Nullable SettingInfo setting =
+      final @Nullable ServerSettings.SettingInfo setting =
           field.startsWith("setting:") ? setting(field.substring("setting:".length())) : null;
       if (setting == null || setting.editable()) {
         changes.add(field, value);
@@ -197,7 +197,7 @@ public final class SettingsDraft {
         - (changes.has(ORDER) && sameOrder(changes.get(ORDER), this.base.get(ORDER)) ? 1 : 0);
   }
 
-  public ServerSettings.@Nullable SettingInfo setting(final @NotNull String key) {
+  public @Nullable ServerSettings.SettingInfo setting(final @NotNull String key) {
     return this.view == null
         ? null
         : this.view.settings().stream()
@@ -206,7 +206,7 @@ public final class SettingsDraft {
             .orElse(null);
   }
 
-  public ServerSettings.@Nullable WorldInfo world(final @NotNull String id) {
+  public @Nullable ServerSettings.WorldInfo world(final @NotNull String id) {
     return this.view == null
         ? null
         : this.view.worlds().stream()

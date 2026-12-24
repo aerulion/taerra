@@ -138,7 +138,7 @@ class IsoPickBufferTest {
       final int size = rendered.image().getWidth();
       final int[] pixels = rendered.image().getRGB(0, 0, size, size, null, 0, size);
       final int top = Lighting.face(PLANK_TOP, Lighting.TOP, 0, false, Lighting.NO_CONTACT);
-      final java.util.@NotNull Set<Integer> wallX = new java.util.HashSet<>();
+      final @NotNull java.util.Set<Integer> wallX = new java.util.HashSet<>();
       for (final int contact :
           new int[] {Lighting.NO_CONTACT, Lighting.CONTACT_NEAR, Lighting.CONTACT_FOOT}) {
         wallX.add(Lighting.face(PLANK_SIDE, Lighting.POSITIVE_X, 0, false, contact));
@@ -275,8 +275,8 @@ class IsoPickBufferTest {
   void legacyBufferDecodes() throws Exception {
     final @NotNull ByteArrayOutputStream raw = new ByteArrayOutputStream();
     raw.write(new byte[] {'P', 'M', 'P', 'K', 2, 0, 4, 0, 0, 0, 10, 0, 0, 0, 60, 2});
-    try (final java.util.zip.@NotNull DeflaterOutputStream planes =
-        new java.util.zip.DeflaterOutputStream(raw)) {
+    try (final @NotNull java.util.zip.DeflaterOutputStream planes =
+            new java.util.zip.DeflaterOutputStream(raw)) {
       planes.write(new byte[] {0, 0, 0, 1, (byte) 0xFF, (byte) 0xFF, 0, 3, 0, 5, 0, 6, 0, 0, 0, 8});
     }
     final @Nullable PickBuffer decoded = PickBuffer.decode(raw.toByteArray());

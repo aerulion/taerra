@@ -22,7 +22,7 @@ record FabricChat(
     return new FabricChat(player::sendSystemMessage, locale == null ? Locale.US : locale);
   }
 
-  static net.minecraft.network.chat.@NotNull Component vanilla(
+  static @NotNull net.minecraft.network.chat.Component vanilla(
       final @NotNull Component message, final @NotNull Locale locale) {
     return ComponentSerialization.CODEC
         .parse(

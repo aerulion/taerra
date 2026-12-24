@@ -212,7 +212,7 @@ public final class StatusSubCommand extends TaerraSubCommand {
           if (snapshot.manualRenderSession().active()) {
             addManualRender(lines, snapshot.manualRenderSession());
           }
-          final TileStorage.@Nullable Move move = this.tileStorage.move();
+          final @Nullable TileStorage.Move move = this.tileStorage.move();
           if (move != null) {
             lines.add(
                 Messages.row(

@@ -61,7 +61,7 @@ public final class LoginSubCommand extends TaerraSubCommand {
     }
     final @NotNull String typed = StringArgumentType.getString(context, "code").strip();
     final @Nullable String code = WebSessions.pairCode(typed);
-    final WebSessions.@NotNull Approval approval =
+    final @NotNull WebSessions.Approval approval =
         this.sessions.approve(
             code, player.getUUID(), player.getScoreboardName(), PlayerAvatars.skin(player));
     if (approval != WebSessions.Approval.APPROVED) {

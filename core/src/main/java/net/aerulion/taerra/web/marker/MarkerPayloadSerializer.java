@@ -151,19 +151,19 @@ public final class MarkerPayloadSerializer {
     data.put("color", HexColors.format(marker.rgb()));
     data.put("description", marker.description());
     switch (marker.shape()) {
-      case final MapMarker.@NotNull Point point -> {
+      case final @NotNull MapMarker.Point point -> {
         data.put("type", "point");
         data.put("position", xyz(point.position()));
         if (point.icon() != null) {
           data.put("icon", point.icon());
         }
       }
-      case final MapMarker.@NotNull Line line -> {
+      case final @NotNull MapMarker.Line line -> {
         data.put("type", "line");
         data.put("points", line.points().stream().map(MarkerPayloadSerializer::xyz).toList());
         data.put("smooth", line.smooth());
       }
-      case final MapMarker.@NotNull Area area -> {
+      case final @NotNull MapMarker.Area area -> {
         data.put("type", "area");
         data.put("points", xz(area.outline()));
         data.put("holes", area.holes().stream().map(MarkerPayloadSerializer::xz).toList());

@@ -160,7 +160,7 @@ public final class ActionRoutes implements Routes {
       ctx.status(403).result("Not allowed");
       return;
     }
-    final WebSessions.@Nullable Session session = this.requests.session(ctx);
+    final @Nullable WebSessions.Session session = this.requests.session(ctx);
     final @NotNull String who = session != null ? session.name() : viewer.uuid().toString();
     final @NotNull CompletableFuture<Integer> result =
         MainThread.supply(
@@ -185,7 +185,7 @@ public final class ActionRoutes implements Routes {
               if (!WorldKeys.id(world).equals(this.renders.rendering())) {
                 return 409;
               }
-              final RenderService.@NotNull Stop stop = this.renders.cancel("Canceled by " + who);
+              final @NotNull RenderService.Stop stop = this.renders.cancel("Canceled by " + who);
               audience.sendMessage(RenderFeedback.canceled(stop));
               return stop.idle() ? 409 : 204;
             });

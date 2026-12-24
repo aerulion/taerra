@@ -24,7 +24,7 @@ final class FirstRenders {
   private final @NotNull RenderService renders;
   private final @NotNull File file;
   private final @NotNull List<String> waiting;
-  private Platform.@Nullable Task task;
+  private @Nullable Platform.Task task;
 
   private FirstRenders(
       final @NotNull Platform platform,
@@ -80,7 +80,7 @@ final class FirstRenders {
     final @Nullable ServerLevel level = WorldKeys.resolve(this.platform.server(), world);
     if (level != null
         && RegionDirectoryResolver.resolveExistingRegionDirectory(level) != null
-        && this.renders.full(level) instanceof final RenderService.@NotNull Started started) {
+        && this.renders.full(level) instanceof final @NotNull RenderService.Started started) {
       started.scan().whenComplete((_, _) -> done(world));
     } else {
       done(world);

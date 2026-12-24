@@ -480,7 +480,7 @@ public final class IconEditorScreen extends Screen {
     protected void extractWidgetRenderState(final @NotNull GuiGraphicsExtractor graphics) {
       final boolean tinted = Pixels.monochrome(IconEditorScreen.this.pixels);
       for (int i = 0; i < PREVIEWS.length; i++) {
-        final MapIcons.@NotNull Badge badge =
+        final @NotNull MapIcons.Badge badge =
             MapIcons.badge(IconEditorScreen.this.pixels, tinted, false, PREVIEWS[i]);
         final int left = getX() + i * (BADGE + 3);
         for (int p = 0; p < badge.argb().length; p++) {

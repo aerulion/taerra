@@ -59,7 +59,7 @@ public final class NavigationHud {
   }
 
   private boolean draw(final @NotNull GuiGraphicsExtractor graphics) {
-    final Navigation.@Nullable Target target = this.navigation.target();
+    final @Nullable Navigation.Target target = this.navigation.target();
     final @Nullable LocalPlayer self = Minecraft.getInstance().player;
     if (target == null || self == null) {
       return false;

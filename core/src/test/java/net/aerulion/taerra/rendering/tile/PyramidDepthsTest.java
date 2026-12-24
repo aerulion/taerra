@@ -41,7 +41,7 @@ class PyramidDepthsTest {
   @Test
   @DisplayName("a map that outgrew its pyramid grows it from the top level on disk")
   void grows() {
-    final PyramidDepths.@NotNull Measure measure = disk(-64, 63, 4).measure(LAYER, true);
+    final @NotNull PyramidDepths.Measure measure = disk(-64, 63, 4).measure(LAYER, true);
     assertEquals(6, measure.depth());
     assertEquals(4, measure.top());
     assertEquals(8, measure.topTiles().size());

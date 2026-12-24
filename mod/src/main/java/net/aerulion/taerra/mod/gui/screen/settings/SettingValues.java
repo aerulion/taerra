@@ -101,7 +101,7 @@ public final class SettingValues {
   }
 
   public static boolean outOfRange(
-      final ServerSettings.@Nullable SettingInfo setting, final @Nullable JsonElement value) {
+      final @Nullable ServerSettings.SettingInfo setting, final @Nullable JsonElement value) {
     if (setting == null || !setting.kind().equals("number")) {
       return false;
     }
