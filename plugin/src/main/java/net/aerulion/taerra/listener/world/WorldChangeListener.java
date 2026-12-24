@@ -1,17 +1,21 @@
 package net.aerulion.taerra.listener.world;
 
+import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import net.aerulion.taerra.platform.PaperWorlds;
 import net.aerulion.taerra.rendering.queue.WorldChanges;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.Directional;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockBurnEvent;
+import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.BlockFertilizeEvent;
@@ -24,14 +28,18 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockSpreadEvent;
+import org.bukkit.event.block.CauldronLevelChangeEvent;
+import org.bukkit.event.block.FluidLevelChangeEvent;
 import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.block.SpongeAbsorbEvent;
+import org.bukkit.event.block.TNTPrimeEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.world.ChunkPopulateEvent;
+import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.jetbrains.annotations.NotNull;
 
@@ -97,6 +105,45 @@ public final class WorldChangeListener implements Listener {
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onBlockFromTo(final @NotNull BlockFromToEvent event) {
     markBlock(event.getToBlock());
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onFluidLevelChange(final @NotNull FluidLevelChangeEvent event) {
+    if (event.getNewData().getMaterial() != event.getBlock().getType()) {
+      markBlock(event.getBlock());
+    }
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onCauldronLevelChange(final @NotNull CauldronLevelChangeEvent event) {
+    if (event.getNewState().getType() != event.getBlock().getType()) {
+      markBlock(event.getBlock());
+    }
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onBlockDestroy(final @NotNull BlockDestroyEvent event) {
+    markBlock(event.getBlock());
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onTntPrime(final @NotNull TNTPrimeEvent event) {
+    markBlock(event.getBlock());
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onBlockDispense(final @NotNull BlockDispenseEvent event) {
+    final @NotNull Material item = event.getItem().getType();
+    if (event.getBlock().getType() == Material.DISPENSER
+        && (item.isBlock() || item.name().endsWith("BUCKET"))
+        && event.getBlock().getBlockData() instanceof final @NotNull Directional dispenser) {
+      markBlock(event.getBlock().getRelative(dispenser.getFacing()));
+    }
+  }
+
+  @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onPortalCreate(final @NotNull PortalCreateEvent event) {
+    markBlockStates(event.getBlocks());
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
