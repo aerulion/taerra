@@ -68,7 +68,7 @@ public final class MapSessionImpl implements MapSession {
     if (this.map != null && handshake.json().equals(this.greeting)) {
       return;
     }
-    close();
+    this.unavailable = null;
     this.greeting = handshake.json();
     final JsonObject json;
     final int protocol;
@@ -79,9 +79,11 @@ public final class MapSessionImpl implements MapSession {
       base = protocol == this.protocol ? baseUrl(json) : "";
     } catch (final RuntimeException e) {
       LOGGER.warn("TAERRA: ignoring a malformed handshake: {}", e.toString());
+      close();
       return;
     }
     if (protocol != this.protocol) {
+      close();
       this.unavailable =
           Component.translatable(
               protocol < this.protocol ? "taerra.outdated.plugin" : "taerra.outdated.mod");
@@ -92,6 +94,10 @@ public final class MapSessionImpl implements MapSession {
         json.get("token") instanceof final @NotNull JsonPrimitive value && value.isString()
             ? value.getAsString()
             : null;
+    if (this.map != null) {
+      this.map.move(base, token);
+      return;
+    }
     this.map = new WebMapImpl(new WebClientImpl(base, token), this.settings);
   }
 

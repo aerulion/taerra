@@ -90,6 +90,10 @@ public interface Platform {
 
   boolean hasMod(@NotNull ServerPlayer player);
 
+  default boolean reaches(final @NotNull ServerPlayer player, final @NotNull String host) {
+    return true;
+  }
+
   void sendToMod(@NotNull ServerPlayer player, byte @NotNull [] message);
 
   @NotNull

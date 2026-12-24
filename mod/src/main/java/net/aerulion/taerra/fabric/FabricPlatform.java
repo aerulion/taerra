@@ -149,7 +149,8 @@ final class FabricPlatform implements Platform {
     return this.server.isSingleplayer();
   }
 
-  boolean reaches(final @NotNull ServerPlayer player, final @NotNull String host) {
+  @Override
+  public boolean reaches(final @NotNull ServerPlayer player, final @NotNull String host) {
     return !singleplayer()
         || this.server.isSingleplayerOwner(player.nameAndId())
         || !(host.equals("localhost") || host.startsWith("127.") || host.equals("::1"));

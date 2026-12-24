@@ -64,4 +64,18 @@ class WebClientImplTest {
       assertTrue(server.idle());
     }
   }
+
+  @Test
+  void aMovedClientAsksTheNewAddress() throws Exception {
+    try (final @NotNull TestServer old = new TestServer();
+        final @NotNull TestServer moved = new TestServer()) {
+      final @NotNull List<String> seen = new ArrayList<>();
+      old.client().move(moved.client().base(), null);
+      old.client().<String>json("/api/x", String.class, seen::add);
+      moved.request().complete(json("\"moved\""));
+      old.runNext();
+      assertEquals(List.of("moved"), seen);
+      assertTrue(old.idle());
+    }
+  }
 }

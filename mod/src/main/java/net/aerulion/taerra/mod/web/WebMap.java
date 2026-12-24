@@ -152,5 +152,7 @@ public sealed interface WebMap permits WebMapImpl {
 
   void tick(String playerWorld);
 
+  void move(String base, @Nullable String token);
+
   void close();
 }

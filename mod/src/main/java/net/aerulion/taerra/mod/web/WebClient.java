@@ -13,6 +13,8 @@ public sealed interface WebClient permits WebClientImpl {
 
   String base();
 
+  void move(String base, @Nullable String token);
+
   CompletableFuture<HttpResponse<byte[]>> get(String path, @Nullable String etag);
 
   <T> void json(String path, Type type, Consumer<@Nullable T> then);

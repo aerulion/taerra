@@ -134,16 +134,9 @@ record FabricMap(
     FabricCommands.register(this.platform.server(), dispatcher, this.map.commands().keySet());
   }
 
-  void greet(final @NotNull ServerPlayer player) {
-    if (!this.map.webSettings().publicUrl().isEmpty()
-        || this.platform.reaches(player, this.map.webSettings().host())) {
-      this.map.handshake().greet(player);
-    }
-  }
-
   void joined(final @NotNull ServerPlayer player, final @NotNull AttachmentType<Long> hinted) {
     if (this.platform.hasMod(player)) {
-      greet(player);
+      this.map.handshake().greet(player);
     }
     if (this.platform.singleplayer()) {
       return;

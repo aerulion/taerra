@@ -127,7 +127,7 @@ public final class TaerraFabric implements ModInitializer {
     ClientboundPlayChannelEvents.REGISTER.register((handler, _, server, channels) -> {
       if (channels.contains(HandshakePayload.TYPE.id())
           && server.getPlayerList().getPlayer(handler.player.getUUID()) == handler.player) {
-        with(session -> session.greet(handler.player));
+        with(session -> session.map().handshake().greet(handler.player));
       }
     });
     ServerPlayConnectionEvents.JOIN.register(

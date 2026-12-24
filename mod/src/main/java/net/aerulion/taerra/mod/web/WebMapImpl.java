@@ -625,6 +625,18 @@ public final class WebMapImpl implements WebMap {
   }
 
   @Override
+  public void move(final String base, final @Nullable String token) {
+    this.client.move(base, token);
+    if (this.socket != null) {
+      this.socket.abort();
+      disconnected(this.socket);
+    }
+    this.unreachable = false;
+    this.nextConfigTry = 0;
+    this.nextConnect = 0;
+  }
+
+  @Override
   public void close() {
     this.closed = true;
     MapIcons.clear();
@@ -876,13 +888,14 @@ public final class WebMapImpl implements WebMap {
 
   private void connect() {
     this.connecting = true;
+    final String asked = base();
     this.client
         .socket(new SocketListener())
         .whenComplete((socket, _) ->
             Minecraft.getInstance()
                 .execute(() -> {
                   this.connecting = false;
-                  if (this.closed) {
+                  if (this.closed || !asked.equals(base())) {
                     if (socket != null) {
                       socket.abort();
                     }

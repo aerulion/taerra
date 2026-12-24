@@ -30,6 +30,7 @@ public final class ModHandshake {
   private final @NotNull WebSettings web;
   private final @NotNull WebSessions sessions;
   private final @NotNull ObjectMapper mapper = new ObjectMapper();
+  private final @NotNull Map<UUID, Map<String, Object>> greetings = new ConcurrentHashMap<>();
   private final @NotNull Map<UUID, String> tokens = new ConcurrentHashMap<>();
   private final @NotNull Map<UUID, String> versions = new ConcurrentHashMap<>();
   private final @NotNull Map<UUID, Integer> protocols = new ConcurrentHashMap<>();
@@ -47,6 +48,27 @@ public final class ModHandshake {
   }
 
   public void greet(final @NotNull ServerPlayer player) {
+    final @Nullable Map<String, Object> hello = hello(player);
+    if (hello != null) {
+      this.greetings.put(player.getUUID(), hello);
+      send(player, hello);
+    }
+  }
+
+  public void greetAgain() {
+    for (final @NotNull ServerPlayer player : this.platform.server().getPlayerList().getPlayers()) {
+      final @Nullable Map<String, Object> hello =
+          this.platform.hasMod(player) ? hello(player) : null;
+      if (hello != null && !hello.equals(this.greetings.put(player.getUUID(), hello))) {
+        send(player, hello);
+      }
+    }
+  }
+
+  private @Nullable Map<String, Object> hello(final @NotNull ServerPlayer player) {
+    if (this.web.publicUrl().isEmpty() && !this.platform.reaches(player, this.web.host())) {
+      return null;
+    }
     final @NotNull Map<String, Object> hello = new HashMap<>();
     hello.put("protocol", PROTOCOL);
     hello.put("url", this.web.publicUrl());
@@ -55,11 +77,12 @@ public final class ModHandshake {
     if (token != null) {
       hello.put("token", token);
     }
-    send(player, hello);
+    return hello;
   }
 
   public void left(final @NotNull UUID player) {
     this.sessions.end(this.tokens.remove(player));
+    this.greetings.remove(player);
     this.versions.remove(player);
     this.protocols.remove(player);
   }

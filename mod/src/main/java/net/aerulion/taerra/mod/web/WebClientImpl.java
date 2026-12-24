@@ -45,8 +45,8 @@ public final class WebClientImpl implements WebClient {
 
   private static final String USER_AGENT = "TAERRA/" + TaerraFabric.version() + " (Fabric)";
 
-  private final String base;
-  private final @Nullable String token;
+  private volatile String base;
+  private volatile @Nullable String token;
   private final HttpClient http =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
   private final @NotNull Executor main;
@@ -81,6 +81,12 @@ public final class WebClientImpl implements WebClient {
   @Override
   public String base() {
     return this.base;
+  }
+
+  @Override
+  public void move(final String base, final @Nullable String token) {
+    this.base = base;
+    this.token = token;
   }
 
   @Override

@@ -80,6 +80,7 @@ import net.aerulion.taerra.storage.TileCacheImpl;
 import net.aerulion.taerra.storage.TileStorage;
 import net.aerulion.taerra.storage.TileStorageImpl;
 import net.aerulion.taerra.util.HexColors;
+import net.aerulion.taerra.util.MainThread;
 import net.aerulion.taerra.util.Throwables;
 import net.aerulion.taerra.waypoint.DynmapImport;
 import net.aerulion.taerra.waypoint.PersonalWaypoints;
@@ -246,7 +247,7 @@ public final class MapServer {
             this.changeBuffer,
             this::restartWeb,
             this::refreshMarkers,
-            () -> this.webSocket.broadcast(SocketMessage.CONFIG.json()));
+            this::webChanged);
     this.configEditor =
         new ConfigEditor(
             config,
@@ -402,7 +403,15 @@ public final class MapServer {
   private void restartWeb() {
     CompletableFuture.delayedExecutor(
             WEB_RESTART_DELAY_SECONDS, TimeUnit.SECONDS, this.platform::runAsync)
-        .execute(this.webServer::restart);
+        .execute(() -> {
+          this.webServer.restart();
+          MainThread.run(this.platform, this.handshake::greetAgain);
+        });
+  }
+
+  private void webChanged() {
+    this.webSocket.broadcast(SocketMessage.CONFIG.json());
+    MainThread.run(this.platform, this.handshake::greetAgain);
   }
 
   private void refreshMarkers() {
