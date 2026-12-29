@@ -100,6 +100,7 @@ public final class RegionFileChunkSourceProvider implements ChunkSourceProvider,
                   new FieldSelector(IntTag.TYPE, "zPos"),
                   new FieldSelector(StringTag.TYPE, "Status"),
                   new FieldSelector(StringTag.TYPE, "status"),
+                  new FieldSelector(CompoundTag.TYPE, "retrogen"),
                   new FieldSelector(IntTag.TYPE, "DataVersion"));
           NbtIo.parse(input, fields, NbtAccounter.create(NBT_QUOTA_BYTES));
           if (fields.getResult() instanceof final @NotNull CompoundTag tag

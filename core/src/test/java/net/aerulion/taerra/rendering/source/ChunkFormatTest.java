@@ -2,10 +2,15 @@ package net.aerulion.taerra.rendering.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import net.aerulion.taerra.testing.CoreBootstrap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.world.level.biome.Biomes;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -69,6 +74,57 @@ class ChunkFormatTest {
     assertEquals("", ChunkFormat.MINECRAFT_26_3.status(after));
     assertEquals("minecraft:noise_biomes", ChunkFormat.MINECRAFT_26_4.status(after));
     assertEquals("", ChunkFormat.MINECRAFT_26_4.status(before));
+  }
+
+  private static @NotNull CompoundTag upgraded(final @NotNull CompoundTag chunk) {
+    return DataFixTypes.CHUNK.update(DataFixers.getDataFixer(), chunk, 5023, 5141);
+  }
+
+  @Test
+  @DisplayName("a finished chunk the game upgraded to 26.4 but not loaded fully stays on the map")
+  void upgradedChunkAwaitingBiomes() {
+    final @NotNull CompoundTag biomes = new CompoundTag();
+    final @NotNull ListTag names = new ListTag();
+    names.add(StringTag.valueOf("minecraft:jungle"));
+    biomes.put("palette", names);
+    final @NotNull CompoundTag section = new CompoundTag();
+    section.putByte("Y", (byte) 0);
+    section.put("biomes", biomes);
+    final @NotNull ListTag sections = new ListTag();
+    sections.add(section);
+    final @NotNull CompoundTag saved = entry("Status", "minecraft:full");
+    saved.put("sections", sections);
+
+    final @NotNull CompoundTag chunk = upgraded(saved);
+    assertEquals("minecraft:noise_biomes", chunk.getStringOr("status", ""));
+    assertEquals("minecraft:full", ChunkFormat.MINECRAFT_26_4.status(chunk));
+
+    final @NotNull CompoundTag placeholder = new CompoundTag();
+    final @NotNull ListTag plains = new ListTag();
+    plains.add(StringTag.valueOf("minecraft:plains"));
+    placeholder.put("palette", plains);
+    chunk.getListOrEmpty("sections").getCompoundOrEmpty(0).put("biomes", placeholder);
+    assertSame(
+        CoreBootstrap.biome(Biomes.JUNGLE),
+        ParsedAnvilChunk.fromNbt(
+                chunk,
+                ChunkFormat.MINECRAFT_26_4,
+                new BiomeLookup(CoreBootstrap.registries()),
+                0,
+                16)
+            .biomeAt(0, 0, 0));
+  }
+
+  @Test
+  @DisplayName("an upgraded chunk that still lacks terrain or features stays off the map")
+  void upgradedChunkUnfinished() {
+    assertEquals(
+        "minecraft:terrain",
+        ChunkFormat.MINECRAFT_26_4.status(upgraded(entry("Status", "minecraft:terrain"))));
+
+    final @NotNull CompoundTag belowZero = entry("Status", "minecraft:terrain");
+    belowZero.put("below_zero_retrogen", entry("target_status", "minecraft:full"));
+    assertEquals("minecraft:noise_biomes", ChunkFormat.MINECRAFT_26_4.status(upgraded(belowZero)));
   }
 
   @Test

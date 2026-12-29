@@ -80,7 +80,8 @@ class AnvilSectionTest {
               AnvilSection.decode(
                   saved,
                   ChunkFormat.MINECRAFT_26_4,
-                  new BiomeLookup(CoreBootstrap.registries())))) {
+                  new BiomeLookup(CoreBootstrap.registries()),
+                  false))) {
         for (int block = 0; block < 4096; block++) {
           assertSame(
               biomes.get(block & 15, block >> 8, block >> 4 & 15).value(),
@@ -108,7 +109,7 @@ class AnvilSectionTest {
         factory.noiseBiomeContainerCodec().encodeStart(NbtOps.INSTANCE, biomes).getOrThrow());
     final @NotNull AnvilSection section =
         AnvilSection.decode(
-            saved, ChunkFormat.MINECRAFT_26_3, new BiomeLookup(CoreBootstrap.registries()));
+            saved, ChunkFormat.MINECRAFT_26_3, new BiomeLookup(CoreBootstrap.registries()), false);
 
     assertSame(CoreBootstrap.biome(Biomes.JUNGLE), section.biomeAt(4, 8, 12));
     assertSame(CoreBootstrap.biome(Biomes.JUNGLE), section.biomeAt(7, 11, 15));

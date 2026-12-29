@@ -65,7 +65,8 @@ final class AnvilSection {
   static @NotNull AnvilSection decode(
       final @NotNull CompoundTag sectionTag,
       final @NotNull ChunkFormat format,
-      final @NotNull BiomeLookup biomes) {
+      final @NotNull BiomeLookup biomes,
+      final boolean awaitsBiomes) {
     final @NotNull CompoundTag blocks = sectionTag.getCompoundOrEmpty("block_states");
     final @NotNull ListTag blockPalette = blocks.getListOrEmpty("palette");
     final int @NotNull [] palette = new int[Math.max(1, blockPalette.size())];
@@ -77,7 +78,8 @@ final class AnvilSection {
     final long @NotNull [] data =
         bits == 0 ? new long[0] : blocks.getLongArray("data").orElse(new long[0]);
 
-    final @NotNull CompoundTag biomeTag = sectionTag.getCompoundOrEmpty("biomes");
+    final @NotNull CompoundTag biomeTag =
+        sectionTag.getCompoundOrEmpty(awaitsBiomes ? "noise_biomes" : "biomes");
     final @NotNull ListTag biomeNames = biomeTag.getListOrEmpty("palette");
     final Biome @NotNull [] biomePalette = new Biome[Math.max(1, biomeNames.size())];
     biomePalette[0] = biomes.fallback();
@@ -89,7 +91,13 @@ final class AnvilSection {
         biomeBits == 0 ? new long[0] : biomeTag.getLongArray("data").orElse(new long[0]);
 
     return new AnvilSection(
-        palette, data, bits, biomePalette, biomeData, biomeBits, format.biomePerBlock());
+        palette,
+        data,
+        bits,
+        biomePalette,
+        biomeData,
+        biomeBits,
+        format.biomePerBlock() && !awaitsBiomes);
   }
 
   static @NotNull AnvilSection pack(

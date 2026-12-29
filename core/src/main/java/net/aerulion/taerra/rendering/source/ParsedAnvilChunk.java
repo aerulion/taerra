@@ -37,6 +37,7 @@ public final class ParsedAnvilChunk implements ColumnSource {
       final int maxHeight) {
     final int minSectionY = minHeight >> 4;
     final AnvilSection @NotNull [] sections = new AnvilSection[(maxHeight - minHeight) >> 4];
+    final boolean awaitsBiomes = ChunkFormat.awaitsBiomes(chunkTag);
     final @NotNull ListTag sectionTags = chunkTag.getListOrEmpty("sections");
     for (int i = 0; i < sectionTags.size(); i++) {
       final @Nullable CompoundTag sectionTag = sectionTags.getCompound(i).orElse(null);
@@ -45,7 +46,7 @@ public final class ParsedAnvilChunk implements ColumnSource {
       }
       final int index = sectionTag.getByteOr("Y", (byte) 0) - minSectionY;
       if (index >= 0 && index < sections.length) {
-        sections[index] = AnvilSection.decode(sectionTag, format, biomes);
+        sections[index] = AnvilSection.decode(sectionTag, format, biomes, awaitsBiomes);
       }
     }
     return new ParsedAnvilChunk(minHeight, maxHeight, sections, biomes.fallback());

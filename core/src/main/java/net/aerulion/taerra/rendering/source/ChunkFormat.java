@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,9 +77,20 @@ enum ChunkFormat {
     return this.biomePerBlock;
   }
 
+  static boolean awaitsBiomes(final @NotNull CompoundTag chunk) {
+    final @NotNull ListTag rerun =
+        chunk.getCompoundOrEmpty("retrogen").getListOrEmpty("statuses_to_rerun");
+    return chunk.getStringOr("status", "").equals("minecraft:noise_biomes")
+        && rerun.contains(StringTag.valueOf("minecraft:biomes"))
+        && !rerun.contains(StringTag.valueOf("minecraft:terrain"))
+        && !rerun.contains(StringTag.valueOf("minecraft:features"));
+  }
+
   @NotNull
   String status(final @NotNull CompoundTag chunk) {
-    return chunk.getStringOr(this.statusKey, "");
+    return awaitsBiomes(chunk)
+        ? chunk.getCompoundOrEmpty("retrogen").getStringOr("target_status", "")
+        : chunk.getStringOr(this.statusKey, "");
   }
 
   @NotNull
