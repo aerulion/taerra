@@ -420,10 +420,15 @@
         </header>
 
         <div class="dialog__body stack">
-            <div class="field" id="waypoint-position-field">
-                <span class="label" data-i18n="waypoint.position">Position</span>
+            <div aria-labelledby="waypoint-position-label" class="field" id="waypoint-position-field" role="group">
+                <span class="label" data-i18n="waypoint.position" id="waypoint-position-label">Position</span>
                 <div class="position-field">
-                    <span class="mono" id="waypoint-position"></span>
+                    <input aria-label="X" autocomplete="off" class="input" id="waypoint-x" maxlength="9" placeholder="X"
+                           type="text">
+                    <input aria-label="Y" autocomplete="off" class="input" data-i18n-title="waypoint.heightHint"
+                           id="waypoint-y" maxlength="9" placeholder="Y" type="text">
+                    <input aria-label="Z" autocomplete="off" class="input" id="waypoint-z" maxlength="9" placeholder="Z"
+                           type="text">
                     <button class="btn btn--small" data-i18n="waypoint.here" data-i18n-title="waypoint.hereHint"
                             data-icon="here" hidden id="waypoint-here" type="button">Move to me</button>
                 </div>

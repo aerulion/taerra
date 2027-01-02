@@ -49,9 +49,12 @@ public final class WaypointScreen extends Screen {
   private @Nullable ScrollingContents scroll;
   private final Screen parent;
   private final @NotNull WebMap map;
-  private @NotNull Waypoint target;
+  private final @NotNull Waypoint target;
   private final @NotNull Runnable saved;
   private final @NotNull ColorField colors;
+  private @NotNull String x;
+  private @NotNull String y;
+  private @NotNull String z;
   private String name;
   private String color;
   private String description;
@@ -91,6 +94,9 @@ public final class WaypointScreen extends Screen {
     this.map = map;
     this.target = target;
     this.saved = saved;
+    this.x = String.valueOf(target.x());
+    this.y = target.y() == null ? "" : String.valueOf(target.y());
+    this.z = String.valueOf(target.z());
     this.name = target.name();
     final @Nullable Account account = map.account();
     final @Nullable String color =
@@ -111,6 +117,43 @@ public final class WaypointScreen extends Screen {
         rebuildWidgets();
       });
     }
+  }
+
+  private void addPosition(final @NotNull LinearLayout contents) {
+    final @NotNull LinearLayout row = contents.addChild(LinearLayout.horizontal().spacing(4));
+    addCoordinate(row, "X", this.x, value -> this.x = value);
+    addCoordinate(row, "Y", this.y, value -> this.y = value)
+        .setTooltip(Tooltip.create(Component.translatable("taerra.waypoint.height.hint")));
+    addCoordinate(row, "Z", this.z, value -> this.z = value);
+    final @Nullable LocalPlayer player = this.minecraft.player;
+    if (player != null && this.target.world().equals(Dimensions.current())) {
+      contents.addChild(
+          Button.builder(
+                  Component.translatable("taerra.waypoint.here"),
+                  _ -> {
+                    this.x = String.valueOf(player.getBlockX());
+                    this.y = String.valueOf(player.getBlockY());
+                    this.z = String.valueOf(player.getBlockZ());
+                    rebuildWidgets();
+                  })
+              .width(WIDTH)
+              .tooltip(Tooltip.create(Component.translatable("taerra.waypoint.here.hint")))
+              .build());
+    }
+  }
+
+  private @NotNull EditBox addCoordinate(
+      final @NotNull LinearLayout row,
+      final @NotNull String axis,
+      final @NotNull String value,
+      final @NotNull Consumer<String> then) {
+    final @NotNull EditBox box =
+        row.addChild(new EditBox(this.font, (WIDTH - 8) / 3, 20, Component.literal(axis)));
+    box.setMaxLength(9);
+    box.setValue(value);
+    box.setHint(Component.literal(axis));
+    ServerSettingsScreen.clean(box, ServerSettingsScreen.NOT_COORDINATE, then);
+    return box;
   }
 
   private @NotNull Component groupName(final @NotNull String value) {
@@ -189,36 +232,16 @@ public final class WaypointScreen extends Screen {
     this.layout.removeChildren();
     this.layout.addTitleHeader(this.title, this.font);
     final @NotNull LinearLayout contents = LinearLayout.vertical().spacing(6);
-    final @Nullable LocalPlayer player = this.minecraft.player;
-    final boolean here =
-        this.target.points() == null
-            && player != null
-            && this.target.world().equals(Dimensions.current());
-    final @NotNull Component hereLabel = Component.translatable("taerra.waypoint.here");
-    final int hereWidth = this.font.width(hereLabel) + 12;
-    final @NotNull LinearLayout where = contents.addChild(LinearLayout.horizontal().spacing(4));
-    where.addChild(
-        new StringWidget(
-            here ? WIDTH - hereWidth - 4 : WIDTH,
-            here ? 20 : 9,
-            (this.target.points() == null
-                    ? new Place(this.target.x(), this.target.y(), this.target.z()).describe()
-                    : Component.translatable("taerra.waypoint.points", this.target.points().size()))
-                .copy()
-                .withStyle(ChatFormatting.GRAY),
-            this.font));
-    if (here) {
-      where.addChild(
-          Button.builder(
-                  hereLabel,
-                  _ -> {
-                    this.target =
-                        this.target.at(player.getBlockX(), player.getBlockY(), player.getBlockZ());
-                    rebuildWidgets();
-                  })
-              .width(hereWidth)
-              .tooltip(Tooltip.create(Component.translatable("taerra.waypoint.here.hint")))
-              .build());
+    if (this.target.points() == null) {
+      addPosition(contents);
+    } else {
+      contents.addChild(
+          new StringWidget(
+              WIDTH,
+              9,
+              Component.translatable("taerra.waypoint.points", this.target.points().size())
+                  .withStyle(ChatFormatting.GRAY),
+              this.font));
     }
     final @NotNull EditBox name =
         contents.addChild(
@@ -361,15 +384,22 @@ public final class WaypointScreen extends Screen {
       fail(Component.translatable("taerra.waypoint.no_group_name"));
       return;
     }
+    final boolean point = this.target.points() == null;
+    final @Nullable Place place = point ? Place.parse(this.x, this.y, this.z) : null;
+    if (point && place == null) {
+      fail(Component.translatable("taerra.waypoint.bad_position"));
+      return;
+    }
     this.saving = true;
     rebuildWidgets();
     this.map.saveWaypoint(
-        this.target.with(
-            name,
-            this.color,
-            group,
-            this.description.strip(),
-            this.target.points() == null && !this.icon.isEmpty() ? this.icon : null),
+        (place == null ? this.target : this.target.at(place.x(), place.y(), place.z()))
+            .with(
+                name,
+                this.color,
+                group,
+                this.description.strip(),
+                point && !this.icon.isEmpty() ? this.icon : null),
         this.target.personal(),
         creating && this.privateGroup,
         status -> {
@@ -380,6 +410,7 @@ public final class WaypointScreen extends Screen {
             fail(
                 Component.translatable(
                     switch (status) {
+                      case 400 -> point ? "taerra.waypoint.bad_position" : "taerra.waypoint.failed";
                       case 409 -> "taerra.waypoint.taken";
                       case 422 -> "taerra.waypoint.full";
                       default -> "taerra.waypoint.failed";

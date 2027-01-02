@@ -8,5 +8,6 @@ that has the rule, so changing a rule means changing its cases here and every im
 | `world-limits.json`   | `ConfigEditor.normalizeLimit`   | `SettingValues.badLimit`    | `settingvalues.js` |
 | `region-colors.json`  |                                 | `ShapeEditor.freshColor`    | `regioncolors.js`  |
 | `settings-rebase.json`|                                 | `SettingsDraft.rebase`      | `settingvalues.js` |
+| `waypoint-positions.json` |                             | `Place.parse`               | `positions.js`     |
 
 Pixels are ARGB hex, as Java reads them.

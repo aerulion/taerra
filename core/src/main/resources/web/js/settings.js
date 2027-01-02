@@ -4,6 +4,7 @@ import {iconChooser, iconStore, MARKER} from './icons.js';
 import {mapManager} from './map.js';
 import {markerManager, privateIcon} from './markers.js';
 import {armed, disarm, element, iconButton, slide, switchInput} from './ui.js';
+import {coordinate} from './positions.js';
 import {
     addsView,
     badLimit,
@@ -76,8 +77,6 @@ const SECTIONS = [
     ['web', ['web.port', 'web.host']]
 ];
 const ago = new Intl.RelativeTimeFormat(language, {numeric: 'auto'});
-
-const coordinate = (text) => (/^-?\d+$/.test(text.trim()) ? Number(text) : null);
 
 function translated(key, fallback) {
     const text = t(key);

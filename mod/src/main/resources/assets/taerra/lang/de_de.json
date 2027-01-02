@@ -171,6 +171,8 @@
   "taerra.waypoint.hex": "Hex-Farbe",
   "taerra.waypoint.here": "An meine Position",
   "taerra.waypoint.here.hint": "Übernimmt deinen Standort, samt Höhe",
+  "taerra.waypoint.height.hint": "Leer lassen für die Oberfläche",
+  "taerra.waypoint.bad_position": "Die Position braucht ganze Zahlen innerhalb der Weltbarriere.",
   "taerra.waypoint.icon": "Symbol: %s",
   "taerra.icons": "Kartensymbole",
   "taerra.icons.choose": "Symbol wählen",

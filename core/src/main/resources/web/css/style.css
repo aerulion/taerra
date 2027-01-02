@@ -3459,19 +3459,18 @@
     }
 
     .position-field {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--space-3);
-        min-height: var(--control);
-        padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-        background: var(--stone-900);
-        border: var(--field-edge);
-        box-shadow: var(--well);
+    }
+
+    .position-field .input {
+        font-family: var(--font-mono);
+        font-size: var(--text-m);
     }
 
     .position-field .btn {
-        flex: none;
+        grid-column: 1 / -1;
     }
 
     .color-picker {

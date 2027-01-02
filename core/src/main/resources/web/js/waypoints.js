@@ -5,6 +5,7 @@ import {ColorPicker, DEFAULT_COLOR, HEX} from './colors.js';
 import {GEM, iconChooser, iconStore, MARKER} from './icons.js';
 import {markerManager, PERSONAL_LAYER, personalIcon, privateIcon} from './markers.js';
 import {playerManager} from './players.js';
+import {parsePosition} from './positions.js';
 import {armed, disarm, element, once} from './ui.js';
 
 export {DEFAULT_COLOR};
@@ -43,6 +44,7 @@ class WaypointEditor {
             if (me) {
                 Object.assign(this.target, {x: me.x, y: me.y, z: me.z});
                 this.showWhere();
+                this.showError(null);
             }
         });
         mapManager.getMap().on('click', (event) => void this.place(event.latlng));
@@ -237,7 +239,9 @@ class WaypointEditor {
         $('waypoint-where').hidden = !points;
         $('waypoint-where').textContent = points ? t('waypoint.points', {count: numbers.format(points.length)}) : '';
         $('waypoint-position-field').hidden = Boolean(points);
-        $('waypoint-position').textContent = `${x}, ${Number.isFinite(y) ? y : '—'}, ${z}`;
+        $('waypoint-x').value = x ?? '';
+        $('waypoint-y').value = Number.isFinite(y) ? y : '';
+        $('waypoint-z').value = z ?? '';
         $('waypoint-here').hidden = Boolean(points) || !this.me();
     }
 
@@ -256,7 +260,13 @@ class WaypointEditor {
             $('waypoint-group-name').focus();
             return;
         }
-        const {world, x, y, z, type, points, smooth, previous, onSaved} = this.target;
+        const {world, type, points, smooth, previous, onSaved} = this.target;
+        const position = points ? null : parsePosition(...['x', 'y', 'z'].map((axis) => $(`waypoint-${axis}`).value));
+        if (!points && !position) {
+            this.showError(t('waypoint.badPosition'));
+            $('waypoint-x').focus();
+            return;
+        }
         const response = await this.send('api/waypoints', {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
@@ -270,7 +280,7 @@ class WaypointEditor {
                 previous,
                 personal,
                 previousPersonal: this.target.personal,
-                ...(points ? {type, points, smooth} : {x, y: Number.isFinite(y) ? y : null, z, icon: this.icon || null})
+                ...(points ? {type, points, smooth} : {...position, icon: this.icon || null})
             })
         });
         if (response?.ok) {
@@ -279,7 +289,10 @@ class WaypointEditor {
             onSaved?.();
             void markerManager.load(world);
         } else {
-            this.showError(t(SAVE_ERRORS[response?.status] ?? 'waypoint.failed', {name}));
+            const outside = position && response?.status === 400;
+            this.showError(
+                t(outside ? 'waypoint.badPosition' : (SAVE_ERRORS[response?.status] ?? 'waypoint.failed'), {name})
+            );
         }
     }
 

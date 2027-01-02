@@ -171,6 +171,8 @@
   "taerra.waypoint.hex": "Hex Color",
   "taerra.waypoint.here": "Move to Me",
   "taerra.waypoint.here.hint": "Use where you stand, height included",
+  "taerra.waypoint.height.hint": "Leave empty for the surface",
+  "taerra.waypoint.bad_position": "The position needs whole numbers inside the world border.",
   "taerra.waypoint.icon": "Icon: %s",
   "taerra.icons": "Map Icons",
   "taerra.icons.choose": "Choose an Icon",

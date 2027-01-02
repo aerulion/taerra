@@ -1,0 +1,10 @@
+[
+  {"name": "whole numbers", "x": "100", "y": "64", "z": "-200", "position": {"x": 100, "y": 64, "z": -200}},
+  {"name": "no height", "x": "0", "y": "", "z": "5", "position": {"x": 0, "y": null, "z": 5}},
+  {"name": "the far corner", "x": "-30000000", "y": "-64", "z": "30000000", "position": {"x": -30000000, "y": -64, "z": 30000000}},
+  {"name": "no x", "x": "", "y": "64", "z": "5", "position": null},
+  {"name": "no z", "x": "0", "y": "64", "z": "", "position": null},
+  {"name": "a lone minus as height", "x": "0", "y": "-", "z": "5", "position": null},
+  {"name": "a minus inside", "x": "1-2", "y": "64", "z": "5", "position": null},
+  {"name": "a fraction", "x": "1.5", "y": "64", "z": "5", "position": null}
+]

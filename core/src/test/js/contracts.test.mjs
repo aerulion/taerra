@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe, test} from 'node:test';
 import {monochrome} from '../../main/resources/web/js/pixels.js';
+import {parsePosition} from '../../main/resources/web/js/positions.js';
 import {freshColor} from '../../main/resources/web/js/regioncolors.js';
 import {badLimit, parseScale, rebase, scaleText} from '../../main/resources/web/js/settingvalues.js';
 
@@ -30,6 +31,12 @@ describe('layer scales', () => {
 describe('world limits', () => {
     for (const {name, limit, valid} of cases('world-limits')) {
         test(name, () => assert.equal(!badLimit(limit), valid));
+    }
+});
+
+describe('waypoint positions', () => {
+    for (const {name, x, y, z, position} of cases('waypoint-positions')) {
+        test(name, () => assert.deepEqual(parsePosition(x, y, z), position));
     }
 });
 

@@ -189,6 +189,8 @@
   "waypoint.position": "Position",
   "waypoint.here": "Move to me",
   "waypoint.hereHint": "Use where you stand in game, height included",
+  "waypoint.heightHint": "Leave empty for the surface",
+  "waypoint.badPosition": "The position needs whole numbers inside the world border.",
   "waypoint.save": "Save",
   "waypoint.cancel": "Cancel",
   "waypoint.delete": "Delete",

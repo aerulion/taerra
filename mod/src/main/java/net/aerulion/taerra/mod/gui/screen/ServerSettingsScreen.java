@@ -48,6 +48,7 @@ import net.aerulion.taerra.mod.gui.screen.settings.SettingValues;
 import net.aerulion.taerra.mod.gui.screen.settings.SettingsDraft;
 import net.aerulion.taerra.mod.gui.widget.IconChoice;
 import net.aerulion.taerra.mod.map.MapIcons;
+import net.aerulion.taerra.mod.map.Place;
 import net.aerulion.taerra.mod.map.Projection;
 import net.aerulion.taerra.mod.util.PlayerInfos;
 import net.aerulion.taerra.mod.web.WebMap;
@@ -98,7 +99,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
   private static final Gson GSON = new Gson();
   private static final Pattern NOT_NAME = Pattern.compile("[^\\p{L}\\p{N} _.,:'&()#!?+-]");
   private static final Pattern NOT_DIGIT = Pattern.compile("\\D");
-  private static final Pattern NOT_COORDINATE = Pattern.compile("[^0-9-]");
+  static final Pattern NOT_COORDINATE = Pattern.compile("[^0-9-]");
   private static final int ROW_WIDTH = 380;
   private static final int TAB_PADDING = 20;
   private static final int TAB_HEIGHT = 24;
@@ -219,7 +220,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         : Component.translatable("taerra.settings.layer_scale.blocks", 1 << -scale);
   }
 
-  private static void clean(
+  static void clean(
       final @NotNull EditBox box,
       final @NotNull Pattern drop,
       final @NotNull Consumer<String> then) {
@@ -231,14 +232,6 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
         box.setValue(clean);
       }
     });
-  }
-
-  private static @Nullable Integer coordinate(final @NotNull String text) {
-    try {
-      return Integer.parseInt(text);
-    } catch (final NumberFormatException e) {
-      return null;
-    }
   }
 
   private static @NotNull Component describeLimit(final @Nullable JsonElement value) {
@@ -1677,7 +1670,7 @@ public final class ServerSettingsScreen extends Screen implements WebMapListener
 
     private void update(final @NotNull String current, final boolean round) {
       final @Nullable Integer[] n =
-          this.inputs.stream().map(box -> coordinate(box.getValue())).toArray(Integer[]::new);
+          this.inputs.stream().map(box -> Place.coordinate(box.getValue())).toArray(Integer[]::new);
       set(
           this.field,
           round

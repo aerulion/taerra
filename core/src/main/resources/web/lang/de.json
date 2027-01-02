@@ -189,6 +189,8 @@
   "waypoint.position": "Position",
   "waypoint.here": "An meine Position",
   "waypoint.hereHint": "Übernimmt deinen Standort im Spiel, samt Höhe",
+  "waypoint.heightHint": "Leer lassen für die Oberfläche",
+  "waypoint.badPosition": "Die Position braucht ganze Zahlen innerhalb der Weltbarriere.",
   "waypoint.save": "Speichern",
   "waypoint.cancel": "Abbrechen",
   "waypoint.delete": "Löschen",
